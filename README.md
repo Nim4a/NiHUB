@@ -33,6 +33,17 @@ WebView2 و بدون نیاز به `sidebar.exe`. گجت‌ها پنجره‌ه�
 
 ### نصب
 
+**راه ساده — نصب‌کننده:**
+
+1. از [Releases](https://github.com/Nim4a/NiHUB/releases) فایل **`NiHUB-Setup-1.0.0.exe`** را بگیر و اجرا کن.
+2. مسیر نصب پیش‌فرض `%LOCALAPPDATA%\Programs\NiHUB` است (بدون نیاز به دسترسی ادمین) و می‌توانی
+   در همان صفحه عوضش کنی. میان‌بر منوی شروع و دسکتاپ خودش ساخته می‌شود.
+3. اگر WebView2 Runtime نبود، نصب‌کننده خودش لینک دانلود را باز می‌کند.
+4. حذف نصب با `uninst.exe` کنار برنامه یا از «برنامه‌ها و ویژگی‌ها». تنظیمات و گجت‌های
+   شخصی‌ات در `%APPDATA%\GadgetHub` می‌مانند (خودش می‌پرسد).
+
+**راه دستی (بدون نصب):**
+
 1. از [Releases](https://github.com/Nim4a/NiHUB/releases) فایل `NiHUB-v1.0.0-win64.zip` را بگیر.
 2. هرجا خواستی باز کن و `gadget_hub.exe` را اجرا کن. پوشهٔ `gadgets` باید کنارش بماند.
 3. ویندوز ۱۰/۱۱ و **WebView2 Runtime** لازم است (روی ویندوز ۱۱ از قبل هست).
@@ -85,9 +96,23 @@ classic `.gadget` packages run unmodified.
 
 ### Install
 
-Download `NiHUB-v1.0.0-win64.zip` from [Releases](https://github.com/Nim4a/NiHUB/releases),
-extract anywhere, run `gadget_hub.exe` (keep the `gadgets/` folder next to it).
-Requires Windows 10/11 with the WebView2 runtime.
+**Installer (recommended):** grab **`NiHUB-Setup-1.0.0.exe`** from
+[Releases](https://github.com/Nim4a/NiHUB/releases) and run it. It installs per-user into
+`%LOCALAPPDATA%\Programs\NiHUB` (no admin prompt, folder is changeable), creates Start Menu and
+Desktop shortcuts, warns if the WebView2 runtime is missing, registers an uninstaller, and can
+optionally start NiHUB with Windows. Your settings and gadgets in `%APPDATA%\GadgetHub` survive
+uninstalls.
+
+**Portable zip:** download `NiHUB-v1.0.0-win64.zip` from
+[Releases](https://github.com/Nim4a/NiHUB/releases), extract anywhere, run `gadget_hub.exe`
+(keep the `gadgets/` folder next to it). Requires Windows 10/11 with the WebView2 runtime.
+
+### Build the installer
+
+```bash
+bash installer/build.sh 1.0.0   # needs NSIS (C:\Program Files (x86)\NSIS\makensis.exe)
+# -> installer/out/NiHUB-Setup-1.0.0.exe
+```
 
 ### Build
 

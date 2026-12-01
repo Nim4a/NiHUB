@@ -2,3 +2,6 @@ target/
 *.log
 rects.json
 design-system/
+installer/stage/
+installer/out/
+installer/*.utf8.nsi
