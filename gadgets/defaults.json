@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "note": "مجموعهٔ گجت‌های پیش‌فرض NiHUB — در اولین اجرا خودکار نصب و فعال می‌شوند.",
+  "gadgets": [
+    {
+      "id": "shamsi",
+      "folder": "ShamsiCalendar.gadget",
+      "name": "تقویم شمسی",
+      "entry": "gadget.html",
+      "w": 170,
+      "h": 170,
+      "pct": 95,
+      "settings": {
+        "accent": "amber",
+        "bg": "1",
+        "opacity": "120",
+        "radius": "30"
+      }
+    },
+    {
+      "id": "sounddeck",
+      "folder": "SoundDeck.gadget",
+      "name": "SoundDeck",
+      "entry": "gadget.html",
+      "w": 312,
+      "h": 108,
+      "pct": 85,
+      "settings": {
+        "theme": "glass",
+        "accent": "white",
+        "radius": "16",
+        "showMic": "1",
+        "step": "5",
+        "restore": "1"
+      }
+    },
+    {
+      "id": "audiooutput",
+      "folder": "AudioOutput.gadget",
+      "name": "AudioOutput",
+      "entry": "",
+      "w": 211,
+      "h": 104,
+      "pct": 120,
+      "settings": {
+        "theme": "glass",
+        "accent": "",
+        "border": "",
+        "radius": "12",
+        "size": "medium"
+      }
+    },
+    {
+      "id": "niclip",
+      "folder": "NiClip.gadget",
+      "name": "کلیپ‌بورد",
+      "entry": "gadget.html",
+      "w": 240,
+      "h": 420,
+      "pct": 140,
+      "settings": {
+        "bg": "4",
+        "acc": "10"
+      }
+    },
+    {
+      "id": "1327-autoshutdown-gadgetsrevived-com",
+      "folder": "1327_autoshutdown_gadgetsrevived.com.gadget",
+      "name": "AutoShutdown",
+      "entry": "gadget.html",
+      "w": 130,
+      "h": 70,
+      "pct": 120,
+      "settings": {
+        "CurrSkin": 37
+      }
+    },
+    {
+      "id": "All_CPU_Meter",
+      "folder": "All_CPU_Meter.gadget",
+      "name": "All CPU Meter",
+      "entry": "",
+      "w": 130,
+      "h": 220,
+      "pct": 110,
+      "settings": {}
+    },
+    {
+      "id": "Drives_Meter",
+      "folder": "Drives_Meter.gadget",
+      "name": "Drives Meter",
+      "entry": "",
+      "w": 130,
+      "h": 102,
+      "pct": 85,
+      "settings": {}
+    },
+    {
+      "id": "customcalendar",
+      "folder": "CustomCalendar.gadget",
+      "name": "Custom Calendar",
+      "entry": "",
+      "w": 130,
+      "h": 141,
+      "pct": 75,
+      "settings": {}
+    },
+    {
+      "id": "ipinfo",
+      "folder": "IP.Gadget",
+      "name": "IP Info",
+      "entry": "",
+      "w": 300,
+      "h": 150,
+      "pct": 80,
+      "settings": {}
+    },
+    {
+      "id": "1480-monitoroff-gadgetsrevived-com",
+      "folder": "1480_monitoroff_gadgetsrevived.com.gadget",
+      "name": "Monitor Off",
+      "entry": "run.html",
+      "w": 200,
+      "h": 200,
+      "pct": 135,
+      "settings": {}
+    },
+    {
+      "id": "topfive10",
+      "folder": "TopFive10.gadget",
+      "name": "Top 5",
+      "entry": "gadget.html",
+      "w": 164,
+      "h": 134,
+      "pct": 115,
+      "settings": {
+        "mod": "0",
+        "interval": "3"
+      }
+    }
+  ]
+}

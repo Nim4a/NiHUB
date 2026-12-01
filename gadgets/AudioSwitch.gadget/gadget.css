@@ -1,0 +1,48 @@
+html, body {
+  margin: 0; padding: 0;
+  width: 214px; height: 108px;
+  overflow: hidden;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+g:background {
+  position: absolute; left: 0; top: 0;
+  width: 214; height: 108;
+}
+#icon {
+  position: absolute; left: 12px; top: 27px;
+  width: 54px; height: 54px; cursor: pointer;
+}
+#icon img { width: 54px; height: 54px; border: 0; outline: 0; }
+#muteX {
+  position: absolute; left: -4px; top: -12px; display: none;
+  font-size: 30px; font-weight: bold; line-height: 30px; color: #ff5b5b;
+}
+#main { position: absolute; left: 78px; top: 12px; width: 102px; }
+#devName {
+  color: #ffffff; font-size: 14px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; cursor: pointer;
+}
+#devSub {
+  margin-top: 2px; color: rgba(255,255,255,0.72); font-size: 10px;
+  white-space: nowrap; overflow: hidden;
+}
+#volWrap { position: relative; height: 20px; width: 102px; margin-top: 12px; }
+#volBar {
+  position: absolute; left: 0; top: 4px;
+  width: 62px; height: 12px;
+  background: rgba(255,255,255,0.14);
+  overflow: hidden; cursor: pointer;
+}
+#volFill { width: 0; height: 100%; background: #4dd0e1; }
+#volTxt {
+  position: absolute; left: 66px; top: 2px;
+  width: 36px; color: #ffffff; font-size: 13px; font-weight: 600;
+}
+#muteBtn {
+  position: absolute; left: 182px; top: 12px;
+  width: 22px; height: 22px; border: 0; outline: 0; cursor: pointer;
+}
+#devBtn {
+  position: absolute; left: 182px; top: 74px;
+  width: 22px; height: 22px; border: 0; outline: 0; cursor: pointer;
+}

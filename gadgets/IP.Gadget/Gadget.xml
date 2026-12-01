@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gadget>
+  <name>IP Info</name>
+  <namespace>nogadgets.ipinfo</namespace>
+  <version>1.0.0.0</version>
+  <author name="Hermes">
+      <logo src="logo.png"/>
+  </author>
+  <copyright>2026</copyright>
+  <description>نمایش آی‌پی فعلی سیستم به همراه پرچم و نام کشور</description>
+  <icons>
+    <icon height="48" width="48" src="icon.png"/>
+  </icons>
+  <hosts>
+    <host name="sidebar">
+      <autoscaleDPI>true</autoscaleDPI>
+      <base type="html" apiVersion="1.0.0" src="ip.html"/>
+      <permissions>full</permissions>
+      <platform minPlatformVersion="1.0"/>
+      <defaultImage src="drag.png"/>
+    </host>
+  </hosts>
+</gadget>

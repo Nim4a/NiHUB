@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gadget>
+	<name>SoundDeck</name>
+	<namespace>sounddeck</namespace>
+	<version>1.0</version>
+	<author name="SoundDeck">
+	</author>
+	<copyright>2026</copyright>
+	<description>Switch audio output devices, set volume, mute output and microphone, with per-device volume memory.</description>
+	<icons>
+		<icon height="48" width="48" src="icon.png" />
+	</icons>
+	<hosts>
+		<host name="sidebar">
+			<base type="HTML" apiVersion="1.0.0.0" src="gadget.html" />
+			<permissions>Full</permissions>
+			<platform minPlatformVersion="1.0" />
+			<defaultImage src="icon.png" />
+			<autoscaleDPI>true</autoscaleDPI>
+		</host>
+	</hosts>
+</gadget>

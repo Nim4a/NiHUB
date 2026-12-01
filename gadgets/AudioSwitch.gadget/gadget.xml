@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gadget>
+  <name>Audio Switch</name>
+  <namespace>nima.audioswitch6</namespace>
+  <version>1.0</version>
+  <author name="nima"></author>
+  <copyright>© 2026</copyright>
+  <description>Modern system audio controller: switch output device, volume, mute. Glass UI, borderless, click device to cycle, wheel/drag to set volume, flyout device picker.</description>
+  <icons>
+    <icon height="48" width="48" src="images/spk_glass.png" />
+  </icons>
+  <hosts>
+    <host name="sidebar">
+      <base type="HTML" apiVersion="1.0.0" src="gadget.html" />
+      <permissions>Full</permissions>
+      <platform minPlatformVersion="1.0" />
+      <defaultImage src="images/spk_glass.png" />
+      <autoscaleDPI>true</autoscaleDPI>
+      <settings src="settings.html" />
+    </host>
+  </hosts>
+</gadget>

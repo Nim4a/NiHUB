@@ -1,0 +1,57 @@
+/* ستینگ تقویم شمسی — هم‌ظاهر با NiHUB: کارت تیرهٔ یکپارچه، بدون حاشیهٔ
+   سفید (بومِ html کل پنجره را می‌پوشاند، پس هیچ لبهٔ مرورگری دیده نمی‌شود). */
+/* فونت Vazirmatn را اسکریپت با توکنِ میزبان تزریق می‌کند (مسیر /m/font توکن‌دار است). */
+
+html{
+  background:#0b111b;              /* بوم پنجره: حاشیهٔ سفید صفر */
+}
+body{
+  margin:0;
+  box-sizing:border-box;
+  width:300px;
+  padding:10px 14px 0;
+  background:transparent;
+  color:#eaf1f8;
+  font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;
+  font-size:12.5px;
+  -webkit-font-smoothing:antialiased;
+}
+#sBox{display:flex;flex-direction:column}
+
+.sRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  height:36px;
+  border-bottom:1px dashed rgba(255,255,255,.07);
+}
+.sRow:last-of-type{border-bottom:0}
+.sLab{color:#9aabc0;font-size:12px;white-space:nowrap}
+
+.sSel{
+  flex:0 0 152px;
+  height:26px;
+  font-family:inherit;
+  font-size:12px;
+  color:#eaf1f8;
+  background:#16202e;
+  border:1px solid #27364a;
+  border-radius:8px;
+  padding:0 8px;
+  outline:none;
+  cursor:pointer;
+}
+.sSel:hover{background:#1b2636;border-color:#33475e}
+.sSel:focus-visible{border-color:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.25)}
+.sSel option{background:#16202e;color:#eaf1f8}
+
+.sRowPrev{border-bottom:0}
+.sPrev{
+  flex:0 0 152px;
+  height:26px;
+  border:2px solid #476fed;
+  border-radius:8px;
+  background:#1e1e1e;
+  transition:background .18s cubic-bezier(.23,1,.32,1),border-color .18s,border-radius .18s;
+}

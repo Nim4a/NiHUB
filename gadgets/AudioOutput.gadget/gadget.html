@@ -1,0 +1,23 @@
+﻿<html>
+<head>
+	<title>Audio Output</title>
+	<link href="gadget.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" language="javascript" src="gadget.js"></script>
+</head>
+<body onload="init();" onunload="terminate();">
+	<g:background id="background" src="images/bg_dark_medium_12.png" style="width:210;height:104;" />
+	<div id="icon" data-nodrag title="Click: switch device | Double-click: mixer">
+		<img id="speakerImg" data-nodrag src="images/spk_dark.png" width="52" height="52" alt="spk" />
+		<span id="muteX">x</span>
+	</div>
+	<div id="right">
+		<div id="volWrap" data-nodrag>
+			<div id="volBar" data-nodrag title="Drag / scroll: volume"><div id="volFill" data-nodrag></div></div>
+			<span id="volTxt">--%</span>
+		</div>
+		<div id="devName" data-nodrag title="">No device</div>
+		<div id="devSub" data-nodrag>click name: switch device</div>
+	</div>
+	<img id="muteBtn" data-nodrag src="images/mu_dark.png" width="16" height="16" alt="mute" title="Mute" />
+</body>
+</html>

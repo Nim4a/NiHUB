@@ -1,0 +1,35 @@
+
+
+body
+{
+	width: 130px;
+	height: 80px;
+	margin: 0px;
+	padding-left: 5px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	
+}
+
+a
+{
+	color: white;
+	text-decoration: none;
+}
+
+a:hover
+{
+	color: red;
+	text-decoration: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+

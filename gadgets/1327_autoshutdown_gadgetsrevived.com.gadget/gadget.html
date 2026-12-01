@@ -1,0 +1,64 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>AutoShutdown Rst</title>
+
+<link href="css/gadget.css" type="text/css" rel="stylesheet" />
+
+<script language="JavaScript" src="core/gadget.js" type="text/javascript"></script>
+<script language="JavaScript" type="text/javascript">
+System.Gadget.onSettingsClosed = settingsClosed;
+function settingsClosed()
+            {
+           init()
+            }
+</script>
+</head>
+<body onload="init();">
+<g:background id="background" style="position: absolute;top: 0px; z-index: 0; left:0px; width: 0%; height: 0%;"></g:background>
+<!--//---------------------------------------- timer set -------------------------------------------//-->
+	<div style="width: 20px; height: 15px; left: 45px; position: absolute; top: 6px; font-size: 11px; color: #CCFFFF; vertical-align: middle; text-align: center;">at: </div>
+	<div style="width: 80px; height: 20px; left: 34px; position: absolute; top: 18px; font-size: 15px; color: white; vertical-align: middle; text-align: center;" id="contain"></div>
+	<div style="width: 40px; height: 15px; left: 63px; position: absolute; top: 6px; font-size: 11px; color: #CCFFFF; vertical-align: middle; text-align: center;" id="shuttime"></div>
+<!--//------------------------------------- action info set ----------------------------------------//-->
+   <img id="noset" alt="Not Set" src="images/nosetR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="clock"  src="images/clockR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="ImgRe" alt="Restart" src="images/restartR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="ImgSh" alt="Shutdown" src="images/shutdownR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="ImgHb" alt="Hibernation" src="images/hibernationR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="ImgLo" alt="Lock WorkStation" src="images/lockR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="ImgLg" alt="Log Off" src="images/logoffR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+   <img id="ImgSl" alt="Suspend" src="images/sleepR.png" style="visibility:hidden; left: 8px; width: 20px; position: absolute; top: 10px;" height="20" />
+<!--//--------------------------------------- Undercover -------------------------------------------//-->
+<img id="ImgUndercover" src="images/undercover.png" style="left: 9px; width: 111px; position: absolute; top: 49px;" height="19" />
+<!--//------------------------------------- 6 Button set -------------------------------------------//-->
+<div id="Buttons6" style="visibility: hidden; width: 109px; height: 19px; left: 10px; position: absolute; top: 49px">
+   <img id="ImgShut6b" alt="Shutdown" onMouseOver="self.ImgShut6b.src='images/Shut6bH.png'" onMouseOut="self.ImgShut6b.src='images/Shut6b.png'" onMouseDown="self.ImgShut6b.src='images/Shut6bD.png'" src="images/Shut6b.png" style="left: 0px; top: 1px; width: 19px; position: absolute; cursor: hand; height: 17px" onclick="return ImgShutdown_onclick()" />
+   <img id="ImgHiber6b" alt="Hibernation" onMouseOver="self.ImgHiber6b.src='images/Hiber6bH.png'" onMouseOut="self.ImgHiber6b.src='images/Hiber6b.png'" onMouseDown="self.ImgHiber6b.src='images/Hiber6bD.png'" src="images/Hiber6b.png" style="left: 18px; top: 1px; width: 19px; position: absolute; cursor: hand; height: 17px" onclick="return ImgHibernation_onclick()" />
+   <img id="ImgSuspend6b" alt="Suspend" onMouseOver="self.ImgSuspend6b.src='images/Suspend6bH.png'" onMouseOut="self.ImgSuspend6b.src='images/Suspend6b.png'" onMouseDown="self.ImgSuspend6b.src='images/Suspend6bD.png'" src="images/Suspend6b.png" style="left: 36px; top: 1px; width: 19px; position: absolute; cursor: hand; height: 17px" onclick="return ImgSleep_onclick()" />
+   <img id="ImgRest6b" alt="Restart" onMouseOver="self.ImgRest6b.src='images/Rest6bH.png'" onMouseOut="self.ImgRest6b.src='images/Rest6b.png'" onMouseDown="self.ImgRest6b.src='images/Rest6bD.png'" src="images/Rest6b.png" style="left: 54px; top: 1px; width: 19px; position: absolute; cursor: hand; height: 17px" onclick="return ImgRestart_onclick()" />
+   <img id="ImgLogoff6b" alt="Log Off" onMouseOver="self.ImgLogoff6b.src='images/Logoff6bH.png'" onMouseOut="self.ImgLogoff6b.src='images/Logoff6b.png'" onMouseDown="self.ImgLogoff6b.src='images/Logoff6bD.png'" src="images/Logoff6b.png" style="left: 72px; top: 1px; width: 19px; position: absolute; cursor: hand; height: 17px" onclick="return ImgLogOff_onclick()" />
+   <img id="ImgLock6b" alt="Lock WorkStation" onMouseOver="self.ImgLock6b.src='images/Lock6bH.png'" onMouseOut="self.ImgLock6b.src='images/Lock6b.png'" onMouseDown="self.ImgLock6b.src='images/Lock6bD.png'" src="images/Lock6b.png" style="left: 90px; top: 1px; width: 19px; position: absolute; cursor: hand; height: 17px" onclick="return lockon()" />
+</div>
+<!--//------------------------------------- 5 Button set -------------------------------------------//-->
+<div id="Buttons5" style="visibility: visible; width: 109px; height: 19px; left: 10px; position: absolute; top: 49px">
+   <img id="ImgShut5b" alt="Shutdown" onMouseOver="self.ImgShut5b.src='images/Shut5bH.png'" onMouseOut="self.ImgShut5b.src='images/Shut5b.png'" onMouseDown="self.ImgShut5b.src='images/Shut5bD.png'" src="images/Shut5b.png" style="left: 1px; top: 1px; width: 22px; position: absolute; cursor: hand; height: 17px" onclick="return ImgShutdown_onclick()" />
+   <img id="ImgHiber5b" alt="Hibernation" onMouseOver="self.ImgHiber5b.src='images/Hiber5bH.png'" onMouseOut="self.ImgHiber5b.src='images/Hiber5b.png'" onMouseDown="self.ImgHiber5b.src='images/Hiber5bD.png'" src="images/Hiber5b.png" style="left: 23px; top: 1px; width: 21px; position: absolute; cursor: hand; visibility: visible; height: 17px" onclick="return ImgHibernation_onclick()" />
+   <img id="ImgSuspend5b" alt="Suspend" onMouseOver="self.ImgSuspend5b.src='images/Suspend5bH.png'" onMouseOut="self.ImgSuspend5b.src='images/Suspend5b.png'" onMouseDown="self.ImgSuspend5b.src='images/Suspend5bD.png'" src="images/Suspend5b.png" style="left: 23px; top: 1px; width: 21px; position: absolute; cursor: hand; visibility: visible; height: 17px" onclick="return ImgSleep_onclick()" />
+   <img id="ImgRest5b" alt="Restart" onMouseOver="self.ImgRest5b.src='images/Rest5bH.png'" onMouseOut="self.ImgRest5b.src='images/Rest5b.png'" onMouseDown="self.ImgRest5b.src='images/Rest5bD.png'" src="images/Rest5b.png" style="left: 44px; top: 1px; width: 21px; position: absolute; cursor: hand;" height="17" onclick="return ImgRestart_onclick()" />
+   <img id="ImgLogoff5b" alt="Log Off" onMouseOver="self.ImgLogoff5b.src='images/Logoff5bH.png'" onMouseOut="self.ImgLogoff5b.src='images/Logoff5b.png'" onMouseDown="self.ImgLogoff5b.src='images/Logoff5bD.png'" src="images/Logoff5b.png" style="left: 65px; top: 1px; width: 21px; position: absolute; cursor: hand; height: 17px" onclick="return ImgLogOff_onclick()" />
+   <img id="ImgLock5b" alt="Lock WorkStation" onMouseOver="self.ImgLock5b.src='images/Lock5bH.png'" onMouseOut="self.ImgLock5b.src='images/Lock5b.png'" onMouseDown="self.ImgLock5b.src='images/Lock5bD.png'" src="images/Lock5b.png" style="left: 86px; top: 1px; width: 22px; position: absolute; cursor: hand; height: 17px" onclick="return lockon()" />
+</div>
+<!--//---------------------------------------- Cover -----------------------------------------------//-->
+<img id="down" alt="Cover Shortcuts" src="images/_down.png" style="left: 35px; width: 16px; position: absolute; top: 34px; cursor: hand;" height="16" onclick="return toggleShortcuts()" />
+<img id="ImgCover" src="images/cover.png" style="visibility:hidden; left: 7px; width: 115px; position: absolute; top: 48px;" height="20" />
+<!--//---------------------------------------- Leds ------------------------------------------------//-->
+    <img id="ImgAL" alt="Repeat" src="images/autoload.gif" style="visibility:hidden; left: 103px; width: 15px; position: absolute; top: 7px;" height="12" />
+    <img id="ImgFS" alt="ForceSleep" src="images/ForceSleep.gif" style="visibility:hidden; left: 10px; width: 18px; position: absolute; top: 35px;" height="10" />
+<!--//------------------------------------- Load/Cancel --------------------------------------------//-->
+<a href="javascript:Cancel()" style="visibility:visible; left: 60px; position: absolute; top: 34px; color: #FFFFCC; font-size: 10px; text-decoration: none; font-style: none;" id="canc">&nbsp;Cancel</a>
+<a href="javascript:getSettings()" alt="Load Last Settings" style="left: 60px; position: absolute; top: 34px; color: #FFFFCC; font-size: 10px; text-decoration: none; font-style: none;" id="loadSettings">&nbsp;&nbsp;Load</a>
+
+</body>
+</html>

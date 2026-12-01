@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<gadget>
+    <name>AutoShutdown Restyled</name>
+    <namespace>Geo_kor, Yvan (Iv@n)</namespace>
+    <version>2.5</version>
+    <author name="Geo_kor, Yvan (Iv@n)">
+    </author>
+    <copyright>(c) 2008</copyright>
+    <description>Auto Shutdown Restyled: Original gadget by Geo_kor, Modified and Restyled by Yvan (Iv@n).</description>
+
+- <icons>
+  <icon src="logo.png" /> 
+  </icons>
+
+    <hosts>
+        <host name="sidebar">
+            <base type="HTML" apiVersion="1.0.0" src="gadget.html" />
+            <permissions>full</permissions>
+            <platform minPlatformVersion="0.3" />
+        </host>
+    </hosts>
+</gadget>

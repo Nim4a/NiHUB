@@ -1,0 +1,60 @@
+<html>
+<head>
+  <title>Devices</title>
+  <style>
+    body { font-family: "Segoe UI", Tahoma, sans-serif; font-size: 12px;
+           margin: 0; padding: 8px; background: #141d2e; color: #e8eef5; width: 224px; }
+    .row { padding: 7px 8px; margin: 4px 0; cursor: pointer; }
+    .row:hover { background: rgba(255,255,255,0.10); }
+    .row.on { background: rgba(77,208,225,0.18); }
+    .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          max-width: 190px; display: inline-block; vertical-align: middle; }
+    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px;
+           background: #4dd0e1; vertical-align: middle; }
+    .title { font-weight: 600; opacity: 0.7; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="title">Output devices</div>
+  <div id="list"></div>
+  <script type="text/javascript" language="javascript">
+    var OUT = "audioswitch_out.txt";
+    var shell, fso, EXE = "";
+    function init() {
+      try {
+        shell = new ActiveXObject("WScript.Shell");
+        fso = new ActiveXObject("Scripting.FileSystemObject");
+        EXE = shell.ExpandEnvironmentStrings("%LOCALAPPDATA%\\AudioSwitch\\AudioSwitch.exe");
+        var p = shell.ExpandEnvironmentStrings("%TEMP%\\" + OUT);
+        if (!fso.FileExists(p)) {
+          try { shell.Run("\"" + EXE + "\" list", 0, true); } catch (e) { }
+        }
+        var stream = fso.OpenTextFile(p, 1, false, -1);
+        var body = stream.ReadAll();
+        stream.Close();
+        var lines = body.split("\n");
+        var devs = [], def = 0;
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i];
+          if (ln.indexOf("DEV|") === 0) devs.push(ln.substring(4).split("|", 2)[1]);
+          else if (ln.indexOf("DEFAULT|") === 0) def = parseInt(ln.substring(8), 10) || 0;
+        }
+        var list = document.getElementById("list");
+        for (var j = 0; j < devs.length; j++) {
+          (function (idx, name) {
+            var b = document.createElement("div");
+            b.className = "row" + (idx + 1 === def ? " on" : "");
+            b.innerHTML = "<span class='dot'></span><span class='nm'>" + name + "</span>";
+            b.onclick = function () {
+              try { shell.Run("\"" + EXE + "\" set " + (idx + 1), 0, true); } catch (e) { }
+              try { System.Gadget.Flyout.show = false; } catch (e) { }
+            };
+            list.appendChild(b);
+          })(j, devs[j]);
+        }
+      } catch (e) { }
+    }
+    init();
+  </script>
+</body>
+</html>

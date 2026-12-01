@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NiHUB</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#151a21; --panel2:#1a2029; --line:#242c37;
+    --fg:#e6edf3; --mut:#8b949e; --acc:#4c9aff; --ok:#3fb950; --warn:#d29922; --err:#f85149;
+    --r:14px; --sh:0 8px 28px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Segoe UI","Vazirmatn",Tahoma,"Iranian Sans",sans-serif;
+    font-size:14px; -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#2b3441;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{display:flex;flex-direction:column;height:100vh}
+  header{
+    display:flex;align-items:center;gap:14px;padding:14px 18px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#161c24,#12171d);
+  }
+  .logo{width:34px;height:34px;border-radius:10px;background:#12161c;border:1px solid #2b3440;
+        display:grid;place-items:center;flex:0 0 auto}
+  .logo svg{width:20px;height:20px}
+  h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.2px}
+  .sub{color:var(--mut);font-size:12px;margin-top:2px}
+  .grow{flex:1 1 auto}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+        background:#12171d;border:1px solid var(--line);color:var(--mut);font-size:12px}
+  button{
+    font:inherit;color:var(--fg);background:#1c232c;border:1px solid #2c3644;
+    border-radius:10px;padding:8px 13px;cursor:pointer;transition:.15s;
+  }
+  button:hover{background:#232c37;border-color:#3a4657}
+  button:active{transform:translateY(1px)}
+  button.primary{background:linear-gradient(180deg,#57a6ff,#3d86e0);border-color:#5aa3f0;color:#08131f;font-weight:600}
+  button.primary:hover{background:linear-gradient(180deg,#6cb2ff,#4a91e8)}
+  button.danger:hover{background:#3a1d1f;border-color:#7a2a2d;color:#ffb4b0}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+
+  nav{display:flex;gap:6px;padding:10px 18px 0;border-bottom:1px solid var(--line);background:#12171d}
+  nav a{padding:9px 14px;border-radius:10px 10px 0 0;color:var(--mut);text-decoration:none;font-size:13.5px;border:1px solid transparent;border-bottom:none;cursor:pointer}
+  nav a.on{color:var(--fg);background:var(--bg);border-color:var(--line);position:relative;top:1px}
+  nav a b{font-weight:600}
+
+  main{flex:1 1 auto;overflow-y:auto;padding:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .card .top{display:flex;gap:12px;align-items:flex-start;padding:13px 14px}
+  .ico{width:42px;height:42px;border-radius:11px;background:#10151b;border:1px solid var(--line);
+       display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+  .ico img{width:32px;height:32px;object-fit:contain}
+  .ico span{font-size:17px;font-weight:700;color:var(--acc)}
+  .meta{min-width:0;flex:1 1 auto}
+  .nm{font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .path{color:var(--mut);font-size:11.5px;direction:ltr;text-align:left;white-space:nowrap;
+        overflow:hidden;text-overflow:ellipsis;margin-top:3px;font-family:Consolas,monospace}
+  .tag{font-size:11px;padding:2px 7px;border-radius:6px;background:#1b2330;border:1px solid #26303d;color:var(--mut)}
+  .tag.ok{color:#7ee08a;border-color:#1f4527;background:#12200f}
+  .tag.err{color:#ffb0ac;border-color:#5c2427;background:#210f10}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(63,185,80,.15)}
+  .dot.off{background:#4b5563}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 13px}
+  .acts button{padding:6px 10px;font-size:12.5px}
+  /* ردیف اندازهٔ گجت: درصدی ۱۱۰ تا ۱۵۰، مثل ستینگ گجت‌های 8GadgetPack */
+  .szrow{display:flex;align-items:center;gap:9px;padding:8px 14px 2px}
+  .szrow .szlbl{font-size:12px;color:var(--mut);white-space:nowrap}
+  .szrow input[type=range]{flex:1;max-width:190px;accent-color:var(--acc)}
+  .szrow .szval{font-size:12.5px;color:var(--acc);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+  .szrow .mini{padding:2px 8px;font-size:11.5px;border-radius:7px}
+  .desc{color:var(--mut);font-size:12.5px;padding:0 14px 10px;line-height:1.7}
+  .kv{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .kv input{flex:1 1 auto;min-width:0}
+  .panel{border-top:1px solid var(--line);background:var(--panel2);padding:12px 14px;display:none}
+  .panel.open{display:block}
+  input,select,textarea{
+    font:inherit;color:var(--fg);background:#0f141a;border:1px solid #2b3542;border-radius:9px;padding:7px 9px;width:100%
+  }
+  textarea{min-height:96px;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12.5px}
+  label.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed #222a34}
+  label.row:last-of-type{border-bottom:none}
+  label.row .txt{flex:1 1 auto}
+  label.row .txt small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+  .sw{position:relative;width:44px;height:24px;flex:0 0 auto}
+  .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .sw i{position:absolute;inset:0;border-radius:999px;background:#2b3542;transition:.18s;pointer-events:none}
+  .sw i:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#8b949e;
+              top:3px;right:3px;transition:.18s}
+  .sw input:checked + i{background:#1e4f7a}
+  .sw input:checked + i:after{background:var(--acc);right:23px}
+  .empty{text-align:center;color:var(--mut);padding:56px 20px}
+  .empty h3{color:var(--fg);margin:0 0 6px;font-size:15px}
+  .sec{margin:0 0 10px;font-size:13px;color:var(--mut)}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;max-width:720px}
+  .range{display:flex;align-items:center;gap:12px}
+  input[type=range]{padding:0;height:22px;accent-color:var(--acc)}
+  .toasts{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column;gap:8px;z-index:9}
+  .toast{background:#1b2430;border:1px solid #2e3b4b;border-radius:10px;padding:10px 14px;font-size:13px;
+         box-shadow:var(--sh);animation:in .18s ease-out}
+  .toast.err{background:#2a1618;border-color:#5c2427;color:#ffc9c6}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  code{background:#0f141a;border:1px solid #222a34;border-radius:6px;padding:1px 5px;font-size:12px;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="8.4" height="8.4" rx="2.4" fill="#4c9aff"/><rect x="13.1" y="2.5" width="8.4" height="8.4" rx="2.4" fill="#4c9aff" opacity=".6"/><rect x="2.5" y="13.1" width="8.4" height="8.4" rx="2.4" fill="#4c9aff" opacity=".6"/><rect x="13.1" y="13.1" width="8.4" height="8.4" rx="2.4" fill="#4c9aff" opacity=".35"/></svg>
+    </div>
+    <div>
+      <h1>NiHUB</h1>
+      <div class="sub">میزبان مدرن گجت‌های ویندوز</div>
+    </div>
+    <div class="grow"></div>
+    <span class="chip" id="portChip">در حال اتصال…</span>
+    <button class="primary" id="btnAdd">افزودن برنامه</button>
+    <button id="btnRefresh">به‌روزرسانی</button>
+    <button class="danger" id="btnQuit">خروج</button>
+  </header>
+
+  <nav>
+    <a data-tab="mine" class="on">گجت‌های من <b id="cMine">0</b></a>
+    <a data-tab="legacy">گجت‌های ویندوز <b id="cLegacy">0</b></a>
+    <a data-tab="prefs">تنظیمات</a>
+  </nav>
+
+  <main>
+    <section id="tab-mine">
+      <div class="grid" id="mineGrid"></div>
+      <div class="empty" id="mineEmpty" hidden>
+        <h3>هنوز چیزی اضافه نشده</h3>
+        <div>از تب «گجت‌های ویندوز» یک گجت اضافه کن، یا با «افزودن برنامه» یک فایل اجرایی یا صفحهٔ HTML بده.</div>
+      </div>
+    </section>
+
+    <section id="tab-legacy" hidden>
+      <p class="sec">گجت‌هایی که در <code>Windows Sidebar\Gadgets</code> نصب شده‌اند؛ داخل میزبان اجرا می‌شوند.</p>
+      <div class="grid" id="legacyGrid"></div>
+      <div class="empty" id="legacyEmpty" hidden>
+        <h3>گجتی پیدا نشد</h3>
+        <div>پوشهٔ <code>C:\Users\…\AppData\Local\Microsoft\Windows Sidebar\Gadgets</code> خالی است.</div>
+      </div>
+    </section>
+
+    <section id="tab-prefs" hidden>
+      <div class="box">
+        <label class="row">
+          <div class="txt">اجرای خودکار با ویندوز<small>میزبان و گجت‌های فعال با روشن شدن ویندوز بالا بیایند</small></div>
+          <div class="sw"><input type="checkbox" id="pAutostart"><i></i></div>
+        </label>
+        <label class="row">
+          <div class="txt">همیشه روی پنجره‌ها<small>گجت‌ها بالای همهٔ برنامه‌ها بمانند</small></div>
+          <div class="sw"><input type="checkbox" id="pOnTop"><i></i></div>
+        </label>
+        <label class="row">
+          <div class="txt">آیکن سینی سیستم<small>آیکن کنار ساعت برای باز کردن این پنجره</small></div>
+          <div class="sw"><input type="checkbox" id="pTray"><i></i></div>
+        </label>
+        <label class="row">
+          <div class="txt">مقیاس گجتها <b id="scaleVal">۱٫۰۰</b><small>بزرگتر کردن پنجرهٔ گجتها روی نمایشگرهای پرتراکم</small></div>
+          <input type="range" id="pScale" min="0.5" max="3" step="0.05" style="max-width:220px">
+        </label>
+        <label class="row">
+          <div class="txt">رنگ پسزمینهٔ گجتها<small>رنگ پشت گجتها؛ وقتی شفافیت را کم کنید دیده میشود</small></div>
+          <input type="color" id="pBgColor" value="#11151e" style="width:58px;height:32px;padding:0;border:1px solid #333;border-radius:8px;background:none">
+        </label>
+        <label class="row">
+          <div class="txt">شفافیت پسزمینه <b id="bgAlphaVal">۱۰۰٪</b><small>کمتر = گجت نیمهشفاف؛ دسکتاپ از پشت گجت دیده میشود و گوشههای مشکی میپرد</small></div>
+          <input type="range" id="pBgAlpha" min="20" max="255" step="1" value="215" style="max-width:220px">
+        </label>
+      </div>
+      <div class="box" style="margin-top:14px">
+        <div class="sec" style="margin:0 0 10px">وضعیت</div>
+        <div style="display:flex;gap:22px;flex-wrap:wrap">
+          <div>پورت میزبان: <b id="iPort">—</b></div>
+          <div>گجت‌های باز: <b id="iOpen">—</b></div>
+          <div>فایل تنظیمات: <code>%APPDATA%\GadgetHub\settings.json</code></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  var TOKEN = new URLSearchParams(location.search).get('t') || '';
+  var state = null, tab = 'mine';
+  var fa = function(n){ return String(n).replace(/[0-9]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[+d]; }); };
+  var fnum = function(x){ return fa((+x).toFixed(2).replace(/\.?0+$/, function(m){ return m==='.'?'':m; })).replace('.','٫'); };
+
+  function toast(msg, isErr){
+    var d = document.createElement('div');
+    d.className = 'toast' + (isErr ? ' err' : '');
+    d.textContent = msg;
+    document.getElementById('toasts').appendChild(d);
+    setTimeout(function(){ d.style.opacity = '0'; setTimeout(function(){ d.remove(); }, 250); }, 3200);
+  }
+
+  async function rpc(fn){
+    var args = [].slice.call(arguments, 1);
+    var res = await fetch('/rpc?t=' + encodeURIComponent(TOKEN), {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ fn: fn, id: 'manager', args: args })
+    });
+    if (!res.ok) throw new Error('rpc ' + res.status);
+    var j = await res.json();
+    if (j && j.e) throw new Error(j.e);
+    return j ? j.v : null;
+  }
+  function call(fn){ return rpc.apply(null, arguments).catch(function(e){ toast('خطا: ' + e.message, true); }); }
+
+  function esc(s){ var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+
+  function applyTab(){
+    ['mine','legacy','prefs'].forEach(function(t){
+      document.getElementById('tab-' + t).hidden = (t !== tab);
+      var a = document.querySelector('nav a[data-tab="' + t + '"]');
+      if (a) a.className = (t === tab ? 'on' : '');
+      document.getElementById('tab-' + t).style.display = (t === tab) ? '' : 'none';
+    });
+  }
+
+  function isOpen(id){ return state.open.indexOf(id) >= 0; }
+
+  function renderMine(){
+    var g = document.getElementById('mineGrid'), list = state.installed || [];
+    document.getElementById('cMine').textContent = fa(list.length);
+    document.getElementById('mineEmpty').hidden = list.length > 0;
+    g.innerHTML = list.map(function(e){
+      var open = isOpen(e.id);
+      var st = !e.exists ? '<span class="tag err">فایل نیست</span>'
+             : (open ? '<span class="tag ok">در حال اجرا</span>' : '<span class="tag">بسته</span>');
+      var kind = e.kind === 'exe' ? 'برنامهٔ مستقل' : 'گجت وب';
+      return '<div class="card" data-id="' + esc(e.id) + '">'
+        + '<div class="top">'
+        +   '<div class="ico">' + (e.kind === 'exe' ? '<span>▣</span>' : '<span>&lt;/&gt;</span>') + '</div>'
+        +   '<div class="meta">'
+        +     '<div class="nm"><span class="dot ' + (open ? 'on' : 'off') + '"></span>' + esc(e.name || e.id)
+        +       '<span class="tag">' + kind + '</span>' + st + '</div>'
+        +     '<div class="path" title="' + esc(e.path) + '">' + esc(e.path) + '</div>'
+        +   '</div>'
+        + '</div>'
+        + '<div class="szrow">'
+        +   '<span class="szlbl">اندازه</span>'
+        +   '<input type="range" class="sz" data-sz="' + esc(e.id) + '" min="75" max="150" step="5" value="' + (e.pct || 100) + '">'
+        +   '<b class="szval" data-szv="' + esc(e.id) + '">' + fa(e.pct || 100) + '٪</b>'
+        +   '<button class="mini" data-a="szreset" title="بازگشت به اندازهٔ طبیعی">↺</button>'
+        + '</div>'
+        + '<div class="acts">'
+        +   (open ? '<button data-a="stop">بستن</button>' : '<button class="primary" data-a="launch"' + (e.exists ? '' : ' disabled') + '>اجرا</button>')
+        +   '<button data-a="folder">پوشه</button>'
+        +   '<button data-a="settings">تنظیمات ذخیره‌شده</button>'
+        +   '<button class="danger" data-a="remove">حذف</button>'
+        + '</div>'
+        + '<div class="panel" data-panel="' + esc(e.id) + '"><div class="sec">در حال خواندن…</div></div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderLegacy(){
+    var g = document.getElementById('legacyGrid'), list = state.legacy || [];
+    document.getElementById('cLegacy').textContent = fa(list.length);
+    document.getElementById('legacyEmpty').hidden = list.length > 0;
+    g.innerHTML = list.map(function(x){
+      var open = isOpen(x.id);
+      var icon = x.icon ? '<img src="' + esc(x.icon) + '" alt="">' : '<span>◈</span>';
+      return '<div class="card" data-lid="' + esc(x.id) + '">'
+        + '<div class="top">'
+        +   '<div class="ico">' + icon + '</div>'
+        +   '<div class="meta">'
+        +     '<div class="nm">' + esc(x.name)
+        +       (x.version ? '<span class="tag">نسخه ' + esc(x.version) + '</span>' : '')
+        +       (x.installed ? '<span class="tag ok">نصب‌شده</span>' : '')
+        +     '</div>'
+        +     '<div class="path">' + esc(x.author || '') + (x.author && x.w ? ' · ' : '') + (x.w ? esc(x.w + '×' + x.h) + ' پیکسل' : '') + '</div>'
+        +   '</div>'
+        + '</div>'
+        + (x.description ? '<div class="desc">' + esc(x.description) + '</div>' : '')
+        + '<div class="acts">'
+        +   (x.installed
+              ? (open ? '<button data-a="stop">بستن</button>' : '<button class="primary" data-a="launch">اجرا</button>')
+              : '<button class="primary" data-a="addlegacy">افزودن</button>')
+        +   '<button data-a="folder2">پوشه گجت</button>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderPrefs(){
+    var p = state.prefs || {};
+    document.getElementById('pAutostart').checked = !!p.autostart;
+    document.getElementById('pOnTop').checked = !!p.on_top;
+    document.getElementById('pTray').checked = !!p.show_tray;
+    var sc = document.getElementById('pScale');
+    sc.value = p.scale || 1;
+    document.getElementById('scaleVal').textContent = fnum(p.scale || 1);
+    document.getElementById('iPort').textContent = fa(state.port || '—');
+    document.getElementById('iOpen').textContent = fa((state.open || []).length);
+    var bg = document.getElementById('pBgColor');
+    if (p.bg_color && /^#[0-9a-fA-F]{6}$/.test(p.bg_color)) bg.value = p.bg_color;
+    var ba = document.getElementById('pBgAlpha');
+    ba.value = (typeof p.bg_alpha === 'number') ? p.bg_alpha : 255;
+    document.getElementById('bgAlphaVal').textContent = fa(Math.round(ba.value / 2.55)) + '٪';
+  }
+
+  function render(){
+    renderMine(); renderLegacy(); renderPrefs(); applyTab();
+    var h = (location.hash || '');
+    if (h.indexOf('#g=') === 0) { var id = decodeURIComponent(h.slice(3)); openSettings(id); }
+  }
+
+  async function settingsPanel(id, card){
+    var panel = card.querySelector('.panel[data-panel="' + id + '"]');
+    var vals = await call('mgr.settings_of', id) || {};
+    var keys = Object.keys(vals);
+    if (!keys.length){
+      panel.innerHTML = '<div class="sec">این گجت هنوز چیزی ذخیره نکرده است.</div>';
+      return;
+    }
+    panel.innerHTML = '<div class="sec">JSON ذخیره‌شده — قابل ویرایش</div>'
+      + '<textarea data-json="' + esc(id) + '">' + esc(JSON.stringify(vals, null, 2)) + '</textarea>'
+      + '<div style="display:flex;gap:6px;margin-top:8px;justify-content:flex-end">'
+      + '<button data-a="wipe">پاک کردن همه</button>'
+      + '<button class="primary" data-a="savesettings">ذخیره</button></div>';
+  }
+
+  function openSettings(id){
+    tab = 'mine'; applyTab();
+    var card = document.querySelector('.card[data-id="' + id + '"]');
+    if (!card) return;
+    card.scrollIntoView({block:'center', behavior:'smooth'});
+    var panel = card.querySelector('.panel');
+    panel.classList.add('open');
+    settingsPanel(id, card);
+  }
+
+  document.addEventListener('click', async function(ev){
+    var a = ev.target.closest('nav a[data-tab]');
+    if (a){ tab = a.dataset.tab; applyTab(); return; }
+
+    var b = ev.target.closest('button[data-a]');
+    if (!b) return;
+    var act = b.dataset.a;
+    var card = b.closest('.card');
+    var id = card ? (card.dataset.id || card.dataset.lid) : '';
+    var leg = (state.legacy || []).filter(function(x){ return x.id === id; })[0];
+
+    if (act === 'launch')  { await call('mgr.launch', id); setTimeout(refresh, 350); }
+    if (act === 'stop')    { await call('mgr.stop', id); setTimeout(refresh, 200); }
+    if (act === 'remove')  { if (confirm('این گجت از فهرست حذف شود؟')) { await call('mgr.remove', id); refresh(); } }
+    if (act === 'folder')  { await call('mgr.reveal', leg ? leg.dir : (card.querySelector('.path').title || '')); }
+    if (act === 'folder2') { await call('mgr.open_folder', leg ? leg.dir : ''); }
+    if (act === 'settings'){ await settingsPanel(id, card); card.querySelector('.panel').classList.toggle('open'); }
+    if (act === 'savesettings'){
+      var ta = card.querySelector('textarea[data-json]');
+      try {
+        var obj = JSON.parse(ta.value || '{}');
+        for (var k in obj) { await call('settings.set', id, k, obj[k]); }
+        toast('تنظیمات ذخیره شد');
+        refresh();
+      } catch(e){ toast('JSON نامعتبر است', true); }
+    }
+    if (act === 'szreset'){
+      await call('mgr.size', id, 100);
+      var sl = card.querySelector('input.sz');
+      if (sl) { sl.value = 100; }
+      var lb = card.querySelector('.szval');
+      if (lb) lb.textContent = fa(100) + '٪';
+      toast('اندازه به ۱۰۰٪ برگشت');
+      refresh();
+    }
+    if (act === 'wipe'){ if (confirm('همهٔ تنظیمات ذخیره‌شدهٔ این گجت پاک شود؟')) { await call('settings.forget', id); refresh(); } }
+    if (act === 'addlegacy' && leg){
+      await call('mgr.add', { id: leg.id, name: leg.name, path: (leg.dir.replace(/[\\/]$/, '') + '\\' + leg.html),
+                              kind: 'web', w: leg.w, h: leg.h });
+      toast('«' + leg.name + '» اضافه شد');
+      refresh();
+      await call('mgr.launch', leg.id);
+      setTimeout(refresh, 500);
+    }
+  });
+
+  document.getElementById('btnRefresh').onclick = function(){ refresh(true); };
+  document.getElementById('btnQuit').onclick = function(){ if (confirm('میزبان گجت‌ها بسته شود؟')) call('mgr.quit'); };
+  document.getElementById('btnAdd').onclick = async function(){
+    var f = await call('mgr.pick_file');
+    if (!f) return;
+    var id = (f.split(/[\\/]/).pop() || 'widget').replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    var nm = prompt('نام نمایشی این برنامه؟', id);
+    if (nm == null) return;
+    await call('mgr.add', { id: id, name: nm || id, path: f, kind: 'exe', w: 0, h: 0 });
+    toast('اضافه شد'); refresh();
+  };
+
+  /* اسلایدر اندازهٔ هر گجت — زنده اعمال می‌شود، بعد از رهاکردن ذخیره */
+  document.addEventListener('input', function(ev){
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains('sz')) return;
+    var id = el.dataset.sz, v = +el.value;
+    var lbl = document.querySelector('[data-szv="' + id + '"]');
+    if (lbl) lbl.textContent = fa(v) + '٪';
+    clearTimeout(el.__t);
+    el.__t = setTimeout(function(){ call('mgr.size', id, v); }, 90);
+  });
+  document.addEventListener('change', function(ev){
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains('sz')) return;
+    clearTimeout(el.__t);
+    call('mgr.size', el.dataset.sz, +el.value);
+  });
+
+  document.getElementById('pAutostart').onchange = function(){ call('mgr.set','autostart', this.checked); };
+  document.getElementById('pOnTop').onchange = function(){ call('mgr.set','on_top', this.checked); };
+  document.getElementById('pTray').onchange = function(){ call('mgr.set','show_tray', this.checked); };
+  var sc = document.getElementById('pScale');
+  sc.oninput = function(){ document.getElementById('scaleVal').textContent = fnum(this.value); };
+  sc.onchange = function(){ call('mgr.set','scale', +this.value); };
+
+  /* رنگ و شفافیت پسزمینهٔ گجتها — زنده روی گجتهای باز اعمال میشود */
+  document.getElementById('pBgColor').oninput = function(){ call('mgr.set','bg_color', this.value); };
+  var bgaEl = document.getElementById('pBgAlpha'), bgT = 0;
+  bgaEl.oninput = function(){
+    document.getElementById('bgAlphaVal').textContent = fa(Math.round(this.value / 2.55)) + '٪';
+    var v = +this.value;
+    clearTimeout(bgT);
+    bgT = setTimeout(function(){ call('mgr.set','bg_alpha', v); }, 120);
+  };
+  bgaEl.onchange = function(){ clearTimeout(bgT); call('mgr.set','bg_alpha', +this.value); };
+
+  async function refresh(showToast){
+    try {
+      state = await rpc('mgr.state');
+      document.getElementById('portChip').textContent = 'میزبان فعال · پورت ' + fa(state.port);
+      render();
+      if (showToast) toast('به‌روزرسانی شد');
+    } catch(e){ toast('اتصال به میزبان قطع شد: ' + e.message, true); }
+  }
+  refresh();
+  setInterval(function(){ if (!document.hidden) refresh(); }, 4000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+  window.addEventListener('hashchange', function(){ if (state) render(); });
+})();
+</script>
+</body>
+</html>

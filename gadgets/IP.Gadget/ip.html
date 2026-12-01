@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="MSThemeCompatible" CONTENT="yes" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>IP Info</title>
+<style>
+body{
+  margin:0; padding:0;
+  width:300px; height:150px;
+  font-family:'Tahoma','Segoe UI',Arial,sans-serif;
+  background-color:#eef2fa;
+  color:#1a2030;
+  overflow:hidden;
+}
+#wrap{
+  position:absolute; top:4px; left:4px; width:292px; height:142px;
+  border:1px solid #c9d2e4; border-radius:10px;
+  background:#ffffff;
+}
+#flagbox{
+  position:absolute; top:12px; left:14px; width:52px; height:38px;
+  border:1px solid #c9d2e4; border-radius:4px; overflow:hidden; background:#e8ecf5;
+}
+#flag{ width:52px; height:38px }
+#cname{
+  position:absolute; top:12px; left:76px; right:14px;
+  font-size:17px; font-weight:bold; color:#20242c; white-space:nowrap; overflow:hidden;
+  direction:rtl; text-align:right;
+}
+#csub{
+  position:absolute; top:31px; left:76px; right:14px;
+  font-size:12px; color:#7a8290; white-space:nowrap; overflow:hidden;
+  direction:rtl; text-align:right;
+}
+#ipbox{
+  position:absolute; top:58px; left:14px; right:14px; height:32px;
+  border:1px dashed #b9c3d8; border-radius:7px; background:#f6f9ff;
+}
+#ip{
+  position:absolute; top:6px; left:58px; right:14px;
+  font-family:'Consolas','Courier New',monospace; font-size:18px; font-weight:bold; color:#2f56c2;
+}
+#btnCopy{
+  position:absolute; top:5px; left:6px; height:22px; width:44px;
+  border:1px solid #b9c3d8; border-radius:5px; background:#e9eef9;
+  font-family:'Tahoma',sans-serif; font-size:11px; color:#3a4a6e; cursor:hand;
+}
+#btnCopy:hover{ background:#dbe4f7 }
+#btnCopy:active{ background:#c9d6f0 }
+#rows{
+  position:absolute; top:100px; left:14px; right:180px;
+  font-size:11.5px; color:#5b6270; line-height:14px;
+  direction:ltr; text-align:left; white-space:nowrap; overflow:hidden;
+}
+#btnRefresh{
+  position:absolute; top:98px; right:18px; height:22px; width:70px;
+  border:1px solid #b9c3d8; border-radius:5px; background:#e9eef9;
+  font-family:'Tahoma',sans-serif; font-size:12px; color:#3a4a6e; cursor:hand;
+}
+#btnRefresh:hover{ background:#dbe4f7 }
+#btnRefresh:active{ background:#c9d6f0 }
+#btnDetail{
+  position:absolute; top:98px; right:96px; height:22px; width:70px;
+  border:1px solid #b9c3d8; border-radius:5px; background:#e9eef9;
+  font-family:'Tahoma',sans-serif; font-size:12px; color:#3a4a6e; cursor:hand;
+}
+#btnDetail:hover{ background:#dbe4f7 }
+#btnDetail:active{ background:#c9d6f0 }
+</style>
+</head>
+<body unselectable="on" scroll="no">
+  <div id="wrap">
+    <div id="flagbox"><img id="flag" src="" alt="" /></div>
+    <div id="cname">در حال دریافت...</div>
+    <div id="csub"></div>
+    <div id="ipbox">
+      <button id="btnCopy" type="button" onclick="copyIP()">کپی</button>
+      <span id="ip">...</span>
+    </div>
+    <div id="rows"></div>
+    <button id="btnRefresh" type="button" onclick="loadMain()">تازه‌سازی</button>
+    <button id="btnDetail" type="button" onclick="openDetail()">جزئیات</button>
+  </div>
+<script language="javascript" type="text/javascript">
+function $(id){ return document.getElementById(id); }
+
+function applyInfo(o){
+  $('flag').src = 'https://flagcdn.com/w80/' + String(o.cc || '').toLowerCase() + '.png';
+  $('cname').innerHTML = o.country || '';
+  $('csub').innerHTML = (o.city ? o.city + '، ' : '') + (o.region || '');
+  $('ip').innerHTML = o.ip || '';
+  $('rows').innerHTML = (o.org || '—') + '  •  ' + (o.type === 'IPv6' ? 'IPv6' : 'IPv4');
+}
+
+/* سه سرویس پشت سر هم: هر کدام ۴۲۹/خطا داد، بعدی امتحان می‌شود.
+   ipwho.is سهمیهٔ روزانه دارد و روی سیستم‌های پرترافیک ۴۲۹ می‌دهد. */
+var SRC = [
+  { url: 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,isp,org,query,as',
+    map: function(d){ if(d.status!=='success') throw 'bad';
+      return {ip:d.query,country:d.country,cc:d.countryCode,region:d.regionName,city:d.city,org:d.isp||d.org,type:'IPv4'}; } },
+  { url: 'https://ipwho.is/',
+    map: function(d){ if(d.success===false) throw 'bad';
+      return {ip:d.ip,country:d.country,cc:d.country_code,region:d.region,city:d.city,
+              org:(d.connection&&(d.connection.org||d.connection.isp))||'',type:d.type}; } },
+  { url: 'https://ipinfo.io/json',
+    map: function(d){ if(!d.ip) throw 'bad';
+      return {ip:d.ip,country:d.country,cc:d.country,region:d.region,city:d.city,org:d.org||'',type:'IPv4'}; } }
+];
+
+function loadMain(){
+  $('rows').innerHTML = 'در حال اتصال...';
+  var i = 0;
+  function tryNext(){
+    if(i >= SRC.length){ $('rows').innerHTML = 'خطا در دریافت اطلاعات'; return; }
+    var s = SRC[i++];
+    try{
+      var x = new XMLHttpRequest();
+      x.open('GET', s.url + (s.url.indexOf('?') >= 0 ? '&' : '?') + 't=' + (new Date()).getTime(), true);
+      x.onreadystatechange = function(){
+        if(x.readyState !== 4) return;
+        if(x.status === 200){
+          try{
+            var o = s.map(eval('(' + x.responseText + ')'));
+            applyInfo(o);
+          }catch(e){ tryNext(); }
+        } else { tryNext(); }
+      };
+      x.send();
+    }catch(e){ tryNext(); }
+  }
+  tryNext();
+}
+
+function copyIP(){
+  var txt = $('ip').innerHTML.replace(/&nbsp;/g,' ').replace(/<[^>]+>/g,'').trim();
+  var msg = $('rows').innerHTML;
+  try{
+    var clip = new ActiveXObject('WScript.Shell');
+    clip.Run('cmd /c echo|set /p="' + txt + '"|clip', 0, true);
+    $('rows').innerHTML = 'IP کپی شد ✓';
+    setTimeout(function(){ $('rows').innerHTML = msg; }, 1500);
+  }catch(e){
+    $('rows').innerHTML = 'کپی ناموفق';
+  }
+}
+
+function openDetail(){
+  try{
+    var sh = new ActiveXObject('WScript.Shell');
+    sh.Run('cmd /c start https://whatismyipaddress.com/', 0, true);
+    $('rows').innerHTML = 'باز کردن جزئیات...';
+  }catch(e){
+    $('rows').innerHTML = 'خطا در باز کردن';
+  }
+}
+loadMain();
+setInterval(loadMain, 600000);
+</script>
+</body>
+</html>

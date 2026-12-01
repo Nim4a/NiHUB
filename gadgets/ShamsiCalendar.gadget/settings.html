@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات تقویم شمسی</title>
+<link rel="stylesheet" href="settings.css">
+<script src="cfg.js" language="javascript"></script>
+<script src="settings.js" language="javascript"></script>
+</head>
+<body onload="settingsInit()">
+  <div id="sBox">
+    <div class="sRow">
+      <span class="sLab">رنگ لهجه</span>
+      <select id="sAccent" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">پس&zwnj;زمینه</span>
+      <select id="sBg" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">گردی گوشه&zwnj;ها</span>
+      <select id="sRadius" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">شفافیت</span>
+      <select id="sOpacity" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow sRowPrev">
+      <span class="sLab">پیش&zwnj;نمایش</span>
+      <span id="sPrev" class="sPrev"></span>
+    </div>
+  </div>
+</body>
+</html>

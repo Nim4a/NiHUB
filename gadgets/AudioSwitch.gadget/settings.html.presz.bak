@@ -1,0 +1,102 @@
+<html>
+<head>
+  <title>Settings</title>
+  <style>
+    body { font-family: "Segoe UI", Tahoma, sans-serif; font-size: 12px;
+           width: 300px; padding: 14px; color: #222; }
+    .sec { margin-bottom: 14px; }
+    b { display: block; margin-bottom: 5px; font-size: 12px; }
+    select { width: 100%; padding: 4px; }
+  </style>
+  <script type="text/javascript" language="javascript" src="settings.js"></script>
+</head>
+<body onload="loadSettings();">
+  <div class="sec"><b>Theme</b>
+    <select id="themeSel">
+      <option value="glass">Glass (semi-transparent)</option>
+      <option value="dark">Dark navy</option>
+      <option value="black">Black</option>
+      <option value="light">Light</option>
+    </select>
+  </div>
+  <div class="sec"><b>Size</b>
+    <select id="sizeSel">
+      <option value="small">Small</option>
+      <option value="medium">Medium</option>
+      <option value="large">Large</option>
+    </select>
+  </div>
+  <div class="sec"><b>Corner radius</b>
+    <select id="radiusSel">
+      <option value="0">Square</option>
+      <option value="8">Soft</option>
+      <option value="14">Rounded</option>
+      <option value="22">Pill</option>
+    </select>
+  </div>
+  <div class="sec"><b>Refresh interval (sec)</b>
+    <select id="pollSel">
+      <option value="1">1</option><option value="2">2</option>
+      <option value="3">3</option><option value="5">5</option>
+    </select>
+  </div>
+
+  <!-- ردیف اندازهٔ درصدی: فقط برای گجت‌های دست‌نویس خودمان -->
+  <style>
+    #ghSzWrap { position: relative; margin: 10px 0 2px; padding: 7px 10px;
+      border-radius: 9px; background: rgba(120,145,180,.20);
+      border: 1px solid rgba(140,170,210,.30); direction: rtl;
+      display: flex; align-items: center; gap: 8px; height: 34px;
+      box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif;
+      font-size: 12px; color: #2b3a4a; }
+    #ghSzWrap input[type=range] { flex: 1; max-width: 170px; margin: 0;
+      accent-color: #4a9eff; }
+    #ghSzVal { min-width: 44px; text-align: center; color: #2a6fbf; }
+    #ghSz0 { padding: 2px 9px; border-radius: 7px; cursor: pointer;
+      font-size: 11px; line-height: 16px; border: 1px solid rgba(0,0,0,.18);
+      background: rgba(255,255,255,.55); }
+  </style>
+  <div id="ghSzWrap">
+    <span style="white-space:nowrap">اندازه</span>
+    <input id="ghSz" type="range" min="110" max="150" step="5" value="100">
+    <b id="ghSzVal">۱۰۰٪</b>
+    <button id="ghSz0" title="بازگشت به ۱۰۰٪">↺</button>
+  </div>
+  <script>
+  (function () {
+    function init() {
+      var r = document.getElementById("ghSz"), l = document.getElementById("ghSzVal");
+      if (!r) return;
+      /* #sBox در اسکین‌های قدیمی position:absolute است؛ اگر ردیف بیرونِ آن
+         بماند، بالای صفحه می‌افتد. داخل خودِ جعبه می‌رود تا زیر ردیف آخر
+         بنشیند و ارتفاع جعبه هم با آن رشد کند. */
+      try {
+        var box = document.getElementById("sBox");
+        if (box) {
+          box.appendChild(document.getElementById("ghSzWrap"));
+          box.style.height = "auto";
+        }
+      } catch (e) {}
+      var cur = 100;
+      try { var v = window.__ghRpc && window.__ghRpc("settings.get", ["pct"]);
+            if (typeof v === "number" && v >= 50) cur = v; } catch (e) {}
+      r.value = cur; l.textContent = cur + "٪";
+      r.oninput = function () { l.textContent = this.value + "٪"; };
+      r.onchange = function () {
+        try { window.__ghSend("size.pct", [+this.value]); } catch (e) {}
+      };
+      document.getElementById("ghSz0").onmousedown = function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        r.value = 100; l.textContent = "۱۰۰٪";
+        try { window.__ghSend("size.pct", [100]); } catch (e) {}
+        return false;
+      };
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+  </script>
+
+</body>
+</html>

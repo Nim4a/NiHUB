@@ -1,0 +1,158 @@
+/* Flyout panel styles — loaded on top of gadget.css */
+html.flyoutHtml, body.flyoutBody {
+  width: 300px;
+  height: auto;
+  overflow: hidden;
+  background: transparent;
+  -ms-user-select: none;
+  cursor: default;
+}
+
+#fo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 292px;
+  height: auto;
+  background-image: url(images/bg_midnight_normal_16.png);
+  background-repeat: no-repeat;
+}
+
+#foHead {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 268px;
+  height: 26px;
+}
+
+#foTitle {
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 180px;
+  height: 20px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #E8ECFA;
+}
+
+.foBtn {
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#foSwap { left: 214px; }
+#foGear { left: 244px; }
+
+#foList {
+  position: absolute;
+  left: 12px;
+  top: 42px;
+  width: 268px;
+  height: auto;
+  overflow: auto;
+}
+
+.foRow {
+  position: relative;
+  left: 0;
+  top: 0;
+  width: 264px;
+  height: 46px;
+  margin-bottom: 4px;
+}
+
+.foIcon {
+  position: absolute;
+  left: 6px;
+  top: 7px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+}
+
+.foName {
+  position: absolute;
+  left: 44px;
+  top: 5px;
+  width: 176px;
+  height: 18px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: #DCE4F2;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.foMeta {
+  position: absolute;
+  left: 44px;
+  top: 22px;
+  width: 176px;
+  height: 16px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 10px;
+  line-height: 14px;
+  color: #8296B4;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.foPct {
+  position: absolute;
+  left: 220px;
+  top: 6px;
+  width: 40px;
+  height: 16px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  color: #9FB2CC;
+  text-align: right;
+}
+
+.foStar {
+  position: absolute;
+  left: 226px;
+  top: 24px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.foActive {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 264px;
+  height: 44px;
+  background-image: url(images/rowsel.png);
+  background-repeat: no-repeat;
+}
+
+#foEmpty {
+  position: absolute;
+  left: 12px;
+  top: 60px;
+  width: 268px;
+  height: 20px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+  color: #8296B4;
+  display: none;
+}

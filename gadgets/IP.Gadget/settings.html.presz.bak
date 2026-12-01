@@ -1,0 +1,82 @@
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>IP Info — تنظیمات</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 300px; overflow: hidden;
+      background: #ffffff; font-family: Tahoma, "Segoe UI", sans-serif;
+      font-size: 12px; color: #1a2030; }
+    #box { padding: 14px; }
+    .row { margin-bottom: 12px; }
+    .row label { display: block; margin-bottom: 5px; color: #5b6270; font-size: 11.5px; }
+    .row select { width: 100%; padding: 4px; font-family: inherit; font-size: 12px;
+      border: 1px solid #c9d2e4; border-radius: 6px; background: #fff; color: #1a2030; }
+    .hint { color: #8a93a5; font-size: 11px; line-height: 16px; margin: 2px 0 10px; }
+  </style>
+</head>
+<body>
+  <div id="box">
+    <div class="row">
+      <label>منبع نمایش</label>
+      <select id="srcSel">
+        <option value="ip">فقط IP عمومی</option>
+        <option value="full">IP + کشور و پرچم</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>فاصلهٔ تازه‌سازی</label>
+      <select id="pollSel">
+        <option value="60">۶۰ ثانیه</option>
+        <option value="300">۵ دقیقه</option>
+        <option value="900">۱۵ دقیقه</option>
+      </select>
+    </div>
+    <div class="hint">این گجت را خودمان نوشتیم؛ بقیهٔ گجت‌ها ستینگ خودشان را دارند.</div>
+  </div>
+  <!-- ردیف اندازهٔ درصدی (گجت دست‌نویس خودمان) -->
+  <style>
+    #ghSzWrap { margin: 14px 0 0; padding: 7px 10px; border-radius: 9px;
+      background: #eef2fa; border: 1px solid #c9d2e4; direction: rtl;
+      display: flex; align-items: center; gap: 8px; height: 34px;
+      box-sizing: border-box; font-family: Tahoma, "Segoe UI", sans-serif;
+      font-size: 12px; color: #1a2030; }
+    #ghSzWrap input[type=range] { flex: 1; max-width: 170px; margin: 0;
+      accent-color: #2a6fbf; }
+    #ghSzVal { min-width: 44px; text-align: center; color: #2a6fbf; }
+    #ghSz0 { padding: 2px 9px; border-radius: 7px; cursor: pointer;
+      font-size: 11px; line-height: 16px; border: 1px solid #b9c3d8;
+      background: #ffffff; }
+  </style>
+  <div id="ghSzWrap">
+    <span style="white-space:nowrap">اندازه</span>
+    <input id="ghSz" type="range" min="110" max="150" step="5" value="100">
+    <b id="ghSzVal">۱۰۰٪</b>
+    <button id="ghSz0" title="بازگشت به ۱۰۰٪">↺</button>
+  </div>
+  <script>
+  (function () {
+    function init() {
+      var r = document.getElementById("ghSz"), l = document.getElementById("ghSzVal");
+      if (!r) return;
+      var cur = 100;
+      try { var v = window.__ghRpc && window.__ghRpc("settings.get", ["pct"]);
+            if (typeof v === "number" && v >= 50) cur = v; } catch (e) {}
+      r.value = cur; l.textContent = cur + "٪";
+      r.oninput = function () { l.textContent = this.value + "٪"; };
+      r.onchange = function () {
+        try { window.__ghSend("size.pct", [+this.value]); } catch (e) {}
+      };
+      document.getElementById("ghSz0").onmousedown = function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        r.value = 100; l.textContent = "۱۰۰٪";
+        try { window.__ghSend("size.pct", [100]); } catch (e) {}
+        return false;
+      };
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+  </script>
+</body>
+</html>

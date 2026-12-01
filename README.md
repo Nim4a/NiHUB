@@ -1,0 +1,114 @@
+<div align="center">
+
+# NiHUB
+
+**میزبان مدرنِ گجت‌های دسکتاپ ویندوز — بدون سایدبار، بدون IE، با WebView2**
+
+[![Release](https://img.shields.io/github/v/release/Nim4a/NiHUB?style=flat-square)](https://github.com/Nim4a/NiHUB/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square)](#)
+[![Built with](https://img.shields.io/badge/Rust-tao%20%2B%20wry-orange?style=flat-square)](https://github.com/Nim4a/NiHUB)
+
+<img src="screenshots/manager.png" width="760" alt="NiHUB manager">
+
+</div>
+
+---
+
+## فارسی
+
+NiHUB یک میزبان سبک برای گجت‌های دسکتاپ است: همان گجت‌های آشنای سایدبار ویندوز، ولی روی
+WebView2 و بدون نیاز به `sidebar.exe`. گجت‌ها پنجره‌های مستقل، همیشه-رو و شفاف هستند و
+یک پنل مدیریت فارسی همه‌چیز را کنترل می‌کند.
+
+### چه چیزهایی دارد
+
+- **پنل مدیریت کامل**: افزودن/حذف/اجرا، جابه‌جایی، اندازهٔ درصدی (۷۵–۱۵۰٪)، جست‌وجو.
+- **ستینگ اختصاصی هر گجت** با دکمه‌های «تأیید/انصراف» و نوار اندازهٔ یکپارچه.
+- **شفافیت و رنگ پس‌زمینه** برای همهٔ گجت‌ها (شفاف روی والپیپر).
+- **فلای‌اوت‌ها** (پنجره‌های کوچکِ گجت) با ارتفاع خودکار.
+- **شروع خودکار با ویندوز**، آیکون تری، منوی راست‌کلیک روی هر گجت.
+- **پل سازگاری با گجت‌های قدیمی**: `System.Gadget.*`، WMI (`Win32_*`)، `ActiveXObject`
+  (FileSystemObject/XMLHTTP/Dictionary)، `Enumerator`، VML پایه و …
+- **مجموعهٔ پیش‌فرض**: در اولین اجرا ۱۱ گجت همراهِ برنامه نصب و فعال می‌شوند.
+
+### نصب
+
+1. از [Releases](https://github.com/Nim4a/NiHUB/releases) فایل `NiHUB-v1.0.0-win64.zip` را بگیر.
+2. هرجا خواستی باز کن و `gadget_hub.exe` را اجرا کن. پوشهٔ `gadgets` باید کنارش بماند.
+3. ویندوز ۱۰/۱۱ و **WebView2 Runtime** لازم است (روی ویندوز ۱۱ از قبل هست).
+
+### ساخت از سورس
+
+```bash
+cargo build --release
+./target/release/gadget_hub.exe
+```
+
+### گجت‌های همراه
+
+| گجت | توضیح |
+|---|---|
+| تقویم شمسی | تاریخ شمسی، ساعت، اوقات و ظاهر قابل تنظیم — ساختهٔ همین پروژه |
+| SoundDeck | میکسر صدا با اسلایدر و انتخاب دستگاه — ساختهٔ همین پروژه |
+| کلیپ‌بورد (NiClip) | تاریخچهٔ کلیپ‌بورد با ۴۰ آیتم — ساختهٔ همین پروژه |
+| AudioSwitch | تغییر سریع دستگاه پخش صدا — ساختهٔ همین پروژه |
+| AutoShutdown | خاموش/ری‌استارت/خواب زمان‌بندی‌شده — *gadgetsrevived.com* |
+| All CPU Meter / Drives Meter | مصرف CPU و درایوها — *addgadgets.com* |
+| Custom Calendar / IP Info | تقویم و کارت شبکه — *addgadgets.com* |
+| Top 5 | پنج پروسهٔ پرمصرف — *Orbmu2k* |
+| Monitor Off | خاموش‌کردن مانیتور — *gadgetsrevived.com* |
+
+> گجت‌های شخص ثالث با اجازهٔ نویسندگانشان و برای راحتی کاربر همراه برنامه‌اند؛
+> حق نشر هر گجت متعلق به نویسندهٔ اصلی آن است (به پوشهٔ همان گجت مراجعه کن).
+
+### تصاویر
+
+<div align="center">
+<img src="screenshots/shamsi.png" width="130"> <img src="screenshots/sounddeck.png" width="220">
+<img src="screenshots/ipinfo.png" width="200"> <img src="screenshots/topfive10.png" width="120">
+<img src="screenshots/autoshutdown.png" width="130"> <img src="screenshots/niclip.png" width="150">
+</div>
+
+---
+
+## English
+
+**NiHUB** is a modern host for Windows sidebar-style desktop gadgets. It renders them in
+independent always-on-top WebView2 windows — no `sidebar.exe`, no IE engine — and gives you a
+Persian management panel, per-gadget settings dialogs, percentage sizing, transparency, flyouts,
+tray menu and autostart.
+
+A compatibility layer re-implements the old Sidebar APIs (`System.Gadget.*`), a WMI subset
+(`Win32_Processor`, `Win32_Process`, perf counters…), the common `ActiveXObject` classes
+(FileSystemObject, XMLHTTP, Dictionary, …), JScript's `Enumerator` and basic VML, so most
+classic `.gadget` packages run unmodified.
+
+### Install
+
+Download `NiHUB-v1.0.0-win64.zip` from [Releases](https://github.com/Nim4a/NiHUB/releases),
+extract anywhere, run `gadget_hub.exe` (keep the `gadgets/` folder next to it).
+Requires Windows 10/11 with the WebView2 runtime.
+
+### Build
+
+```bash
+cargo build --release
+```
+
+### Structure
+
+```
+src/          Rust host (tao + wry): windows, RPC, shim injection, WMI bridge
+assets/       manager UI (embedded into the binary)
+gadgets/      bundled default gadgets + defaults.json
+vendor/tao/   small local patch (re-entrancy fix in the event handler)
+screenshots/  images used in this README
+```
+
+### License
+
+The host code is MIT. Bundled third-party gadgets keep their authors' licenses and credits.
+
+---
+
+<div align="center"><sub>ساخته‌شده با Rust · tao · wry · WebView2</sub></div>

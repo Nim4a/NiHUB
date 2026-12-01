@@ -1,0 +1,9 @@
+# Windows link setup for this box.
+# External mingw gcc (w64devkit) crt2.o clashes with rustup's self-contained libs,
+# so link with the toolchain's own rust-lld; keep w64devkit on PATH only for dlltool.
+[build]
+rustflags = [
+    "-C", "linker=rust-lld",
+    "-C", "link-arg=-LZ:/hermes/tools/rustup/toolchains/stable-x86_64-pc-windows-gnu/lib/rustlib/x86_64-pc-windows-gnu/lib/self-contained",
+    "-C", "link-arg=-LZ:/hermes/tools/w64devkit/w64devkit/lib",
+]

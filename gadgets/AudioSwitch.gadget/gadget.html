@@ -1,0 +1,24 @@
+<html>
+<head>
+  <title>Audio Switch</title>
+  <link href="gadget.css" rel="stylesheet" type="text/css" />
+  <script type="text/javascript" language="javascript" src="gadget.js"></script>
+</head>
+<body onload="init();" onunload="terminate();">
+  <g:background id="background" src="images/bg_glass_medium_14.png" style="width:214;height:108;" />
+  <div id="icon" data-nodrag title="Click: switch device | Double-click: mixer">
+    <img id="speakerImg" data-nodrag src="images/spk_glass.png" width="54" height="54" alt="spk" />
+    <span id="muteX">&times;</span>
+  </div>
+  <div id="main">
+    <div id="devName" data-nodrag title=""></div>
+    <div id="devSub" data-nodrag>click name: switch device</div>
+    <div id="volWrap" data-nodrag>
+      <div id="volBar" data-nodrag title="Drag / scroll: volume"><div id="volFill" data-nodrag></div></div>
+      <span id="volTxt">--%</span>
+    </div>
+  </div>
+  <img id="muteBtn" data-nodrag src="images/spk_glass_mute.png" width="22" height="22" alt="mute" title="Mute" />
+  <img id="devBtn" data-nodrag src="images/list_glass.png" width="22" height="22" alt="devices" title="Choose device" />
+</body>
+</html>

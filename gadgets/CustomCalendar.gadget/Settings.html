@@ -1,0 +1,795 @@
+<html>
+<head>
+<title>Settings</title>
+<style>
+body,#coverdiv{
+	margin:0;
+	height:400;
+	width:700;
+	font:9px Verdana;
+	color:#585858;	
+}
+select,textarea,input,.myselect{
+	font:9px Verdana;
+	color:black;
+	background-color:#E3DC96;
+	border:1px solid gray;
+	margin:0;
+}
+option{
+	margin:0;
+	border:1px solid gray;
+	background-color:#E3DC96;
+	padding:0;
+}
+.cb{
+	border:0;
+	margin:2;
+	background-color:transparent;
+}
+div,span,table{
+	font:bold 11px Verdana;
+	color:#031595;
+	vertical-align:middle;
+}
+table td{
+	white-space:nowrap;
+	padding:3;
+	padding-top:10;
+}
+table {
+	border-collapse: collapse;
+}
+.mybutton{
+	padding-top:3;
+	color:white;
+	text-align:center;
+	font:9px Verdana;
+	width:60;
+	height:21;
+	background:url('img/button-reg.png');
+	cursor:hand;
+}
+.setpage{
+	position:absolute;
+	left:0;
+	top:21;
+	width:300;
+	height:379;
+	background:url('img/setbg.jpg');
+}
+.sethead{
+	position:absolute;
+	left:0;
+	top:0;
+	width:300;
+	height:32;
+	text-align:center;
+	color:white;
+}
+.sethead td{
+	padding:0;
+	padding-left:50;
+	padding-right:50;
+	white-space:normal;
+	font:bold 11px Verdana;
+}
+.setcontent{
+	overflow: auto;
+	position:absolute;
+	left:3;
+	top:32;
+	width:294;
+	height:344;
+	padding-left:20;
+	padding-right:20;
+	padding:20;
+	
+	scrollbar-3dlight-color:#031595; 
+	scrollbar-arrow-color:white; 
+	scrollbar-base-color:#031595; 
+	scrollbar-darkshadow-color:#031595; 
+	scrollbar-face-color:#031595; 
+	scrollbar-highlight-color:#5F6BBF; 
+	scrollbar-shadow-color:#031595; 
+	scrollbar-track-color:#ECEAD5; 
+
+}
+.setcontent a{
+	text-decoration:none;
+	color:#031595;
+	font-weight:bold;
+}
+.setcontent a:hover{
+	text-decoration:underline;
+}
+.regfont{
+	font-weight:normal;
+	color:#585858;
+}
+.helpbutton,.backbutton{
+	position:absolute;
+	left:3;
+	top:2;
+	width:28;
+	height:28;
+	cursor:hand;
+}
+.helpbutton{
+	background:url('img/sethelp.jpg');
+}
+.backbutton{
+	background:url('img/setback.jpg');
+}
+.helplabel{
+	font:bold 11px Verdana;
+}
+.helptext{
+	padding-left:10;
+	font:9px Verdana;
+	color:black;
+}
+#arrow_left,#arrow_right{
+	cursor:pointer;
+	width:13px;
+	height:15px;
+	position:absolute;
+	top:3;
+}
+#arrow_left{
+	background:url('img/setarrowleft_1.jpg');
+	left:9;
+}
+#arrow_right{
+	background:url('img/setarrowright_1.jpg');
+	left:277;
+}
+#div_version_alert{
+	font:bold 10px Verdana;
+	color:red;
+	text-align:center;
+}
+#div_about_info{
+	font:10px Verdana;
+	color:black;
+}
+hr{
+	width:100%
+	height:0px;
+	color:#031595;
+}
+
+</style>
+<script type="text/javascript" src="js/DateTime.js"></script>
+<script type="text/javascript">
+var selectedTab;
+var firstShownTab=0;
+var tabs=[
+	["Appearance","Calendar Appearance",0,"Help for Calendar Appearance"],
+	["Reset","Reset to Default Settings",0,"Help for Resetting to Default Settings"],
+	["About","About Custom Calendar",0,null]
+];
+function initAbout(){
+	document.getElementById("div_about_info").innerHTML=System.Gadget.name+" version "+System.Gadget.version+" was created by Home Cooked Gadgets. Stop by and check us out! Feel free to leave any questions, comments or ideas for new gadgets.<br>";
+
+}
+function initTabs(){
+	var t="";
+	t+="";
+	for (i = 0;i < tabs.length;i++){
+		t+="<div id=\"tab_"+i+"\" class=\"mybutton\" style=\"position:absolute;left:0;top:0;\" onclick=\"tabclick("+i+")\" onmouseover=\"tabover("+i+")\" onmouseout=\"tabout("+i+")\">"+tabs[i][0]+"</div>";
+	}
+	document.getElementById("tabs_div").innerHTML=t;
+	if (parseFloat(System.Gadget.version) < parseFloat(System.Gadget.document.parentWindow.newestVersion)){
+		tabclick(tabs.length-1);
+	}else{
+		tabclick(0);
+	}
+}
+function showTab(tab){
+	if (tab < firstShownTab){
+		firstShownTab=tab;
+	}else if(tab > firstShownTab+3){
+		firstShownTab=tab-3;
+	}
+	if (firstShownTab < 0){
+		firstShownTab=0;
+	}
+	for (i = 0;i < tabs.length;i++){
+		document.getElementById("tab_"+i).style.left=27+62*(i-firstShownTab);
+		if ((i<firstShownTab)||(i>firstShownTab+3)){
+			document.getElementById("tab_"+i).style.display="none";
+		}else{
+			document.getElementById("tab_"+i).style.display="";
+		}
+	}
+	if (firstShownTab==0){
+		document.getElementById("arrow_left").style.display="none";
+	}else{
+		document.getElementById("arrow_left").style.display="";
+	}
+	if (firstShownTab>tabs.length-5){
+		document.getElementById("arrow_right").style.display="none";
+	}else{
+		document.getElementById("arrow_right").style.display="";
+	}
+}
+function tabclick(tab,force){
+	if ((selectedTab == tab)&&(force===undefined)){return}
+	document.getElementById("backbutton").style.display="none";
+	if (tabs[tab][3]===null){
+		document.getElementById("helpbutton").style.display="none";
+	}else{
+		document.getElementById("helpbutton").style.display="";
+	}
+	selectedTab = tab;
+	if (tabs[tab][1] instanceof Array){
+		document.getElementById("sethead").innerHTML=tabs[tab][1][tabs[tab][2]];
+	}else{
+		document.getElementById("sethead").innerHTML=tabs[tab][1];
+	}
+	for (i = 0;i < tabs.length;i++){
+		if (tabs[i][3] instanceof Array){
+			for (i2 = 0;i2 < tabs[i][3].length;i2++){
+				document.getElementById("helpcontent_"+i+"_"+i2).style.display = "none";
+			}
+		}else{
+			if (document.getElementById("helpcontent_"+i)!==null){
+				document.getElementById("helpcontent_"+i).style.display = "none";
+			}
+		}
+		if (i == tab){
+			document.getElementById("tab_"+i).style.background = "url(img/button-tab.png)";
+			document.getElementById("tab_"+i).style.cursor = "default";
+			if (tabs[i][1] instanceof Array){
+				for (i2 = 0;i2 < tabs[i][1].length;i2++){
+					if (i2==tabs[i][2]){
+						document.getElementById("content_"+i+"_"+i2).style.display = "";
+					}else{
+						document.getElementById("content_"+i+"_"+i2).style.display = "none";
+					}
+				}
+			}else{
+				document.getElementById("content_"+i).style.display = "";
+			}
+		}else{
+			document.getElementById("tab_"+i).style.background = "url(img/button-dis.png)";
+			document.getElementById("tab_"+i).style.cursor = "hand";
+			if (tabs[i][1] instanceof Array){
+				for (i2 = 0;i2 < tabs[i][1].length;i2++){
+					document.getElementById("content_"+i+"_"+i2).style.display = "none";
+				}
+			}else{
+				document.getElementById("content_"+i).style.display = "none";
+			}
+		}
+	}
+	showTab(tab);
+}
+function tabover(tab){
+	if (selectedTab == tab){return}
+	document.getElementById("tab_"+tab).style.background = "url(img/button-hl.png)";
+}
+function tabout(tab){
+	if (selectedTab == tab){return}
+	document.getElementById("tab_"+tab).style.background = "url(img/button-dis.png)";
+}
+function showHelp(){
+	document.getElementById("arrow_right").style.display="none";
+	document.getElementById("arrow_left").style.display="none";
+	document.getElementById("tabs_div").style.display = "none";
+	document.getElementById("helpbutton").style.display = "none";
+	document.getElementById("backbutton").style.display = "";
+
+	if (tabs[selectedTab][1] instanceof Array){
+		document.getElementById("sethead").innerHTML=tabs[selectedTab][3][tabs[selectedTab][2]];
+		document.getElementById("helpcontent_"+selectedTab+"_"+tabs[selectedTab][2]).style.display="";	
+		document.getElementById("content_"+selectedTab+"_"+tabs[selectedTab][2]).style.display="none";	
+	}else{
+		document.getElementById("sethead").innerHTML=tabs[selectedTab][3];
+		document.getElementById("helpcontent_"+selectedTab).style.display="";	
+		document.getElementById("content_"+selectedTab).style.display="none";
+	}
+}
+function hideHelp(){
+	showTab(firstShownTab);
+	document.getElementById("tabs_div").style.display = "";
+	document.getElementById("helpbutton").style.display = "";
+	document.getElementById("backbutton").style.display = "none";
+	
+	if (tabs[selectedTab][1] instanceof Array){
+		document.getElementById("sethead").innerHTML=tabs[selectedTab][1][tabs[selectedTab][2]];
+		document.getElementById("helpcontent_"+selectedTab+"_"+tabs[selectedTab][2]).style.display="none";	
+		document.getElementById("content_"+selectedTab+"_"+tabs[selectedTab][2]).style.display="";	
+	}else{
+		document.getElementById("sethead").innerHTML=tabs[selectedTab][1];
+		document.getElementById("helpcontent_"+selectedTab).style.display="none";	
+		document.getElementById("content_"+selectedTab).style.display="";
+	}
+}
+var tmpTexture,tmpTextureFile;
+function updateDisplay(){
+	prv_a_td_top_disp.innerHTML=DateTime.Format(txt_top_date.value,"",-1);
+	prv_a_td_bottom_disp.innerHTML=DateTime.Format(txt_bottom_date.value,"",-1);
+	prv_a_td_middle_disp.innerHTML=new Date().getDate();
+}
+function updateLayers(){
+	if (tmpTexture==-1){
+		prv_a_img_texture.src=txt_texture_file.value;
+	}else{
+		prv_a_img_texture.src="img/over_"+tmpTexture+".png";
+	}
+	updateDisplay();
+	
+	if ((clr_top.style.backgroundColor==clr_middle.style.backgroundColor)&&(clr_top.style.backgroundColor==clr_bottom.style.backgroundColor)){
+		clr_all.style.backgroundColor=clr_middle.style.backgroundColor;
+	}else{
+		clr_all.style.backgroundColor="transparent";
+	}
+	if ((sel_top_font.value==sel_middle_font.value)&&(sel_top_font.value==sel_bottom_font.value)){
+		sel_all_font.value=sel_top_font.value;
+	}else{
+		sel_all_font.value=-1;
+	}
+	
+	prv_a_td_top_disp.style.font=txt_top_fontsize.value+"px "+sel_top_font.value;
+	prv_a_td_middle_disp.style.font=txt_middle_fontsize.value+"px "+sel_middle_font.value;
+	prv_a_td_bottom_disp.style.font=txt_bottom_fontsize.value+"px "+sel_bottom_font.value;
+	
+	prv_a_td_top_disp.style.color=clr_top.style.backgroundColor;
+	prv_a_td_middle_disp.style.color=clr_middle.style.backgroundColor;
+	prv_a_td_bottom_disp.style.color=clr_bottom.style.backgroundColor;
+	
+	var backcolor = clrBackground.style.backgroundColor;
+	r = parseInt(backcolor.slice(1,3),16);
+	g = parseInt(backcolor.slice(3,5),16);
+	b = parseInt(backcolor.slice(5,7),16);
+	var order;
+	var v=[]
+	if ((r > g)&&(r > b)){
+		prv_a_img_color.src = "img/bg_red.png";
+		if (g > b){
+			v = [r,g,b];
+			prv_a_img_main.src = "img/bg_yellow.png"
+		}else{
+			v = [r,b,g];
+			prv_a_img_main.src = "img/bg_pink.png"
+		}
+	}else if(g > b){
+		prv_a_img_color.src = "img/bg_green.png";
+		if (r > b){
+			v = [g,r,b];
+			prv_a_img_main.src = "img/bg_yellow.png"
+		}else{
+			v = [g,b,r];
+			prv_a_img_main.src = "img/bg_aqua.png"
+		}
+	}else{
+		prv_a_img_color.src = "img/bg_blue.png";
+		if (g > r){
+			v = [b,g,r];
+			prv_a_img_main.src = "img/bg_aqua.png"
+		}else{
+			v = [b,r,g];
+			prv_a_img_main.src = "img/bg_pink.png"
+		}
+	}
+	var bp = (1-v[0]/255);
+	var wp = (v[2]/v[0]);
+	var vp = (v[1]-v[0])/(v[2]-v[0]);
+
+	try{
+		prv_a_img_color.filters[0].opacity=100*vp;
+	}catch(e){
+		prv_a_img_color.filters[0].opacity=0;
+	}
+	try{
+		prv_a_img_white.filters[0].opacity=100*wp;
+	}catch(e){
+		prv_a_img_white.filters[0].opacity=0;
+	}
+	try{
+		prv_a_img_black.filters[0].opacity=100*bp;
+	}catch(e){
+		prv_a_img_black.filters[0].opacity=0;
+	}
+}
+document.onreadystatechange = function() {
+	if(document.readyState=="complete") {
+		System.Gadget.onSettingsClosing = settingsClosing;
+		
+		
+		initFonts();
+		initAbout();
+		initTabs();
+		
+		loadAll();
+		tClock=setInterval(clock_tick,1000);
+		
+	}
+}
+function clock_tick(){
+	updateDisplay();
+}
+function settingsClosing(event) {
+	if (document.getElementById("backbutton").style.display==""){
+		hideHelp();
+		event.cancel = true;
+		return;
+	}
+	if (event.closeAction == event.Action.commit) {
+		saveAll();
+	}
+	event.cancel = false;
+}
+function loadAll(){
+	clrBackground.style.backgroundColor=System.Gadget.document.parentWindow.PerSettings.Get("backcolor");
+	txt_texture_file.value=System.Gadget.document.parentWindow.PerSettings.Get("customtexture");
+	setTexture(System.Gadget.document.parentWindow.PerSettings.Get("texture"));
+	
+	clr_top.style.backgroundColor=System.Gadget.document.parentWindow.PerSettings.Get("topcolor");
+	sel_top_date.value=System.Gadget.document.parentWindow.PerSettings.Get("topformat");
+	if (sel_top_date.selectedIndex==-1){
+		txt_top_date.value=System.Gadget.document.parentWindow.PerSettings.Get("topformat");
+		sel_top_date.value=-1;
+	}
+	sel_top_font.value=System.Gadget.document.parentWindow.PerSettings.Get("topfont");
+	txt_top_fontsize.value=System.Gadget.document.parentWindow.PerSettings.Get("topfontsize");
+	
+	clr_middle.style.backgroundColor=System.Gadget.document.parentWindow.PerSettings.Get("middlecolor");
+	sel_middle_font.value=System.Gadget.document.parentWindow.PerSettings.Get("middlefont");
+	txt_middle_fontsize.value=System.Gadget.document.parentWindow.PerSettings.Get("middlefontsize");
+	
+	clr_bottom.style.backgroundColor=System.Gadget.document.parentWindow.PerSettings.Get("bottomcolor");
+	sel_bottom_date.value=System.Gadget.document.parentWindow.PerSettings.Get("bottomformat");
+	if (sel_bottom_date.selectedIndex==-1){
+		txt_bottom_date.value=System.Gadget.document.parentWindow.PerSettings.Get("bottomformat");
+		sel_bottom_date.value=-1;
+	}
+	sel_bottom_font.value=System.Gadget.document.parentWindow.PerSettings.Get("bottomfont");
+	txt_bottom_fontsize.value=System.Gadget.document.parentWindow.PerSettings.Get("bottomfontsize");
+		
+	updateLayers();
+	update_top_date();
+	update_bottom_date();
+}
+function saveAll(){
+	System.Gadget.document.parentWindow.PerSettings.Set("backcolor",clrBackground.style.backgroundColor,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("texture",tmpTexture,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("customtexture",txt_texture_file.value,true);
+	
+	System.Gadget.document.parentWindow.PerSettings.Set("topcolor",clr_top.style.backgroundColor,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("topformat",txt_top_date.value,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("topfont",sel_top_font.value,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("topfontsize",txt_top_fontsize.value,true);
+	
+	System.Gadget.document.parentWindow.PerSettings.Set("middlecolor",clr_middle.style.backgroundColor,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("middlefont",sel_middle_font.value,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("middlefontsize",txt_middle_fontsize.value,true);
+	
+	System.Gadget.document.parentWindow.PerSettings.Set("bottomcolor",clr_bottom.style.backgroundColor,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("bottomformat",txt_bottom_date.value,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("bottomfont",sel_bottom_font.value,true);
+	System.Gadget.document.parentWindow.PerSettings.Set("bottomfontsize",txt_bottom_fontsize.value,true);
+	
+	
+	System.Gadget.document.parentWindow.PerSettings.SaveCurrent();
+
+	System.Gadget.document.parentWindow.updateLayers();
+}
+function initFonts(){
+	var a=dlgHelper.fonts.count;
+	var arrFonts = [];
+	for (i = 1;i < dlgHelper.fonts.count;i++){
+		arrFonts[i] = dlgHelper.fonts(i)
+	}
+	var tmpOption;
+	arrFonts.sort();
+	for (i = 0;i < arrFonts.length;i++){
+		if (arrFonts[i]){
+			tmpOption = new Option(arrFonts[i],i);
+			tmpOption.value = arrFonts[i];
+			sel_top_font.add(tmpOption);
+			
+			tmpOption = new Option(arrFonts[i],i);
+			tmpOption.value = arrFonts[i];
+			sel_middle_font.add(tmpOption);
+			
+			tmpOption = new Option(arrFonts[i],i);
+			tmpOption.value = arrFonts[i];
+			sel_bottom_font.add(tmpOption);
+			
+			tmpOption = new Option(arrFonts[i],i);
+			tmpOption.value = arrFonts[i];
+			sel_all_font.add(tmpOption);
+		}
+	}
+}
+function colorPicker(initColor){
+	var color = dlgHelper.ChooseColorDlg(initColor);
+	color = color.toString(16);
+	if (color.length < 6) {
+		var sTempString = "000000".substring(0,6-color.length);
+		color = sTempString.concat(color);
+	}
+	if (color == "ff00ff"){color="ff11ff"}
+	return "#"+color;
+}
+function browseTexture(){
+	var tmp=txt_texture_file.value;
+	var tmpFolder="";
+	var tmpFile="";
+	if ((tmp.indexOf("\\")>-1)||(tmp.indexOf("/")>-1)){
+		var iStart=tmp.lastIndexOf("\\");
+		if (tmp.lastIndexOf("/")>iStart){
+			iStart=tmp.lastIndexOf("/");
+		}
+		tmpFolder=tmp.substr(0,iStart);
+		tmpFile=tmp.substr(iStart+1);
+	}
+	var tmpItem = System.Shell.chooseFile(true, "Image Files:*.jpg;*.jpeg;*.png;*.gif;*.bmp:All Files:*.*::", tmpFolder, tmpFile)
+	if (tmpItem!==null){
+		txt_texture_file.value=tmpItem.path;
+		updateLayers();
+	}
+}
+function setTexture(num){
+	num=parseInt(num);
+	if (num<-1){num=7}
+	if (num>7){num=-1}
+	tmpTexture=num;
+	if (num==-1){
+		div_style_text.innerHTML="image file";
+		div_texture_file.style.display="";
+	}else{
+		div_style_text.innerHTML="style "+(num+1);
+		div_texture_file.style.display="none";
+	}
+}
+function update_top_date(){
+	if (sel_top_date.value==-1){
+		txt_top_date.style.display="";
+	}else{
+		txt_top_date.style.display="none";
+		txt_top_date.value=sel_top_date.value;
+	}
+	updateLayers();
+}
+function update_bottom_date(){
+	if (sel_bottom_date.value==-1){
+		txt_bottom_date.style.display="";
+	}else{
+		txt_bottom_date.style.display="none";
+		txt_bottom_date.value=sel_bottom_date.value;
+	}
+	updateLayers();
+}
+function b_arrow_over(b){
+	var tmp=b.style.backgroundPosition;
+	tmp=tmp.substr(0,tmp.indexOf(" "));
+	b.style.backgroundPosition=tmp+" -16px";
+}
+function b_arrow_out(b){
+	var tmp=b.style.backgroundPosition;
+	tmp=tmp.substr(0,tmp.indexOf(" "));
+	b.style.backgroundPosition=tmp+" 0px";
+}
+function b_arrow_down(b){
+	var tmp=b.style.backgroundPosition;
+	tmp=tmp.substr(0,tmp.indexOf(" "));
+	b.style.backgroundPosition=tmp+" -32px";
+}
+var apps=["top","middle","bottom","all","background"];
+function go_app(str){
+	div_app_default.style.display="none";
+	for (var i in apps){
+		if (apps[i]==str){
+			document.getElementById("div_app_"+apps[i]).style.display="";
+			document.getElementById("b_app_"+apps[i]).style.font="bold 12px segoe ui";
+		}else{
+			document.getElementById("div_app_"+apps[i]).style.display="none";
+			document.getElementById("b_app_"+apps[i]).style.font="10px segoe ui";
+		}
+	}
+}
+function set_all_font(){
+	if (sel_all_font.value==-1){return}
+	sel_top_font.value=sel_all_font.value;
+	sel_middle_font.value=sel_all_font.value;
+	sel_bottom_font.value=sel_all_font.value;
+	updateLayers();
+}
+function set_all_clr(){
+	if (clr_all.style.backgroundColor=="transparent"){return}
+	clr_top.style.backgroundColor=clr_all.style.backgroundColor;
+	clr_middle.style.backgroundColor=clr_all.style.backgroundColor;
+	clr_bottom.style.backgroundColor=clr_all.style.backgroundColor;
+	updateLayers();
+}
+</script>
+</head>
+<body>
+	<OBJECT id=dlgHelper CLASSID="clsid:3050f819-98b5-11cf-bb82-00aa00bdce0b" width="0px" height="0px"></OBJECT>
+	<div id="tabs_div" style="position:absolute;left:0;top:0;"></div>
+	<div id="arrow_left" onclick="showTab(firstShownTab-1)" onmouseover="this.style.background = 'url(img/setarrowleft_2.jpg)'" onmouseout="this.style.background = 'url(img/setarrowleft_1.jpg)'"></div>
+	<div id="arrow_right" onclick="showTab(firstShownTab+4)" onmouseover="this.style.background = 'url(img/setarrowright_2.jpg)'" onmouseout="this.style.background = 'url(img/setarrowright_1.jpg)'"></div>
+	<div class="setpage">
+		<table class="sethead"><tr><td id="sethead"></td></tr></table>
+		<span id="backbutton" class="backbutton" title="Back" onclick="hideHelp()"></span>
+		<span id="helpbutton" class="helpbutton" title="Help" onclick="showHelp()"></span>
+		
+		<div class="setcontent" id="content_0">
+			<div id="div_prv_a" style="position:absolute;left:20;top:20;width:250;">
+				<img id="prv_a_img_main" style="top:10;left:63;position:absolute;filter:progid:DXImageTransform.Microsoft.Alpha(opacity=100);" src="img/bg_black.png">
+				<img id="prv_a_img_color" style="top:10;left:63;position:absolute;filter:progid:DXImageTransform.Microsoft.Alpha(opacity=100);" src="img/bg_red.png">
+				<img id="prv_a_img_white" style="top:10;left:63;position:absolute;filter:progid:DXImageTransform.Microsoft.Alpha(opacity=100);" src="img/bg_white.png">
+				<img id="prv_a_img_black" style="top:10;left:63;position:absolute;filter:progid:DXImageTransform.Microsoft.Alpha(opacity=100);" src="img/bg_black.png">
+				<img id="prv_a_img_texture" style="top:10;left:63;position:absolute;width:123;height:127" src="img/over_0.png">
+				<img id="prv_a_img_cover" style="top:0;left:0;position:absolute;" src="img/cover_settings.png">
+				<table id="prv_a_table_top_disp" style="text-align:center;border-collapse:collapse;position:absolute;left:65;top:15;width:120;height:25;">
+					<tr>
+					<td id="prv_a_td_top_disp" style="padding:0;filter;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px segoe ui"></td>
+					</tr>
+				</table>
+				<table id="prv_a_table_bottom_disp" style="text-align:center;border-collapse:collapse;position:absolute;left:65;top:108;width:120;height:25;">
+					<tr>
+						<td id="prv_a_td_bottom_disp" style="padding:0;filter;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px segoe ui"></td>
+					</tr>
+				</table>
+				<table id="prv_a_table_middle_disp" style="text-align:center;border-collapse:collapse;position:absolute;left:0;top:-10;width:250;height:160;">
+					<tr>
+						<td id="prv_a_td_middle_disp" style="padding:0;filter;color:white;font:75px segoe ui;"></td>
+					</tr>
+				</table>					
+			</div>
+			<div id="b_app_top" title="Edit Top Date" onclick="go_app('top')" onmouseover="this.style.color='blue'" onmouseout="this.style.color='#333'" style="cursor:pointer;position:absolute;color:#333;font:10px segoe iu;left:20;top:34;width:60;text-align:center;">Top</div>
+			<div id="b_app_middle" title="Edit Middle Date" onclick="go_app('middle')" onmouseover="this.style.color='blue'" onmouseout="this.style.color='#333'" style="cursor:pointer;position:absolute;color:#333;font:10px segoe iu;left:20;top:80;width:60;text-align:center;">Middle</div>
+			<div id="b_app_bottom" title="Edit Bottom Date" onclick="go_app('bottom')" onmouseover="this.style.color='blue'" onmouseout="this.style.color='#333'" style="cursor:pointer;position:absolute;color:#333;font:10px segoe iu;left:20;top:127;width:60;text-align:center;">Bottom</div>
+			<div id="b_app_all" title="Edit All Dates" onclick="go_app('all')" onmouseover="this.style.color='blue'" onmouseout="this.style.color='#333'" style="cursor:pointer;position:absolute;color:#333;font:10px segoe iu;left:210;top:56;width:60;text-align:center;">All</div>
+			<div id="b_app_background" title="Change Background" onclick="go_app('background')" onmouseover="this.style.color='blue'" onmouseout="this.style.color='#333'" style="cursor:pointer;position:absolute;color:#333;font:10px segoe iu;left:180;top:164;width:60;text-align:center;">Background</div>
+			<div id="div_app_default" style="position:absolute;left:20;top:200;width:100%">
+				<br><br><br>
+				<div style="text-align:center">
+					Click on a section above to edit its settings
+				</div>
+			</div>
+			<div id="div_app_top" style="display:none;position:absolute;left:20;top:190;width:100%">
+				<span id="clr_top" onclick="this.style.backgroundColor=colorPicker(this.style.backgroundColor);updateLayers()" style="cursor:hand;border:solid 1px gray;width:30;height:20;"></span>
+				&nbsp;&nbsp;Color
+				<br><br>
+				<input id="txt_top_fontsize" style="width:30" onchange="updateLayers()" onkeyup="updateLayers()">
+				&nbsp;Font Size
+				<br><br>
+				Font:
+				<select id="sel_top_font" style="width:100%" onchange="updateLayers()"></select>				
+				Format:
+				<select id="sel_top_date" style="width:100%" onchange="update_top_date()">
+					<option value="-1">- CUSTOM -</option>
+					<option value="%M %Y">Mar 2010</option>
+					<option value="%F %Y">March 2010</option>
+					<option value="%l">Wednesday</option>
+				</select>
+				<input id="txt_top_date" type="text" style="width:100%" onchange="updateLayers()" onkeyup="updateLayers()">			
+			</div>
+			<div id="div_app_middle" style="display:none;position:absolute;left:20;top:190;width:100%">
+				<span id="clr_middle" onclick="this.style.backgroundColor=colorPicker(this.style.backgroundColor);updateLayers()" style="cursor:hand;border:solid 1px gray;width:30;height:20;"></span>
+				&nbsp;&nbsp;Color
+				<br><br>
+				<input id="txt_middle_fontsize" style="width:30" onchange="updateLayers()" onkeyup="updateLayers()">
+				&nbsp;Font Size
+				<br><br>
+				Font:
+				<select id="sel_middle_font" style="width:100%" onchange="updateLayers()"></select>				
+			</div>
+			<div id="div_app_bottom" style="display:none;position:absolute;left:20;top:190;width:100%">
+				<span id="clr_bottom" onclick="this.style.backgroundColor=colorPicker(this.style.backgroundColor);updateLayers()" style="cursor:hand;border:solid 1px gray;width:30;height:20;"></span>
+				&nbsp;&nbsp;Color
+				<br><br>
+				<input id="txt_bottom_fontsize" style="width:30" onchange="updateLayers()" onkeyup="updateLayers()">
+				&nbsp;Font Size
+				<br><br>
+				Font:
+				<select id="sel_bottom_font" style="width:100%" onchange="updateLayers()"></select>				
+				Format:
+				<select id="sel_bottom_date" style="width:100%" onchange="update_bottom_date()">
+					<option value="-1">- CUSTOM -</option>
+					<option value="%M %Y">Mar 2010</option>
+					<option value="%F %Y">March 2010</option>
+					<option value="%l">Wednesday</option>
+				</select>
+				<input id="txt_bottom_date" type="text" style="width:100%" onchange="updateLayers()" onkeyup="updateLayers()">			
+			</div>
+			<div id="div_app_all" style="display:none;position:absolute;left:20;top:190;width:100%">
+				<span id="clr_all" onclick="this.style.backgroundColor=colorPicker(this.style.backgroundColor);set_all_clr()" style="cursor:hand;border:solid 1px gray;width:30;height:20;"></span>
+				&nbsp;&nbsp;Color
+				<br><br>
+				Font:
+				<select id="sel_all_font" style="width:100%" onchange="set_all_font()">
+					<option value="-1">- CUSTOM -</option>
+				</select>				
+			</div>
+			<div id="div_app_background" style="display:none;position:absolute;left:20;top:190;width:100%">
+				<div style="text-align:center">
+					<span id="clrBackground" onclick="this.style.backgroundColor=colorPicker(this.style.backgroundColor);updateLayers()" style="cursor:hand;border:solid 1px gray;width:30;height:20;"></span>
+					&nbsp;&nbsp;Base Color<br><br>
+					Image Overlay
+					<div id="div_style">
+						<span id="b_style_prev" ondblclick="setTexture(tmpTexture-1);updateLayers()" onclick="setTexture(tmpTexture-1);updateLayers()" onmouseover="b_arrow_over(this)" onmouseout="b_arrow_out(this)" onmousedown="b_arrow_down(this)" onmouseup="b_arrow_over(this)" style="cursor:pointer;font-size:1px;line-height:1px;width:16;height:16;background:url(img/b_arrows.png) no-repeat 0px 0px"></span>
+						<span id="div_style_text" style="width:92;text-align:center;font-size:14;color:black;font-weight:normal">style 4</span>
+						<span id="b_style_next" ondblclick="setTexture(tmpTexture+1);updateLayers()" onclick="setTexture(tmpTexture+1);updateLayers()" onmouseover="b_arrow_over(this)" onmouseout="b_arrow_out(this)" onmousedown="b_arrow_down(this)" onmouseup="b_arrow_over(this)" style="cursor:pointer;font-size:1px;line-height:1px;width:16;height:16;background:url(img/b_arrows.png) no-repeat -16px 0px"></span>
+					</div>
+					<br>
+				</div>
+				<div id="div_texture_file" style="text-align:center;">
+					Image Location<br>
+					<input type="text" style="width:100%" id="txt_texture_file"><br>
+					<div style="font-size:12;float:right" class="mybutton" onclick="browseTexture()" onmouseover="this.style.background = 'url(img/button-hl.png)'" onmouseout="this.style.background = 'url(img/button-reg.png)'" onmousedown="this.style.background = 'url(img/button-down.png)'" onmouseup="this.style.background = 'url(img/button-hl.png)'">Browse</div>
+					<br style="clear:both"><br>(For best results, use a .png image that's 123x127 pixels)
+				</div>
+			</div>
+		</div>
+		<div class="setcontent" id="helpcontent_0">
+			<div class="helplabel">Choose Section</div>
+			<div class="helptext">
+				Choose one of the sections to edit. Select top, middle, or bottom to edit settings for the date displayed in those areas. Choosing 'all' will allow you to apply changes to all 3 dates(top, middle, and bottom).
+			</div><br>
+			<div class="helplabel">Color</div>
+			<div class="helptext">
+				Click to edit the color of the text in this section.
+			</div><br>
+			<div class="helplabel">Font Size</div>
+			<div class="helptext">
+				Change the font size of the text in this section.
+			</div><br>
+			<div class="helplabel">Font</div>
+			<div class="helptext">
+				Select a font to use on this section.
+			</div><br>
+			<div class="helplabel">Format</div>
+			<div class="helptext">
+				Select from a list of date formats used to display the date in this section. Alternately you can select 'CUSTOM' and enter in your own format using any text combined with date/time codes.
+			</div><br>
+			<div class="helplabel">Background Base Color</div>
+			<div class="helptext">
+				This is the starting color for the calendar. Overlayed images will be on top of this color.
+			</div><br>
+			<div class="helplabel">Background Image Overlay</div>
+			<div class="helptext">
+				Choose from any of the existing overlay images or choose 'image file' and browse for your own image. For the best results, use a .png image that's 123 x 127. You can use transparency to overlay the base color and have it show through.
+			</div><br>
+		</div>
+
+		<div class="setcontent" id="content_1">
+			<br><br><br><br><br><br><br>
+			<div style="text-align:center">
+				Reset all settings to their default values<br><br><br>
+				<div style="font-size:12;" class="mybutton" onclick="System.Gadget.document.parentWindow.PerSettings.Reset();loadAll();saveAll();" onmouseover="this.style.background = 'url(img/button-hl.png)'" onmouseout="this.style.background = 'url(img/button-reg.png)'" onmousedown="this.style.background = 'url(img/button-down.png)'" onmouseup="this.style.background = 'url(img/button-hl.png)'">Reset</div>
+				<br><br>(You cannot undo this)
+			</div>
+		</div>
+		<div class="setcontent" id="helpcontent_1">
+			<div class="helplabel">Reset Settings</div>
+			<div class="helptext">
+				Clicking this will reset all settings to their original value. You cannot undo this action.
+			</div><br>
+		</div>
+
+		<div style="text-align:center" class="setcontent" id="content_2">
+			<div id="div_version_alert"></div>
+			<img src="img/icon.png"><br>
+			<div id="div_about_info"></div>
+		</div>
+
+	<span id="coverdiv" style="display:none;position:absolute;left:0;top:0;background-color:white;filter:progid:DXImageTransform.Microsoft.Alpha(opacity=80);"></span>
+	<table id="popupdiv" style="display:none;text-align:center;position:absolute;left:41;top:150;background:url('img/setpopup.jpg');width:222;height:137;">
+		<tr><td id="popuptitle" style="white-space:normal;color:white;height:35">Popup</td></tr>
+		<tr><td id="popupmessage" style="padding:5;white-space:normal;">Test text</td></tr>
+		<tr><td style="height:32;">
+			<span id="popupyes" style="font-size:12;" class="mybutton" onclick="popupResult('yes')" onmouseover="this.style.background = 'url(img/button-hl.png)'" onmouseout="this.style.background = 'url(img/button-reg.png)'" onmousedown="this.style.background = 'url(img/button-down.png)'" onmouseup="this.style.background = 'url(img/button-hl.png)'">Yes</span>
+			<span id="popupno" style="font-size:12;" class="mybutton" onclick="popupResult('no')" onmouseover="this.style.background = 'url(img/button-hl.png)'" onmouseout="this.style.background = 'url(img/button-reg.png)'" onmousedown="this.style.background = 'url(img/button-down.png)'" onmouseup="this.style.background = 'url(img/button-hl.png)'">No</span>
+			<span id="popupok" style="font-size:12;" class="mybutton" onclick="popupResult('ok')" onmouseover="this.style.background = 'url(img/button-hl.png)'" onmouseout="this.style.background = 'url(img/button-reg.png)'" onmousedown="this.style.background = 'url(img/button-down.png)'" onmouseup="this.style.background = 'url(img/button-hl.png)'">OK</span>
+			<span id="popupcancel" style="font-size:12;" class="mybutton" onclick="popupResult('cancel')" onmouseover="this.style.background = 'url(img/button-hl.png)'" onmouseout="this.style.background = 'url(img/button-reg.png)'" onmousedown="this.style.background = 'url(img/button-down.png)'" onmouseup="this.style.background = 'url(img/button-hl.png)'">Cancel</span>
+		</td></tr>
+	</table>	
+</body>
+</html>

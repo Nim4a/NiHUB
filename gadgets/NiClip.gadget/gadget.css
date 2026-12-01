@@ -1,0 +1,143 @@
+/* کلیپ‌بورد NiHUB — عرض ۱۶۰px، دکمه‌های کناری absolute تا هیچ‌وقت روی متن نیفتند. */
+*{box-sizing:border-box}
+html{background:transparent;overflow:hidden}
+body{
+  margin:0; width:136px; height:296px; overflow:hidden;
+  font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif; font-size:12px;
+  color:var(--fg,#eaf1f8); background:transparent; -webkit-font-smoothing:antialiased;
+}
+#card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;z-index:9;
+  background:var(--acc,#4ade80);border-radius:9px 9px 0 0;opacity:.95}
+#card{
+  position:relative; width:100%; height:100%;
+  display:flex; flex-direction:column;
+  background:linear-gradient(180deg,var(--bg,#0d1420),var(--bg2,#090e16));
+  border:1px solid var(--line,#1e2937); border-radius:10px; overflow:hidden;
+}
+#hd{display:flex;align-items:center;gap:4px;padding:6px 7px 5px;border-bottom:1px solid var(--line,#1b2534);flex:0 0 auto}
+#hd .dot{width:6px;height:6px;border-radius:99px;background:var(--acc,#4ade80);flex:0 0 auto}
+#ttl{font-weight:600;font-size:10.5px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cnt{font-size:10px;color:var(--fg2,#8fa1b6);font-variant-numeric:tabular-nums;flex:0 0 auto}
+#clr{flex:0 0 auto;font:inherit;font-size:10px;line-height:1;color:var(--fg2,#8fa1b6);background:transparent;
+  border:1px solid var(--line,#24303f);border-radius:6px;padding:2px 5px;cursor:pointer}
+#clr:hover{color:#ffb3b3;border-color:#5c2427;background:rgba(229,72,77,.14)}
+
+#list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px}
+#list::-webkit-scrollbar{width:5px}
+#list::-webkit-scrollbar-thumb{background:var(--line,#22303f);border-radius:99px}
+
+/* ردیف: دکمه‌ها absolute گوشه‌ها، متن با پدینگ امن از هر دو طرف → overlap صفر */
+.it{position:relative;display:block;padding:4px 24px 4px 19px;margin-bottom:3px;
+  border-radius:7px;background:var(--row,rgba(255,255,255,.035));border:1px solid transparent;cursor:pointer;
+  transition:background .13s ease-out,border-color .13s ease-out}
+.it:hover{background:var(--rowh,rgba(74,222,128,.12));border-color:var(--rowb,rgba(74,222,128,.28))}
+.it.pinned{background:var(--pin-bg,rgba(74,222,128,.12));border-color:var(--pin-b,rgba(74,222,128,.38))}
+/* پین‌شده باید از پین‌نشده کاملاً متفاوت دیده شود: نوار لهجه + پین توپر روی نشان */
+.it.pinned:before{content:"";position:absolute;top:3px;bottom:3px;right:0;width:2.5px;
+  border-radius:3px;background:var(--acc,#4ade80)}
+.it.pinned .tx{font-weight:600}
+.it.copied{background:var(--acc,#4ade80)!important;border-color:transparent}
+.it.copied .tx{color:#04140a}
+.it .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:9.4px;line-height:1.42;color:var(--fg,#dbe5f0);overflow-wrap:anywhere;word-break:break-word;
+  unicode-bidi:plaintext;text-align:start}
+.it .pn,.it .rm{position:absolute;top:3px;width:12px;height:12px;display:grid;place-items:center;
+  padding:0;font:inherit;background:transparent;border:0;cursor:pointer;line-height:1;border-radius:4px}
+.it .pn{right:6px;color:var(--acc,#4ade80);opacity:.85}
+.it .rm{left:3px;color:var(--fg2,#6f8098);opacity:.55}
+.it .pn:hover,.it .rm:hover{opacity:1;background:rgba(255,255,255,.08)}
+.it .pn:hover{color:var(--acc,#4ade80)}
+.it .rm:hover{color:#ff8b8b}
+.it.pinned .pn{opacity:1;color:#04140a;background:var(--acc,#4ade80);border-radius:50%;
+  width:12px;height:12px;box-shadow:none}
+.it.pinned .pn:hover{background:var(--acc,#4ade80);color:#04140a;opacity:.85}
+.it .pn svg,.it .rm svg{display:block}
+
+#empty{padding:20px 8px;text-align:center;color:var(--fg2,#7d8fa4);display:none}
+#empty .et{font-size:11px;color:var(--fg,#c9d5e2);margin-bottom:3px}
+#empty .es{font-size:10px;line-height:1.6}
+#toast{position:absolute;inset-inline:0;bottom:0;padding:5px 8px;font-size:10.5px;
+  background:var(--acc,#16a34a);color:#04140a;font-weight:700;text-align:center;
+  transform:translateY(100%);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+#toast.on{transform:none}
+
+/* ── پنل تنظیماتِ درون‌کارتی ──────────────────────────────────────────────
+   هیچ پنجرهٔ جداگانه‌ای باز نمی‌شود، پس هرگز روی خودِ گجت نمی‌افتد. */
+#setP{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;
+  padding:6px 8px 6px;background:linear-gradient(180deg,var(--bg,#0d1420),var(--bg2,#090e16));
+  border-radius:9px;overflow:hidden}
+#setP.on{display:flex}
+.spHd{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;flex:0 0 auto;
+  border-bottom:2px solid var(--acc,#4ade80);padding-bottom:4px;margin-bottom:5px}
+#spBack{font:inherit;font-size:12px;line-height:1;color:var(--fg2,#8fa1b6);background:transparent;
+  border:1px solid var(--line,#24303f);border-radius:6px;padding:1px 6px;cursor:pointer}
+#spBack:hover{color:var(--fg,#eaf1f8)}
+.spBody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline-end:2px;
+  }
+.spBody::-webkit-scrollbar{width:4px}
+.spBody::-webkit-scrollbar-thumb{background:var(--line,#22303f);border-radius:99px}
+
+/* پیش‌نمایش زنده: هر تغییر رنگ/پس‌زمینه فوراً همین‌جا دیده می‌شود */
+.spPrev{display:block;padding:3px 6px 4px;margin-bottom:4px;border-radius:7px;border-width:2px;
+  border:1px solid var(--acc,#4ade80);border-color:color-mix(in srgb,var(--acc,#4ade80) 45%,transparent);
+  background:linear-gradient(180deg,var(--bg,#0d1420),var(--bg2,#090e16))}
+.spPrev .pr1{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.spPrev .pd{width:7px;height:7px;border-radius:99px;background:var(--acc,#4ade80)}
+.spPrev b{flex:1 1 auto;font-size:10px;font-weight:600;color:var(--fg,#eaf1f8)}
+.spPrev .pc{font-size:9.5px;color:var(--fg2,#8fa1b6)}
+.spPrev .pr2{font-size:8px;line-height:1.3;color:var(--fg2,#8fa1b6);opacity:.9;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.spCap{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--fg2,#8fa1b6);margin:1px 0 3px}
+.spCap b{color:var(--fg,#eaf1f8);font-weight:600;font-size:9.5px}
+.spAcc{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.spAcc i,.spBg i{pointer-events:auto;touch-action:manipulation}
+.spAcc i{position:relative;height:15px;border-radius:5px;cursor:pointer;
+  border:2px solid rgba(255,255,255,.10);transition:transform .12s cubic-bezier(.23,1,.32,1),border-color .12s}
+.spAcc i:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.45)}
+.spAcc i.on{transform:scale(1.18);border-color:#fff;
+  box-shadow:0 0 0 2px var(--acc,#4ade80),0 2px 8px rgba(0,0,0,.45);z-index:2}
+.spAcc i.on:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:9.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+
+/* پس‌زمینه: ۵ ستون × ۲ ردیف؛ نامِ گزینهٔ فعال کنار تیتر نوشته می‌شود تا
+   بدون متن هم قابل تشخیص باشد و لیست در کارت جا شود (بدون اسکرول). */
+.spBg{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.spBg i{display:flex;align-items:center;justify-content:center;height:20px;border-radius:6px;cursor:pointer;font-style:normal;font-size:8.5px;letter-spacing:0;
+  border:2px solid rgba(255,255,255,.12);transition:transform .12s cubic-bezier(.23,1,.32,1),border-color .12s}
+.spBg i:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.45)}
+.spBg i.on{border-color:var(--acc,#4ade80);box-shadow:0 0 0 2px var(--acc,#4ade80),inset 0 0 0 1px rgba(255,255,255,.25);
+  transform:scale(1.06)}
+
+.spRow{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--fg2,#8fa1b6);
+  border-top:1px dashed rgba(255,255,255,.08);padding-top:4px;margin-top:3px}
+.spRow span{flex:1 1 auto}
+.spRow b{color:var(--fg,#eaf1f8);font-variant-numeric:tabular-nums;min-width:32px;text-align:center}
+.spRow button{width:20px;height:20px;display:grid;place-items:center;font:inherit;font-size:12px;
+  color:var(--fg,#eaf1f8);background:rgba(255,255,255,.06);border:1px solid var(--line,#24303f);
+  border-radius:6px;cursor:pointer}
+.spRow button:hover{background:rgba(255,255,255,.12)}
+
+/* لایهٔ تأیید انتخاب: بزرگ و بی‌ابهام، روی کل پنل */
+#spDone{position:absolute;inset:0;z-index:8;display:none;place-items:center;
+  background:rgba(8,12,18,.72);color:#fff;font-size:12px;font-weight:700;
+  border-radius:9px;text-align:center;padding:10px}
+#spDone.on{display:grid}
+#spDone b{display:block;font-size:26px;line-height:1;margin-bottom:6px;color:var(--acc,#4ade80)}
+
+/* ردیف اندازه در بالای پنل: از لبهٔ پایین (که ممکن است نوار/دستهٔ تغییر اندازه
+   رویش بیفتد) دور است و ناحیهٔ کلیک بزرگ‌تری دارد. */
+.spRow.spTop{margin:0 0 5px;padding:0 0 5px;border-top:0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.spRow.spTop button{width:24px;height:24px;font-size:14px;font-weight:700}
+.spRow.spTop b{font-size:11px}
+
+/* اسلایدر اندازه: همان رفتار اسلایدر خودِ NiHUB (send size.pct + reportSize) */
+.spRow.spTop{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:0 0 6px;
+  border-top:0;border-bottom:1px dashed rgba(255,255,255,.10)}
+.spRow.spTop span{flex:0 0 auto;font-size:9.5px;color:var(--fg2,#8fa1b6)}
+.spRow.spTop input[type=range]{flex:1 1 auto;min-width:40px;height:14px;accent-color:var(--acc,#4ade80);cursor:pointer}
+.spRow.spTop b{flex:0 0 auto;min-width:34px;text-align:center;font-size:10px;color:var(--fg,#eaf1f8)}
+
+.spRow #spSize{flex:1 1 auto;height:22px;font:inherit;font-size:10px;color:var(--fg,#eaf1f8);
+  background:rgba(255,255,255,.06);border:1px solid var(--line,#24303f);border-radius:7px;cursor:pointer}
+.spRow #spSize:hover{background:rgba(255,255,255,.13)}
