@@ -2644,9 +2644,27 @@
                    "opacity", "dashstyle", "adj", "arcsize", "startangle", "endangle"];
   var vmlPending = false;
 
+  /* فهرست عناصر VML کش می‌شود: پیمایش کل DOM + رجکس روی هر تگ، در صفحاتی مثل
+     All CPU Meter صدها گره دارد و هر سوییپ تکرار می‌شد. تگ‌های بدون «:» هرگز
+     VML نیستند، پس اول همان شرط ارزان چک می‌شود؛ لیست هر ۸ سوییپ یا وقتی تعداد
+     گره‌های صفحه عوض شود بازسازی می‌گردد (اسکین‌ها DOM را بازسازی می‌کنند). */
+  var __vmlSweeps = 0;
   function vmlAll() {
-    var out = [], all = document.getElementsByTagName("*");
-    for (var i = 0; i < all.length; i++) if (VML_SHAPE.test(all[i].tagName)) out.push(all[i]);
+    var all = document.getElementsByTagName("*"), n = all.length;
+    var cache = document.__ghVmlCache;
+    __vmlSweeps++;
+    if (cache && cache.len === n && cache.gen > __vmlSweeps - 8) {
+      var live = [], cl = cache.list;
+      for (var k = 0; k < cl.length; k++) if (cl[k].parentNode) live.push(cl[k]);
+      return live;
+    }
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var t = all[i].tagName;
+      if (t.indexOf(":") < 0) continue;          /* DIV/SPAN/... هرگز VML نیست */
+      if (VML_SHAPE.test(t)) out.push(all[i]);
+    }
+    document.__ghVmlCache = { len: n, list: out, gen: __vmlSweeps };
     return out;
   }
   function vmlNested(el) {
@@ -2658,7 +2676,7 @@
 
   /* VML path -> SVG path, scaled from coordsize into the element's own pixel box
      (a VML shape stretches its coordinate space over its CSS box). */
-  function vmlPathData(el) {
+  function vmlPathData(el, rect) {
     var d = el.getAttribute("path"), pts = el.getAttribute("points");
     if ((!d || !d.length) && pts) {                      /* <g:polyline points="x,y x,y"> */
       var a = String(pts).split(/[\s,;]+/), o = [];
@@ -2671,7 +2689,7 @@
     }
     if (!d || !d.length) return "";
     var cs = String(el.getAttribute("coordsize") || "").split(/[ ,]+/);
-    var r = el.getBoundingClientRect();
+    var r = rect || el.getBoundingClientRect();
     var cw = parseFloat(cs[0]) || r.width || 1, ch = parseFloat(cs[1]) || r.height || 1;
     var sx = (r.width > 0 ? r.width : cw) / cw, sy = (r.height > 0 ? r.height : ch) / ch;
     if (!isFinite(sx) || !isFinite(sy) || sx <= 0 || sy <= 0) { sx = sy = 1; }
@@ -2698,9 +2716,21 @@
     return out.join(" ");
   }
 
+  /* امضای هندسی/رنگی: اگر هیچ‌چیز عوض نشده باشد، پارسِ مسیر و setAttribute‌ها
+     کاملاً حذف می‌شود. قالب‌های ثابتِ اسکین (قاب، پس‌زمینه، شبکه) هر سوییپ
+     دوباره پارس می‌شدند و همین ~۱۰٪ CPU صفحه را می‌خورد. */
+  function vmlSig(el, r) {
+    var sg = "";
+    for (var i = 0; i < VML_ATTRS.length; i++) sg += (el.getAttribute(VML_ATTRS[i]) || "") + "|";
+    return sg + Math.round(r.width * 100) + "x" + Math.round(r.height * 100);
+  }
+
   function vmlPaint(el) {
     var r = el.getBoundingClientRect();
-    var d = vmlPathData(el);
+    var sig = vmlSig(el, r);
+    if (el.__vmlSig === sig && el.__ghSvg && el.__ghSvg.parentNode) return;
+    el.__vmlSig = sig;
+    var d = vmlPathData(el, r);
     var stroked = el.getAttribute("stroked") !== "false";
     var filled = el.getAttribute("filled") !== "false";
     var old = el.__ghSvg;
