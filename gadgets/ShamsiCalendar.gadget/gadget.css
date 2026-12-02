@@ -76,10 +76,11 @@ html, body {
   position: absolute;
   right: -3px;
   top: -3px;
-  min-width: 12px;
+  box-sizing: border-box;
+  width: 12px;
   height: 12px;
-  padding: 0 2px;
-  border-radius: 7px;
+  padding: 0;
+  border-radius: 12px;
   background: var(--acc);
   color: #fff;
   font-style: normal;
@@ -88,6 +89,9 @@ html, body {
   font-weight: 700;
   text-align: center;
 }
+/* بدونِ یادآور، هیچ نقطه‌ای نباید دیده شود (قبلاً یک لکهٔ ۱۲px خالی می‌ماند
+   که «بزرگ و بدشکل» به نظر می‌رسید). */
+#card .bell i:empty { display: none; }
 
 /* ── پنل تقویم (داخل همان پنجره، پایین کارت) ─────────────────────────── */
 #cal {
