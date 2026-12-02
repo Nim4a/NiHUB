@@ -2115,6 +2115,7 @@ struct ProcessMemoryCounters {
 
 pub struct ProcInfo {
     pub pid: u32,
+    pub ppid: u32,
     pub name: String,
     pub threads: u32,
     pub working_set: u64,
@@ -2129,6 +2130,90 @@ unsafe extern "system" {
     fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
     fn GetProcessTimes(h: isize, c: *mut FileTimeRaw, e: *mut FileTimeRaw, k: *mut FileTimeRaw, u: *mut FileTimeRaw) -> i32;
     fn K32GetProcessMemoryInfo(h: isize, ctr: *mut ProcessMemoryCounters, cb: u32) -> i32;
+}
+
+#[repr(C)]
+struct LastInputInfoRaw {
+    cb_size: u32,
+    dw_time: u32,
+}
+
+unsafe extern "system" {
+    fn EmptyWorkingSet(h: isize) -> i32;
+    fn GetLastInputInfo(li: *mut LastInputInfoRaw) -> i32;
+    fn GetTickCount() -> u32;
+}
+
+/// میلی‌ثانیه از آخرین ورودی کاربر (کیبورد/ماوس) — برای تشخیص «کاربر سرِ دستگاه نیست».
+pub fn system_idle_ms() -> u64 {
+    unsafe {
+        let mut li = LastInputInfoRaw {
+            cb_size: std::mem::size_of::<LastInputInfoRaw>() as u32,
+            dw_time: 0,
+        };
+        if GetLastInputInfo(&mut li) == 0 {
+            return 0;
+        }
+        GetTickCount().wrapping_sub(li.dw_time) as u64
+    }
+}
+
+/// پروسه‌های WebView2 که زیرمجموعهٔ همین برنامه‌اند (browser → gpu/utility → renderer).
+pub fn webview_pids() -> Vec<u32> {
+    let me = std::process::id();
+    let all = processes();
+    let mut kids: Vec<u32> = Vec::new();
+    let mut frontier: Vec<u32> = vec![me];
+    for _ in 0..6 {
+        let mut next: Vec<u32> = Vec::new();
+        for p in &all {
+            if !p.name.to_ascii_lowercase().starts_with("msedgewebview2") {
+                continue;
+            }
+            if frontier.contains(&p.ppid) && !kids.contains(&p.pid) {
+                kids.push(p.pid);
+                next.push(p.pid);
+            }
+        }
+        if next.is_empty() {
+            break;
+        }
+        frontier = next;
+    }
+    kids
+}
+
+/// working set همهٔ پروسه‌های WebView2 را خالی می‌کند (صفحات به دیسک می‌روند و
+/// در نخستین نقاشی دوباره خوانده می‌شوند). فقط در حالت idle صدا زده می‌شود.
+pub fn trim_webview_memory() -> (usize, u64, u64) {
+    let pids = webview_pids();
+    if pids.is_empty() {
+        return (0, 0, 0);
+    }
+    let before: u64 = processes()
+        .iter()
+        .filter(|p| pids.contains(&p.pid))
+        .map(|p| p.working_set)
+        .sum();
+    let mut n = 0usize;
+    for pid in &pids {
+        unsafe {
+            /* PROCESS_SET_QUOTA(0x100) | PROCESS_QUERY_INFORMATION(0x400) */
+            let h = OpenProcess(0x0100 | 0x0400, 0, *pid);
+            if h != 0 && h != -1 {
+                if EmptyWorkingSet(h) != 0 {
+                    n += 1;
+                }
+                CloseHandle(h);
+            }
+        }
+    }
+    let after: u64 = processes()
+        .iter()
+        .filter(|p| pids.contains(&p.pid))
+        .map(|p| p.working_set)
+        .sum();
+    (n, before, after)
 }
 
 /// فهرست زندهٔ پروسه‌ها با زمان CPU و مصرف حافظه (واحد زمان: ۱۰۰ns).
@@ -2171,6 +2256,7 @@ pub fn processes() -> Vec<ProcInfo> {
                 if !name.is_empty() {
                     out.push(ProcInfo {
                         pid,
+                        ppid: pe.th32_parent_process_id,
                         name,
                         threads: pe.cnt_threads,
                         working_set: ws,

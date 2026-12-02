@@ -208,6 +208,8 @@ struct App {
     /// زمان نمایش هر فلای‌اوت — تا از‌دست‌دادن فوکوس در همان لحظهٔ باز شدن
     /// باعث بسته‌شدن فوری پنل نشود.
     flyout_shown_at: HashMap<String, std::time::Instant>,
+    /// زمان تیک بعدیِ خالی‌کردن حافظهٔ WebView2 (فقط وقتی کاربر idle است)
+    next_trim: std::time::Instant,
     /// پنجرهٔ فعال ویندوز در لحظهٔ باز شدن فلای‌اوت.
     flyout_fg0: HashMap<String, isize>,
     /// گجت‌هایی که درصد اندازه‌شان پس از گزارش dpr صفحه اعمال شده است.
@@ -387,6 +389,7 @@ fn main() {
         boot_next: std::time::Instant::now(),
         move_buf: HashMap::new(),
         flyout_shown_at: HashMap::new(),
+        next_trim: std::time::Instant::now() + Duration::from_secs(25),
         flyout_fg0: HashMap::new(),
         pct_done: HashSet::new(),
         zoom_buf: HashMap::new(),
@@ -1107,12 +1110,18 @@ impl App {
         let transparent = s.style != Style::Manager && s.role != "settings";
 
         // برای اشکال‌زدایی بصری: اگر متغیر محیطی GH_CDP مقدار داشته باشد، پورت CDP وب‌ویو باز می‌شود
-        let cdp_args = std::env::var("GH_CDP").ok().map(|p| {
-            format!(
-                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={}",
-                p.trim()
-            )
-        });
+        /* آرگومان‌های مرورگر همیشه اعمال می‌شوند (قبلاً فقط با GH_CDP):
+           سقفِ تعداد رندررها و سقفِ heap هر صفحه، حافظهٔ کل WebView را کم می‌کند. */
+        let cdp_args = {
+            let mut a = String::from(
+                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+                 --renderer-process-limit=6 --js-flags=--max-old-space-size=128",
+            );
+            if let Ok(p) = std::env::var("GH_CDP") {
+                a.push_str(&format!(" --remote-debugging-port={}", p.trim()));
+            }
+            Some(a)
+        };
         let mut vb = WebViewBuilder::new()
             .with_url(&s.url)
             .with_initialization_script(&init)
@@ -1842,6 +1851,27 @@ impl App {
     // ---- تیک و تری -------------------------------------------------------
 
     fn tick(&mut self, target: &EventLoopWindowTarget<UserEvent>, cf: &mut ControlFlow) {
+        /* ── خالی‌کردن دوره‌ایِ حافظهٔ WebView2 ───────────────────────────────
+           ۱۷ پروسهٔ msedgewebview2 روی ~۶۷۵MB working set می‌نشستند؛ ویندوز
+           اجازه می‌دهد صفحاتِ بی‌کار به دیسک برگردند. هر ۴۵ ثانیه، فقط اگر
+           کاربر ۴۰ ثانیه دست به ماوس/کیبورد نزده باشد (وگرنه باعث کندی
+           محسوس می‌شود)، working set همهٔ پروسه‌های WebView2 خالی می‌شود. */
+        if std::time::Instant::now() >= self.next_trim {
+            self.next_trim = std::time::Instant::now() + Duration::from_secs(45);
+            /* GH_TRIM_NOW=1 فقط برای تست: قید idle را نادیده می‌گیرد */
+            let force = std::env::var("GH_TRIM_NOW").is_ok();
+            if force || win::system_idle_ms() >= 40_000 {
+                let (n, before, after) = win::trim_webview_memory();
+                if n > 0 {
+                    crate::rpc::rlog(&format!(
+                        "mem:trim procs={} {}MB -> {}MB",
+                        n,
+                        before / 1048576,
+                        after / 1048576
+                    ));
+                }
+            }
+        }
         /* فلای‌اوت باز را ببند وقتی کاربر جای دیگری رفته. WebView2 رویداد
            فوکوس قابل‌اعتمادی نمی‌دهد و گجت‌های قدیمی no-activate‌اند (کلیک روی
            خودشان fg را عوض نمی‌کند)، پس معیار: fg نسبت به لحظهٔ باز شدن
