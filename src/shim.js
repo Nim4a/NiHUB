@@ -25,28 +25,74 @@
   });
 
   /* ---------------- transport ---------------- */
-  var memSettings = {};
-  var memAll = null;
-  var useRpc = CFG.port > 0;
+    var memSettings = {};
+    var memAll = null;
+    var useRpc = CFG.port > 0;
 
-  function rpc(fn, args) {
-    if (!useRpc) return null;
-    try {
-      /* token rides in the query string and the body is text/plain on purpose:
-         that keeps the request "simple" so Chromium never preflights it,
-         which synchronous XHR cannot do reliably. */
-      var x = new XMLHttpRequest();
-      x.open("POST", "http://127.0.0.1:" + CFG.port + "/rpc?t=" + encodeURIComponent(CFG.token), false);
-      x.send(JSON.stringify({ fn: fn, id: CFG.id, args: args || [] }));
-      var r = JSON.parse(x.responseText);
-      return r && Object.prototype.hasOwnProperty.call(r, "v") ? r.v : null;
-    } catch (e) {
-      useRpc = false;
-      window.__gh_log("rpc:" + fn, e);
-      return null;
+    /* ── کش کوتاه‌مدتِ RPC ──────────────────────────────────────────────────
+       هر `rpc()` یک XHR سنکرون است و رشتهٔ اصلی صفحه را تا پاسخ میزبان قفل
+       می‌کند. گجت‌های قدیمی چند بار در هر تیک عین همان مقدار را می‌پرسند
+       (اندازه‌گیری‌شده: `shell.drive C` شش بار پشت‌سرهم، `clip.seq` هر ۲۵۰ms،
+       `settings.get` برای هر کلید) و همین «WebView زیاد CPU می‌خورد» را
+       می‌ساخت. فقط توابع بی‌عارضه و کوتاه-TTL کش می‌شوند؛ هر نوشتن، کش تنظیمات
+       را باطل می‌کند تا مقدار تازه فوراً دیده شود. */
+    var RPC_TTL = {
+      "settings.get": 1200,
+      "file.exists": 700,
+      "file.read": 600,
+      "shell.drive": 900,
+      "machine.procs": 900,
+      "clip.seq": 400,
+      "env.expand": 60000,
+      "net.computer": 600000,
+      "net.user": 600000,
+      "specialFolderName": 600000
+    };
+    var RPC_CACHE = {};
+    function cacheDrop(prefix) {
+      for (var k in RPC_CACHE) {
+        if (k.indexOf(prefix) === 0) delete RPC_CACHE[k];
+      }
     }
-  }
-  window.__ghRpc = rpc;
+
+    function rpcRaw(fn, args) {
+      if (!useRpc) return null;
+      try {
+        /* token rides in the query string and the body is text/plain on purpose:
+           that keeps the request "simple" so Chromium never preflights it,
+           which synchronous XHR cannot do reliably. */
+        var x = new XMLHttpRequest();
+        x.open("POST", "http://127.0.0.1:" + CFG.port + "/rpc?t=" + encodeURIComponent(CFG.token), false);
+        x.send(JSON.stringify({ fn: fn, id: CFG.id, args: args || [] }));
+        var r = JSON.parse(x.responseText);
+        return r && Object.prototype.hasOwnProperty.call(r, "v") ? r.v : null;
+      } catch (e) {
+        useRpc = false;
+        window.__gh_log("rpc:" + fn, e);
+        return null;
+      }
+    }
+
+    function rpc(fn, args) {
+      var ttl = RPC_TTL[fn];
+      var key = null;
+      if (ttl) {
+        try { key = fn + "|" + JSON.stringify(args || []); } catch (e0) { key = null; }
+        if (key) {
+          var hit = RPC_CACHE[key];
+          if (hit && Date.now() - hit.t < ttl) return hit.v;
+        }
+      }
+      var v = rpcRaw(fn, args);
+      /* نوشتن تنظیم: کش خواندن‌ها را باطل کن (وگرنه مقدار قدیمی برمی‌گردد) */
+      if (fn === "settings.set" || fn === "settings.forget") {
+        cacheDrop("settings.get|");
+        return v;
+      }
+      if (key && v !== null && v !== undefined) RPC_CACHE[key] = { t: Date.now(), v: v };
+      return v;
+    }
+    window.__ghRpc = rpc;
   function send(fn, args) {
     try { window.ipc.postMessage(JSON.stringify({ fn: fn, id: CFG.id, args: args || [] })); return true; }
     catch (e) { return false; }
@@ -2799,10 +2845,21 @@
       }
     }
     window.__ghPlaceholderSweep = placeholderSweep;
-    if (!window.__ghPhTick) { window.__ghPhTick = setInterval(placeholderSweep, 1200); }
+    if (!window.__ghPhTick) {
+      window.__ghPhTick = setInterval(function () {
+        if (document.visibilityState === "hidden") return;
+        placeholderSweep();
+      }, 2400);
+    }
     setTimeout(placeholderSweep, 300);
 
-    if (!window.__ghVmlTick) { window.__ghVmlTick = setInterval(function () { vmlSweep(); parkSweep(); }, 1500); }
+    if (!window.__ghVmlTick) {
+      window.__ghVmlTick = setInterval(function () {
+        if (document.visibilityState === "hidden") return;
+        vmlSweep();
+        parkSweep();
+      }, 2600);
+    }
     if (!window.__ghParkTick) { window.__ghParkTick = setTimeout(parkSweep, 2500); }
     return n;
   }
@@ -3105,7 +3162,11 @@
       var c0 = BG.c, a0 = BG.a;
       BG.c = ""; BG.a = -1;          /* سنتینل: اولین اعمال حتماً اجرا شود */
       applyStyle(c0, a0);
-      if (!window.__ghBgLoop) window.__ghBgLoop = setInterval(bgSweep, 800);
+      if (!window.__ghBgLoop)
+        window.__ghBgLoop = setInterval(function () {
+          if (document.visibilityState === "hidden") return;
+          bgSweep();
+        }, 1600);
       /* اسکینهایی که DOM را بازسازی میکنند، کلاس/استایل را از دست میدهند:
          یک ناظرِ تغییرات، پاکسازی را بیدرنگ (با دیبانس) برمیگرداند. */
       if (!window.__ghBgMo && window.MutationObserver) {
