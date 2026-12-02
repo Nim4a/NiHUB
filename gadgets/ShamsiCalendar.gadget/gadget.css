@@ -50,12 +50,12 @@ html, body {
   transform: translateX(-50%);
 }
 
-/* ── زنگ یادآور (گوشهٔ بالا-چپ کارت) ───────────────────────────────────
-   data-nodrag دارد تا کلیکش پنجره را نکشد؛ کلیک هم به کارت نمی‌رسد
-   (stopPropagation در JS) تا تقویم باز/بسته نشود. */
+/* ── زنگ یادآور (گوشهٔ بالا-راست کارت) ─────────────────────────────────
+   سمت چپِ کارت نگذار: نوارِ کنترلیِ میزبان (`#gh-chrome`) در RTL روی لبهٔ
+   چپ می‌نشیند و زنگ می‌رفت زیرِ دکمه‌هایش («دکمه‌اش بد جاست»). */
 #card .bell {
   position: absolute;
-  left: 6px;
+  right: 6px;
   top: 6px;
   width: 20px;
   height: 20px;
@@ -74,7 +74,7 @@ html, body {
 #card .bell.has { color: var(--acc); }
 #card .bell i {
   position: absolute;
-  left: -3px;
+  right: -3px;
   top: -3px;
   min-width: 12px;
   height: 12px;

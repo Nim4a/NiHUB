@@ -1626,6 +1626,93 @@ impl App {
         self.build(target, &proxy, spec);
     }
 
+    fn flyout_xy(&self, id: &str, pw: i32, ph: i32) -> (i32, i32) {
+        let (mut gx, mut gy, mut gw, mut gh) = (200, 200, 170, 170);
+        if let Some(m) = self.wins.get(&key_of(id, "main")) {
+            if let Ok(p) = m.window.outer_position() {
+                gx = p.x;
+                gy = p.y;
+            }
+            let s = m.window.inner_size();
+            if s.width > 0 {
+                gw = s.width as i32;
+            }
+            if s.height > 0 {
+                gh = s.height as i32;
+            }
+        }
+        let wa = win::work_area_at(gx + gw / 2, gy + gh / 2);
+        let (wl, wt, ww, wh) = (wa.0, wa.1, wa.2, wa.3);
+        let pad = 8;
+        let (wr, wb) = (wl + ww, wt + wh);
+        /* مستطیل بقیهٔ گجت‌های باز: مانیتور دوم تنگ است و چسبیدن به گجت ممکن
+           است روی همسایه بیفتد، پس کاندیدها را با «کمترین هم‌پوشانی + داخل
+           ناحیهٔ کاری» امتیاز می‌دهیم (راست، چپ، پایین، بالا — به همین ترتیب). */
+        let mine = key_of(id, "main");
+        let mut others: Vec<(i32, i32, i32, i32)> = Vec::new();
+        for (k, w) in self.wins.iter() {
+            if !k.ends_with("|main") || *k == mine {
+                continue;
+            }
+            if let Ok(q) = w.window.outer_position() {
+                let sz = w.window.inner_size();
+                others.push((q.x, q.y, q.x + sz.width as i32, q.y + sz.height as i32));
+            }
+        }
+        /* جست‌وجوی شبکه‌ای: روی مانیتورِ تنگِ دوم هیچ جای کاملاً خالی‌ای وجود
+           ندارد، پس بهترین نقطه را پیدا می‌کنیم با معیار «کمترین هم‌پوشانی با
+           گجت‌های دیگر» منهای یک جایزهٔ نزدیکی به گجتِ صاحبِ پنل (تا حسِ
+           چسبیدن حفظ شود). */
+        let (gx2, gy2) = (gx + gw, gy + gh);
+        let step = 8;
+        let (mut x, mut y) = (-1, -1);
+        let mut best = i64::MAX;
+        let mut cx = wl + pad;
+        while cx + pw <= wr - pad {
+            let mut cy = wt + pad;
+            while cy + ph <= wb - pad {
+                /* هرگز روی خودِ گجت نیفتد — «چسبیدن» یعنی کنارش، نه رویش. */
+                if !(cx >= gx2 || cx + pw <= gx || cy >= gy2 || cy + ph <= gy) {
+                    cy += step;
+                    continue;
+                }
+                let mut area: i64 = 0;
+                for (ax, ay, bx, by) in others.iter() {
+                    let ox = (*bx).min(cx + pw) - (*ax).max(cx);
+                    let oy = (*by).min(cy + ph) - (*ay).max(cy);
+                    if ox > 0 && oy > 0 {
+                        area += (ox as i64) * (oy as i64);
+                    }
+                }
+                /* فاصله از جعبهٔ گجت (صفر = چسبیده یا هم‌پوشان) */
+                let ddx = (gx - (cx + pw)).max(cx - gx2).max(0) as i64;
+                let ddy = (gy - (cy + ph)).max(cy - gy2).max(0) as i64;
+                let cost = area + (ddx + ddy) * 700;
+                if cost < best {
+                    best = cost;
+                    x = cx;
+                    y = cy;
+                }
+                cy += step;
+            }
+            cx += step;
+        }
+        if x < 0 {
+            x = gx + gw + pad;
+            y = gy;
+        }
+        (x, y)
+    }
+
+    fn place_flyout(&mut self, id: &str, pw: i32, ph: i32) {
+        let (x, y) = self.flyout_xy(id, pw, ph);
+        if let Some(f) = self.wins.get(&key_of(id, "flyout")) {
+            let _ = f
+                .window
+                .set_outer_position(tao::dpi::PhysicalPosition::new(x, y));
+        }
+    }
+
     fn open_flyout(&mut self, target: &EventLoopWindowTarget<UserEvent>, id: &str, file: &str, w: i32, h: i32) {
         let dir = match self
             .open
@@ -1684,25 +1771,14 @@ impl App {
                         return;
         }
         // کنار پنجرهٔ اصلی همان گجت باز میشود
-        let mut sf = 1.0f64;
-        let (mut pw, mut ph) = (w.max(80), h.max(60));
-        let (mut x, mut y) = (200, 200);
-        if let Some(main) = self.wins.get(&key_of(id, "main")) {
-            sf = main.window.scale_factor();
-            if let Ok(pos) = main.window.outer_position() {
-                x = pos.x;
-                y = pos.y + main.window.inner_size().height as i32 + 6;
-            }
-        }
-        pw = ((w.max(80) as f64) * sf).round() as i32;
-        ph = ((h.max(60) as f64) * sf).round() as i32;
-        let wa = win::work_area_at(x + pw / 2, y + ph / 2);
-        if y + ph > wa.1 + wa.3 {
-            y = (wa.1 + wa.3 - ph - 8).max(wa.1);
-        }
-        if x + pw > wa.0 + wa.2 {
-            x = (wa.0 + wa.2 - pw - 8).max(wa.0);
-        }
+        let sf = self
+            .wins
+            .get(&key_of(id, "main"))
+            .map(|m| m.window.scale_factor())
+            .unwrap_or(1.0);
+        let pw = ((w.max(80) as f64) * sf).round() as i32;
+        let ph = ((h.max(60) as f64) * sf).round() as i32;
+        let (x, y) = self.flyout_xy(id, pw, ph);
 
         let url = format!(
             "http://127.0.0.1:{}/g/{}/{}/{}?role=flyout",
@@ -2390,6 +2466,14 @@ impl App {
                        نمایشش همین‌جاست، بعد از اینکه اندازهٔ درست ثبت شد. */
                     let _ = win.window.set_visible(true);
                 }
+                /* اندازهٔ واقعی حالا معلوم است: دوباره به گجت بچسبان تا پنلِ
+                   بلندتر از لبهٔ مانیتور بیرون نزند. */
+                let (fw, fh) = self
+                    .wins
+                    .get(&k)
+                    .map(|w| (w.w.max(90), w.h.max(70)))
+                    .unwrap_or((300, 200));
+                self.place_flyout(id, fw, fh);
             }
 
             "flyout.hide" => {

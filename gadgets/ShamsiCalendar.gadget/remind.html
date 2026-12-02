@@ -10,13 +10,13 @@
   /* فلای‌اوت: پنجره دقیقاً به اندازهٔ محتوا (شیم بیشترین لبهٔ فرزندان را
      می‌خواند). کارت absolute از left:0 شروع می‌شود تا در RTL لبهٔ راستش عدد
      ثابت بماند و هر بار پنجره پهن‌تر نشود. */
-  html, body { margin: 0; padding: 0; width: 310px; height: 300px; overflow: hidden; }
+  html, body { margin: 0; padding: 0; width: 280px; height: 230px; overflow: hidden; }
   body { font-family: "Segoe UI", Tahoma, "Iranian Sans", sans-serif; direction: rtl; }
   .card {
-    position: absolute; left: 0; top: 0; width: 310px; height: 300px;
-    box-sizing: border-box; padding: 10px 12px 8px;
+    position: absolute; left: 0; top: 0; width: 280px; height: 230px;
+    box-sizing: border-box; padding: 7px 10px 6px;
     background: var(--bg); color: var(--fg);
-    border-radius: var(--rad); display: flex; flex-direction: column; gap: 7px;
+    border-radius: var(--rad); display: flex; flex-direction: column; gap: 4px;
     user-select: none;
   }
   .hd { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
@@ -30,7 +30,7 @@
 
   .seg { display: flex; gap: 4px; }
   .seg button {
-    flex: 1 1 0; height: 26px; border: 1px solid var(--line); border-radius: 7px;
+    flex: 1 1 0; height: 24px; border: 1px solid var(--line); border-radius: 7px;
     background: transparent; color: var(--fg2); font: inherit; font-size: 12px; cursor: pointer;
   }
   .seg button.on { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 700; }
@@ -45,6 +45,7 @@
   }
 
   .tm { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  .tm .clock { display: flex; direction: ltr; align-items: center; gap: 3px; }
   .tm .lb { color: var(--fg3); font-size: 11px; }
   .tm input {
     width: 34px; height: 24px; box-sizing: border-box; text-align: center;
@@ -59,14 +60,14 @@
   .chip:hover { background: var(--hover); color: var(--fg); }
 
   #note {
-    height: 46px; resize: none; box-sizing: border-box; padding: 6px 8px;
+    height: 38px; resize: none; box-sizing: border-box; padding: 6px 8px;
     background: var(--field); border: 1px solid var(--line); border-radius: 7px;
     color: var(--fg); font: inherit; font-size: 12px; line-height: 1.5;
   }
   #note::placeholder { color: var(--fg3); }
 
   .primary {
-    height: 28px; border: 0; border-radius: 8px; background: var(--acc); color: #fff;
+    height: 26px; border: 0; border-radius: 8px; background: var(--acc); color: #fff;
     font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
   .primary:active { transform: scale(.985); }
@@ -80,7 +81,7 @@
 
   .list { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
   .row {
-    display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+    display: flex; align-items: center; gap: 6px; padding: 3px 6px;
     background: var(--field); border: 1px solid var(--line); border-radius: 7px;
   }
   .row .t { font-size: 11px; color: var(--acc); flex: 0 0 auto; font-weight: 700; }
@@ -122,12 +123,15 @@
 
     <div class="tm">
       <span class="lb">ساعت</span>
-      <input id="hh" inputmode="numeric" maxlength="2" />
-      <span class="cl">:</span>
-      <input id="mi" inputmode="numeric" maxlength="2" />
+      <!-- ساعت مثل نوشتار فارسی اعداد، چپ‌به‌راست خوانده می‌شود: ۱۴ : ۳۰ -->
+      <span class="clock" dir="ltr">
+        <input id="hh" inputmode="numeric" maxlength="2" />
+        <span class="cl">:</span>
+        <input id="mi" inputmode="numeric" maxlength="2" />
+      </span>
       <span class="sp" style="flex:1 1 auto"></span>
-      <button class="chip" data-add="60">+۱ ساعت</button>
-      <button class="chip" data-add="180">+۳ ساعت</button>
+      <button class="chip" data-add="60">۱ ساعت بعد</button>
+      <button class="chip" data-add="180">۳ ساعت بعد</button>
     </div>
 
     <textarea id="note" maxlength="120" placeholder="یادداشت…"></textarea>
