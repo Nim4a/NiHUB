@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>یادآور</title>
+<script src="jalali.js" language="javascript"></script>
+<script src="cfg.js" language="javascript"></script>
+<script src="rem.js" language="javascript"></script>
+<style>
+  /* فلای‌اوت: پنجره دقیقاً به اندازهٔ محتوا (شیم بیشترین لبهٔ فرزندان را
+     می‌خواند). کارت absolute از left:0 شروع می‌شود تا در RTL لبهٔ راستش عدد
+     ثابت بماند و هر بار پنجره پهن‌تر نشود. */
+  html, body { margin: 0; padding: 0; width: 310px; height: 300px; overflow: hidden; }
+  body { font-family: "Segoe UI", Tahoma, "Iranian Sans", sans-serif; direction: rtl; }
+  .card {
+    position: absolute; left: 0; top: 0; width: 310px; height: 300px;
+    box-sizing: border-box; padding: 10px 12px 8px;
+    background: var(--bg); color: var(--fg);
+    border-radius: var(--rad); display: flex; flex-direction: column; gap: 7px;
+    user-select: none;
+  }
+  .hd { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
+  .hd svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--acc); }
+  .hd .sp { flex: 1 1 auto; }
+  .x {
+    width: 22px; height: 22px; line-height: 18px; border: 0; border-radius: 6px;
+    background: transparent; color: var(--fg3); font-size: 14px; cursor: pointer;
+  }
+  .x:hover { background: var(--hover); color: var(--fg); }
+
+  .seg { display: flex; gap: 4px; }
+  .seg button {
+    flex: 1 1 0; height: 26px; border: 1px solid var(--line); border-radius: 7px;
+    background: transparent; color: var(--fg2); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .seg button.on { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 700; }
+
+  .dt { display: flex; gap: 5px; align-items: center; }
+  .dt[hidden] { display: none; }
+  .dt label { flex: 1 1 0; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--fg3); }
+  .dt input {
+    width: 100%; height: 24px; box-sizing: border-box; text-align: center;
+    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--fg); font: inherit; font-size: 12px;
+  }
+
+  .tm { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  .tm .lb { color: var(--fg3); font-size: 11px; }
+  .tm input {
+    width: 34px; height: 24px; box-sizing: border-box; text-align: center;
+    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--fg); font: inherit; font-size: 12px;
+  }
+  .tm .cl { color: var(--fg3); }
+  .chip {
+    height: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: 12px;
+    background: transparent; color: var(--fg2); font: inherit; font-size: 11px; cursor: pointer;
+  }
+  .chip:hover { background: var(--hover); color: var(--fg); }
+
+  #note {
+    height: 46px; resize: none; box-sizing: border-box; padding: 6px 8px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 7px;
+    color: var(--fg); font: inherit; font-size: 12px; line-height: 1.5;
+  }
+  #note::placeholder { color: var(--fg3); }
+
+  .primary {
+    height: 28px; border: 0; border-radius: 8px; background: var(--acc); color: #fff;
+    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .primary:active { transform: scale(.985); }
+
+  .err { font-size: 11px; color: var(--warn); }
+  .err[hidden] { display: none; }
+
+  .lhd { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg3); margin-top: 1px; }
+  .lhd b { color: var(--fg2); font-weight: 700; }
+  .lhd .sp { flex: 1 1 auto; }
+
+  .list { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+  .row {
+    display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 7px;
+  }
+  .row .t { font-size: 11px; color: var(--acc); flex: 0 0 auto; font-weight: 700; }
+  .row .n { flex: 1 1 auto; font-size: 11.5px; color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .d {
+    width: 18px; height: 18px; flex: 0 0 auto; border: 0; border-radius: 5px;
+    background: transparent; color: var(--fg3); font-size: 12px; cursor: pointer;
+  }
+  .row .d:hover { background: var(--hover); color: var(--warn); }
+  .row.new { border-color: var(--acc); }
+  .empty { font-size: 11px; color: var(--fg3); padding: 4px 2px; }
+  .flash { font-size: 11px; color: var(--acc); font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="hd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" />
+      </svg>
+      <span>یادآور جدید</span>
+      <span class="sp"></span>
+      <button class="x" id="close" title="بستن">✕</button>
+    </div>
+
+    <div class="seg" id="seg">
+      <button data-d="0" class="on">امروز</button>
+      <button data-d="1">فردا</button>
+      <button data-d="x">تاریخ…</button>
+    </div>
+
+    <div class="dt" id="dt" hidden>
+      <label>روز<input id="jd" inputmode="numeric" maxlength="2" /></label>
+      <label>ماه<input id="jm" inputmode="numeric" maxlength="2" /></label>
+      <label>سال<input id="jy" inputmode="numeric" maxlength="4" /></label>
+    </div>
+
+    <div class="tm">
+      <span class="lb">ساعت</span>
+      <input id="hh" inputmode="numeric" maxlength="2" />
+      <span class="cl">:</span>
+      <input id="mi" inputmode="numeric" maxlength="2" />
+      <span class="sp" style="flex:1 1 auto"></span>
+      <button class="chip" data-add="60">+۱ ساعت</button>
+      <button class="chip" data-add="180">+۳ ساعت</button>
+    </div>
+
+    <textarea id="note" maxlength="120" placeholder="یادداشت…"></textarea>
+    <button class="primary" id="add">ثبت یادآور</button>
+    <div class="err" id="err" hidden></div>
+
+    <div class="lhd"><span>پیشِ‌رو</span><b id="cnt">۰</b><span class="sp"></span><span class="flash" id="flash" hidden>✓ ثبت شد</span></div>
+    <div class="list" id="list"></div>
+  </div>
+
+<script language="javascript">
+(function () {
+  "use strict";
+  var J = window.Jalali, SC = window.SC, REM = window.REM;
+  var $ = function (id) { return document.getElementById(id); };
+  var dayMode = "0";          /* 0=امروز 1=فردا x=تاریخ دستی */
+  var flashT = 0;
+
+  function vars() {
+    var p = SC.load(), q = SC.palette();
+    var dark = q.fg === "#ffffff";
+    var r = document.documentElement.style;
+    r.setProperty("--bg", q.panel);
+    r.setProperty("--rad", q.rad + "px");
+    r.setProperty("--fg", q.fg);
+    r.setProperty("--fg2", q.fg2);
+    r.setProperty("--fg3", q.fg3);
+    r.setProperty("--acc", q.acc);
+    r.setProperty("--hover", q.hover);
+    r.setProperty("--line", dark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.14)");
+    r.setProperty("--field", dark ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.04)");
+    r.setProperty("--warn", dark ? "#ff8a8a" : "#c62828");
+    return q;
+  }
+
+  /* ارقام فارسی که کاربر تایپ می‌کند → لاتین */
+  function norm(s) {
+    s = String(s || "");
+    var fa = "۰۱۲۳۴۵۶۷۸۹", ar = "٠١٢٣٤٥٦٧٨٩";
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i), k = fa.indexOf(c);
+      if (k < 0) k = ar.indexOf(c);
+      out += (k >= 0 ? String(k) : c);
+    }
+    return out.replace(/[^0-9]/g, "");
+  }
+
+  function num(el, def) {
+    var v = parseInt(norm(el.value), 10);
+    return isNaN(v) ? def : v;
+  }
+
+  function timeDefaults() {
+    var n = new Date(); n.setMinutes(n.getMinutes() + 60);
+    n.setMinutes(Math.ceil(n.getMinutes() / 5) * 5, 0, 0);
+    return { hh: n.getHours(), mm: n.getMinutes() };
+  }
+
+  function setSeg(mode) {
+    dayMode = mode;
+    var b = $("seg").getElementsByTagName("button");
+    for (var i = 0; i < b.length; i++) b[i].className = (b[i].getAttribute("data-d") === mode ? "on" : "");
+    $("dt").hidden = (mode !== "x");
+    if (mode === "x") {
+      var t = REM.nowJ();
+      if (!$("jd").value) { $("jd").value = REM.fa(t.jd); $("jm").value = REM.fa(t.jm); $("jy").value = REM.fa(t.jy); }
+    }
+  }
+
+  /* epoch مقصد بر اساس حالت انتخاب‌شده */
+  function target(hh, mm) {
+    var t = REM.nowJ();
+    if (dayMode === "0") return REM.epochJ(t.jy, t.jm, t.jd, hh, mm);
+    if (dayMode === "1") {
+      var g = J.toGregorian(t.jy, t.jm, t.jd);
+      var d = new Date(g.gy, g.gm - 1, g.gd);
+      d.setDate(d.getDate() + 1);
+      var j = J.toJalaali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      return REM.epochJ(j.jy, j.jm, j.jd, hh, mm);
+    }
+    var jd = num($("jd"), 0), jm = num($("jm"), 0), jy = num($("jy"), 0);
+    if (!jd || !jm || !jy || jm < 1 || jm > 12 || jy < 1300 || jy > 1500) return NaN;
+    if (jd < 1 || jd > J.monthLen(jy, jm)) return NaN;
+    return REM.epochJ(jy, jm, jd, hh, mm);
+  }
+
+  function showErr(msg) {
+    var e = $("err");
+    if (!msg) { e.hidden = true; e.textContent = ""; return; }
+    e.textContent = msg; e.hidden = false;
+  }
+
+  function flash() {
+    var f = $("flash"); f.hidden = false;
+    clearTimeout(flashT);
+    flashT = setTimeout(function () { f.hidden = true; }, 1800);
+  }
+
+  function renderList(newId) {
+    var l = REM.pending(), box = $("list");
+    $("cnt").textContent = REM.fa(l.length);
+    box.innerHTML = "";
+    if (!l.length) {
+      var e = document.createElement("div");
+      e.className = "empty"; e.textContent = "یادآوری ثبت نشده";
+      box.appendChild(e);
+      return;
+    }
+    l.sort(function (a, b) { return a.due - b.due; });
+    for (var i = 0; i < l.length; i++) {
+      (function (r) {
+        var row = document.createElement("div");
+        row.className = "row" + (r.id === newId ? " new" : "");
+        var t = document.createElement("span"); t.className = "t"; t.textContent = REM.fmt(r.due);
+        var n = document.createElement("span"); n.className = "n"; n.textContent = r.note || "یادآور";
+        var d = document.createElement("button"); d.className = "d"; d.textContent = "✕"; d.title = "حذف";
+        d.onclick = function () { REM.remove(r.id); renderList(0); };
+        /* متن اول، ✕ آخر ⇒ در RTL حذف در انتهای ردیف (چپ) می‌نشیند. */
+        row.appendChild(t); row.appendChild(n); row.appendChild(d);
+        box.appendChild(row);
+      })(l[i]);
+    }
+  }
+
+  function submit() {
+    var hh = num($("hh"), -1), mm = num($("mi"), -1);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) { showErr("ساعت/دقیقه درست نیست"); return; }
+    var due = target(hh, mm);
+    if (!due || isNaN(due)) { showErr("تاریخ درست نیست"); return; }
+    if (due <= Date.now()) { showErr("این زمان گذشته است"); return; }
+    var note = String($("note").value || "").trim();
+    if (!note) { showErr("یادداشت را بنویس"); return; }
+    var l = REM.add(due, note);
+    if (!l) { showErr("ذخیره نشد"); return; }
+    showErr("");
+    $("note").value = "";
+    renderList(l[l.length - 1] ? l[l.length - 1].id : 0);
+    /* ردیف تازه پیدا شود؛ چون مرتب شده، id آخرین درج را می‌دهیم */
+    var pend = REM.pending();
+    for (var i = 0; i < pend.length; i++) if (pend[i].due === due) renderList(pend[i].id);
+    flash();
+  }
+
+  function init() {
+    if (!J || !SC || !REM) return;
+    vars();
+    var d = timeDefaults();
+    $("hh").value = REM.fa(REM.pad(d.hh));
+    $("mi").value = REM.fa(REM.pad(d.mm));
+
+    var b = $("seg").getElementsByTagName("button");
+    for (var i = 0; i < b.length; i++) {
+      b[i].onclick = function () { setSeg(this.getAttribute("data-d")); showErr(""); };
+    }
+    var chips = document.querySelectorAll(".chip");
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].onclick = function () {
+        var n = new Date(Date.now() + parseInt(this.getAttribute("data-add"), 10) * 60000);
+        dayMode = "0"; setSeg("0");
+        $("hh").value = REM.fa(REM.pad(n.getHours()));
+        $("mi").value = REM.fa(REM.pad(n.getMinutes()));
+        showErr("");
+      };
+    }
+    $("add").onclick = submit;
+    $("close").onclick = function () { REM.close(); };
+    $("note").onkeydown = function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submit(); };
+    var ins = document.querySelectorAll("input");
+    for (var k = 0; k < ins.length; k++) {
+      ins[k].oninput = function () { var v = norm(this.value); this.value = (this === $("jy") ? v : REM.fa(v)); showErr(""); };
+    }
+    renderList(0);
+    /* ستینگِ کارت ممکن است بعد از باز شدن پنل عوض شود */
+    setInterval(function () { if (SC.key() !== lastK) { lastK = SC.key(); vars(); } }, 2000);
+  }
+  var lastK = "";
+
+  if (document.readyState === "complete" || document.readyState === "interactive") setTimeout(init, 0);
+  else document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>

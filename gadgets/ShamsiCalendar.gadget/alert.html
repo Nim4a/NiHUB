@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>یادآور</title>
+<script src="jalali.js" language="javascript"></script>
+<script src="cfg.js" language="javascript"></script>
+<script src="rem.js" language="javascript"></script>
+<style>
+  /* مثل پنل ثبت: اندازهٔ ثابت اعلام‌شده + کارت absolute از left:0 تا در RTL
+     لبهٔ راست عدد ثابت بماند و پنجره هر بار پهن‌تر/بلندتر نشود. */
+  html, body { margin: 0; padding: 0; width: 300px; height: 168px; overflow: hidden; }
+  body { font-family: "Segoe UI", Tahoma, "Iranian Sans", sans-serif; direction: rtl; }
+  .card {
+    position: absolute; left: 0; top: 0; width: 300px; height: 168px;
+    box-sizing: border-box; padding: 10px 12px;
+    background: var(--bg); color: var(--fg); border-radius: var(--rad);
+    display: flex; flex-direction: column; gap: 7px; user-select: none;
+  }
+  .hd { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg3); }
+  .hd svg { width: 16px; height: 16px; color: var(--acc); flex: 0 0 auto; }
+  .hd b { color: var(--fg); font-size: 13px; }
+  .hd .sp { flex: 1 1 auto; }
+  .note {
+    flex: 1 1 auto; font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--fg);
+    overflow: hidden; display: box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .btns { display: flex; gap: 6px; }
+  .btns button {
+    flex: 1 1 0; height: 27px; border-radius: 8px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .primary { border: 0; background: var(--acc); color: #fff; font-weight: 700; }
+  .primary:active { transform: scale(.985); }
+  .ghost { border: 1px solid var(--line); background: transparent; color: var(--fg2); }
+  .ghost:hover { background: var(--hover); color: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="hd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" />
+      </svg>
+      <b>یادآور</b>
+      <span class="sp"></span>
+      <span id="when"></span>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="btns">
+      <button class="primary" id="ok">باشه</button>
+      <button class="ghost" id="snooze">۱۰ دقیقه بعد</button>
+    </div>
+  </div>
+
+<script language="javascript">
+(function () {
+  "use strict";
+  var SC = window.SC, REM = window.REM;
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = null;
+
+  function vars() {
+    SC.load();
+    var q = SC.palette(), dark = q.fg === "#ffffff";
+    var r = document.documentElement.style;
+    r.setProperty("--bg", q.panel);
+    r.setProperty("--rad", q.rad + "px");
+    r.setProperty("--fg", q.fg);
+    r.setProperty("--fg2", q.fg2);
+    r.setProperty("--fg3", q.fg3);
+    r.setProperty("--acc", q.acc);
+    r.setProperty("--hover", q.hover);
+    r.setProperty("--line", dark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.14)");
+  }
+
+  function init() {
+    if (!SC || !REM) return;
+    vars();
+    cur = REM.overdue();
+    if (!cur) { REM.close(); return; }       /* چیزی سررسید نشده */
+    $("when").textContent = REM.fmt(cur.due);
+    $("note").textContent = cur.note || "یادآور";
+    $("ok").onclick = function () { REM.markDone(cur.id); REM.close(); };
+    $("snooze").onclick = function () { REM.snooze(cur.id, 10); REM.close(); };
+    $("note").onclick = function () { REM.markDone(cur.id); REM.close(); };
+  }
+  if (document.readyState === "complete" || document.readyState === "interactive") setTimeout(init, 0);
+  else document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>

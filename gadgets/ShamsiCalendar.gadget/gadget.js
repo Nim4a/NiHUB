@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var SC = window.SC, J = window.Jalali, cfg = window.SC.cfg;
+  var SC = window.SC, J = window.Jalali, cfg = window.SC.cfg, REM = window.REM;
   var $ = function (id) { return document.getElementById(id); };
 
   var calOpen = false;
@@ -145,6 +145,25 @@
     renderCal();
   }
 
+  /* ── یادآور ────────────────────────────────────────────────────────────
+     زنگ گوشهٔ کارت: شمارندهٔ پیشِ‌رو + بازکردن پنل هشدار سرِ وقت. بررسی هر ۵
+     ثانیه سبک است (یک خواندن تنظیمات) و پنلِ هشدار فقط وقتی باز می‌شود که
+     هیچ فلای‌اوت دیگری باز نباشد. */
+  function remTick() {
+    if (!REM) return;
+    var pend = REM.pending();
+    var b = $("bell"), c = $("bcount");
+    if (b) b.className = "bell" + (pend.length ? " has" : "");
+    if (c) c.textContent = pend.length ? J.fa(pend.length) : "";
+    var d = REM.due(pend);
+    /* پنل هشدار روی هر فلای‌اوتِ باز می‌نشیند: تحویلِ یادآور مهم‌تر از نگه‌داشتن
+       پنلِ ثبت است (اگر کاربر وسط تایپ بود، یادآور جایش را می‌گیرد). */
+    if (d) {
+      REM.markFired(d.id);
+      REM.open("alert.html");
+    }
+  }
+
   function init() {
     if (!$("card")) return;          /* در صفحهٔ ستینگ اجرا نشود */
     SC.load();
@@ -154,6 +173,11 @@
     renderAll();
 
     $("card").onclick = toggle;
+    $("bell").onclick = function (e) {
+      if (e) { e.stopPropagation(); e.preventDefault(); }
+      REM.open("remind.html");
+      return false;
+    };
     $("cPrev").onclick = function (e) { e.stopPropagation(); nav(1); };
     $("cNext").onclick = function (e) { e.stopPropagation(); nav(-1); };
     $("cToday").onclick = function (e) {
@@ -163,6 +187,8 @@
     window.addEventListener("resize", syncWindow);
 
     setInterval(tick, 20000);
+    remTick();
+    setInterval(remTick, 5000);
     /* ستینگ ممکن است زنده عوض شود؛ هر ۲ ثانیه مقادیر را می‌خوانیم. */
     setInterval(function () {
       var before = SC.key();

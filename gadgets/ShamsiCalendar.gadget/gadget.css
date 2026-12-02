@@ -50,6 +50,45 @@ html, body {
   transform: translateX(-50%);
 }
 
+/* ── زنگ یادآور (گوشهٔ بالا-چپ کارت) ───────────────────────────────────
+   data-nodrag دارد تا کلیکش پنجره را نکشد؛ کلیک هم به کارت نمی‌رسد
+   (stopPropagation در JS) تا تقویم باز/بسته نشود. */
+#card .bell {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#card .bell svg { width: 15px; height: 15px; display: block; }
+#card .bell:hover { color: var(--acc); background: var(--hover); }
+#card .bell.has { color: var(--acc); }
+#card .bell i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-radius: 7px;
+  background: var(--acc);
+  color: #fff;
+  font-style: normal;
+  font-size: 8.5px;
+  line-height: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* ── پنل تقویم (داخل همان پنجره، پایین کارت) ─────────────────────────── */
 #cal {
   display: none;
