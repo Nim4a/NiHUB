@@ -2012,6 +2012,62 @@ pub fn foreground_hwnd() -> isize {
     unsafe { GetForegroundWindow() }
 }
 
+/// یک پنجره را بدون فعال‌سازی به بالای همه می‌آورد (فلای‌اوت باید روی
+/// گجت‌های always-on-top دیده شود).
+pub fn bring_to_top(h: isize) {
+    if h == 0 {
+        return;
+    }
+    unsafe extern "system" {
+        fn SetWindowPos(h: isize, after: isize, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
+    }
+    const HWND_TOPMOST: isize = -1;
+    const SWP_NOSIZE: u32 = 0x0001;
+    const SWP_NOMOVE: u32 = 0x0002;
+    const SWP_NOACTIVATE: u32 = 0x0010;
+    unsafe {
+        SetWindowPos(
+            h,
+            HWND_TOPMOST,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE,
+        );
+    }
+}
+
+/// پنجرهٔ ریشهٔ یک هندل: فوکوس اغلب روی پنجرهٔ فرزند (WebView2/IME) می‌نشیند و
+/// مقایسهٔ خام با لیست پنجره‌های خودمان همیشه غلط از آب درمی‌آید.
+pub fn root_of(h: isize) -> isize {
+    if h == 0 {
+        return 0;
+    }
+    unsafe extern "system" {
+        fn GetAncestor(h: isize, flags: u32) -> isize;
+    }
+    /* GA_ROOT = 2 */
+    unsafe { GetAncestor(h, 2) }
+}
+
+/// آیا نشانگر ماوس داخل این مستطیل (فیزیکی) است؟
+pub fn cursor_in(x: i32, y: i32, w: i32, h: i32) -> bool {
+    #[repr(C)]
+    struct Pt {
+        x: i32,
+        y: i32,
+    }
+    unsafe extern "system" {
+        fn GetCursorPos(p: *mut Pt) -> i32;
+    }
+    let mut p = Pt { x: 0, y: 0 };
+    unsafe {
+        GetCursorPos(&mut p);
+    }
+    p.x >= x && p.x < x + w && p.y >= y && p.y < y + h
+}
+
 /* ── فهرست پروسه‌ها برای گجت‌های WMI ────────────────────────────────────────
    TopFive10 با `Select * from Win32_Process` پنج پروسهٔ اول را می‌کشد؛ شبیه‌ساز
    WMI در شیم این جدول را نداشت و گجت خالی می‌ماند. اینجا دادهٔ واقعیِ سیستم را

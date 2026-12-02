@@ -1664,10 +1664,15 @@ impl App {
                 u
             ));
             self.flyout_shown_at.insert(key.clone(), std::time::Instant::now());
-            self.flyout_fg0.insert(key.clone(), win::foreground_hwnd());
-            let _ = win.window.set_visible(true);
-            let _ = win.window.set_focus();
-            return;
+                        self.flyout_fg0.insert(key.clone(), win::foreground_hwnd());
+                        /* ⚠ webview هم باید دوباره visible شود: تیکِ بستن، هم پنجره و هم
+                           وب‌ویو را پنهان می‌کند؛ با set_visible روی پنجره تنها، پنل از
+                           دفعهٔ دوم به بعد خالی/نامرئی می‌ماند («فقط بار اول باز می‌شود»). */
+                        let _ = win.webview.set_visible(true);
+                        let _ = win.window.set_visible(true);
+                        let _ = win.window.set_focus();
+                        win::bring_to_top(crate::embed::hwnd_of(&win.window));
+                        return;
         }
         // کنار پنجرهٔ اصلی همان گجت باز میشود
         let mut sf = 1.0f64;
@@ -1842,32 +1847,58 @@ impl App {
            خودشان fg را عوض نمی‌کند)، پس معیار: fg نسبت به لحظهٔ باز شدن
            *تغییر کرده* باشد و به پنجره‌ای از خودمان هم نباشد. */
         {
-            let fg = win::foreground_hwnd();
-            let ours: Vec<isize> = self
-                .wins
-                .values()
-                .map(|w| crate::embed::hwnd_of(&w.window))
-                .collect();
-            let keys: Vec<String> = self
-                .wins
-                .keys()
-                .filter(|k| k.ends_with("|flyout"))
-                .cloned()
-                .collect();
-            for k in keys {
-                let old_enough = self
-                    .flyout_shown_at
-                    .get(&k)
-                    .map(|t| t.elapsed() >= Duration::from_millis(900))
-                    .unwrap_or(false);
-                let fg0 = self.flyout_fg0.get(&k).copied().unwrap_or(0);
-                if old_enough && fg != 0 && fg != fg0 && !ours.contains(&fg) {
-                    if let Some(w) = self.wins.get(&k) {
-                        let _ = w.window.set_visible(false);
-                        let _ = w.webview.set_visible(false);
-                    }
-                }
-            }
+            let fg = win::root_of(win::foreground_hwnd());
+                        let ours: Vec<isize> = self
+                            .wins
+                            .values()
+                            .map(|w| win::root_of(crate::embed::hwnd_of(&w.window)))
+                            .collect();
+                        let keys: Vec<String> = self
+                            .wins
+                            .keys()
+                            .filter(|k| k.ends_with("|flyout"))
+                            .cloned()
+                            .collect();
+                        for k in keys {
+                            let old_enough = self
+                                .flyout_shown_at
+                                .get(&k)
+                                .map(|t| t.elapsed() >= Duration::from_millis(900))
+                                .unwrap_or(false);
+                            let fg0 = win::root_of(self.flyout_fg0.get(&k).copied().unwrap_or(0));
+                            /* نشانگر روی فلای‌اوت یا روی گجتِ صاحبش ⇒ هرگز نبند.
+                               بدون این شرط، تیک همان لحظه‌ای که کاربر ماوس را به سمت پنل
+                               می‌برد آن را پنهان می‌کرد و گجت «کار نمی‌کند» به نظر می‌رسید. */
+                            let under_cursor = |key: &str| -> bool {
+                                                            match self.wins.get(key) {
+                                                                Some(w) => match w.window.outer_position() {
+                                                                    Ok(p) => {
+                                                                        let s = w.window.outer_size();
+                                                                        win::cursor_in(
+                                                                            p.x,
+                                                                            p.y,
+                                                                            s.width as i32,
+                                                                            s.height as i32,
+                                                                        )
+                                                                    }
+                                                                    Err(_) => false,
+                                                                },
+                                                                None => false,
+                                                            }
+                                                        };
+                            let main_key = format!("{}|main", k.trim_end_matches("|flyout"));
+                            let keep = under_cursor(&k) || under_cursor(&main_key);
+                            if old_enough && !keep && fg != 0 && fg != fg0 && !ours.contains(&fg) {
+                                crate::rpc::rlog(&format!(
+                                    "flyout:hide key={} fg=0x{:X} fg0=0x{:X}",
+                                    k, fg, fg0
+                                ));
+                                if let Some(w) = self.wins.get(&k) {
+                                    let _ = w.window.set_visible(false);
+                                    let _ = w.webview.set_visible(false);
+                                }
+                            }
+                        }
         }
 
         /* ---- راه‌اندازی تدریجی گجت‌ها (هر تیک یکی) ---- */
