@@ -151,6 +151,8 @@ unsafe extern "system" {
     fn TrackPopupMenu(m: HMENU, flags: u32, x: i32, y: i32, reserved: i32, h: HWND, r: *const core::ffi::c_void) -> i32;
     fn DestroyMenu(m: HMENU) -> i32;
     fn SetForegroundWindow(h: HWND) -> i32;
+    fn SetWindowLongPtrW(h: HWND, idx: i32, val: isize) -> isize;
+    fn CallWindowProcW(prev: isize, h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT;
     fn PostMessageW(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> i32;
     fn MessageBoxW(h: HWND, text: *const u16, caption: *const u16, flags: u32) -> i32;
     fn LoadImageW(inst: HINSTANCE, name: *const u16, kind: u32, cx: i32, cy: i32, load: u32) -> isize;
@@ -342,6 +344,51 @@ pub fn apply_window_icon(hwnd: isize, icon_file: Option<&str>) {
             "win_icon hwnd=0x{:X} big={} small={}",
             hwnd, big, small
         ));
+    }
+}
+
+/* ── کلیک روی پنجرهٔ غیرِفعال ───────────────────────────────────────────────
+   ویندوز اولین کلیک روی پنجرهٔ غیرِفعال را صرف فعال‌سازی می‌کند؛ اگر پنجره فعال
+   نشود همان کلیک هرگز به WebView نمی‌رسد و کاربر می‌گوید «دکمه‌های گجت کار
+   نمی‌کند». با قلاب WM_MOUSEACTIVATE هم پنجره را فعال می‌کنیم و هم MA_ACTIVATE
+   برمی‌گردانیم تا همان یک کلیک به صفحهٔ وب برسد. */
+pub const WM_MOUSEACTIVATE: u32 = 0x0021;
+pub const GWLP_WNDPROC: i32 = -4;
+const MA_ACTIVATE: LRESULT = 1;
+
+static CLICK_PROCS: std::sync::Mutex<Vec<(isize, isize)>> = std::sync::Mutex::new(Vec::new());
+
+unsafe extern "system" fn click_wndproc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    if m == WM_MOUSEACTIVATE {
+        SetForegroundWindow(h);
+        return MA_ACTIVATE;
+    }
+    let prev = CLICK_PROCS
+        .lock()
+        .ok()
+        .and_then(|v| v.iter().find(|(k, _)| *k == h).map(|(_, p)| *p))
+        .unwrap_or(0);
+    if prev != 0 {
+        CallWindowProcW(prev, h, m, w, l)
+    } else {
+        DefWindowProcW(h, m, w, l)
+    }
+}
+
+/// اولین کلیک روی پنجرهٔ غیرِفعال باید هم پنجره را فعال کند و هم به صفحه برسد.
+pub fn activate_on_click(hwnd: isize) {
+    if hwnd == 0 {
+        return;
+    }
+    unsafe {
+        let p: unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT = click_wndproc;
+        let prev = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, p as usize as isize);
+        if prev != 0 {
+            if let Ok(mut v) = CLICK_PROCS.lock() {
+                v.push((hwnd, prev));
+            }
+            crate::rpc::rlog(&format!("win_click_hook hwnd=0x{:X}", hwnd));
+        }
     }
 }
 

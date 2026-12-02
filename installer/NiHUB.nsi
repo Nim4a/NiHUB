@@ -18,7 +18,7 @@ SetCompressor /SOLID lzma
 !define WEBVIEW_URL "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 
 !ifndef VERSION
-  !define VERSION "1.0.0"
+  !define VERSION "1.1.0"
 !endif
 !ifndef STAGE
   !define STAGE "${__FILEDIR__}\stage"
@@ -36,7 +36,7 @@ RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "Software\${APP_NAME}" "InstallDir"
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.1.0.0"
 VIAddVersionKey "ProductName"     "${APP_NAME}"
 VIAddVersionKey "FileDescription" "NiHUB installer"
 VIAddVersionKey "CompanyName"     "${APP_PUB}"

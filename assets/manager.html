@@ -467,7 +467,7 @@
         <div class="empty" id="mineEmpty" hidden>
           <div class="eic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.2" height="7.2" rx="2.2"/><rect x="13.8" y="3" width="7.2" height="7.2" rx="2.2"/><rect x="3" y="13.8" width="7.2" height="7.2" rx="2.2"/><path d="M17.4 13.8v7.2M13.8 17.4h7.2"/></svg></div>
           <h3>هنوز چیزی اضافه نکرده‌ای</h3>
-          <p>از تب «گجت‌های ویندوز» یک گجت اضافه کن، یا با «افزودن برنامه» یک فایل اجرایی یا صفحهٔ HTML بده.</p>
+          <p>با «افزودن برنامه» یک فایل اجرایی یا صفحهٔ HTML اضافه کن.</p>
         </div>
         <div class="empty" id="mineNoMatch" hidden>
           <div class="eic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20 20"/></svg></div>
@@ -564,7 +564,6 @@
   var state = null;
   var tab = 'mine';
   var q = '';
-  var onlyInstalled = false;
   var panels = {};          /* id → html داخلی پنل باز */
   var sig = '';             /* امضای وضعیت برای پرهیز از رندر تکراری */
   var firstPaint = true;
@@ -826,55 +825,6 @@
     if (firstPaint && list.length) stagger(grid);
   }
 
-  /* ---------- رندر: گجت‌های ویندوز ---------- */
-  function cardLegacy(x){
-    var run = isOpen(x.id);
-    var name = pretty(x.name || x.id);
-    var inst = !!x.installed;
-    var meta = [];
-    if (x.author) meta.push(esc(x.author));
-    if (x.w && x.h) meta.push(fa(x.w) + '×' + fa(x.h) + ' پیکسل');
-    return '<article class="card" data-lid="' + esc(x.id) + '" data-run="' + (run ? '1' : '0') + '">' +
-      '<div class="chead">' +
-        '<div class="tile">' + (x.icon ? '<img src="' + esc(x.icon) + '" alt="">' : ic('app')) + '</div>' +
-        '<div class="cmeta">' +
-          '<h3 title="' + esc(x.name || '') + '">' + esc(name) + '</h3>' +
-          '<div class="chips">' +
-            (inst ? '<span class="pill run"><span class="pd"></span>' + (run ? 'در حال اجرا' : 'در NiHUB') + '</span>'
-                  : '<span class="pill"><span class="pd"></span>نصب‌شده در ویندوز</span>') +
-            (x.version ? '<span class="chip kind">v' + esc(x.version) + '</span>' : '') +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      (x.description ? '<p class="desc">' + esc(x.description) + '</p>'
-                     : (meta.length ? '<div class="meta">' + meta.join(' · ') + '</div>' : '')) +
-      '<div class="acts">' +
-        (inst
-          ? (run ? '<button class="btn ghost" data-a="stop">' + ic('stop') + '<span>بستن</span></button>'
-                 : '<button class="btn primary" data-a="launch">' + ic('play') + '<span>اجرا</span></button>')
-          : '<button class="btn primary" data-a="addlegacy">' + ic('play') + '<span>افزودن و اجرا</span></button>') +
-        '<span class="spacer"></span>' +
-        '<button class="btn icon ghost" data-a="folder2" title="پوشهٔ گجت" aria-label="باز کردن پوشهٔ گجت">' + ic('folder') + '</button>' +
-      '</div>' +
-      '</article>';
-  }
-
-  function renderLegacy(){
-    /* تب «گجت‌های ویندوز» حذف شده؛ بدون گرید کاری برای انجام نیست. */
-    if (!$('#legacyGrid')) return;
-    var all = (state && state.legacy) || [];
-    var list = all.filter(function(x){
-      if (onlyInstalled && !x.installed) return false;
-      return match(x.name) || match(x.id) || match(x.description) || match(x.author);
-    });
-    $('#cLegacy').textContent = fa(all.length);
-    var grid = $('#legacyGrid');
-    grid.innerHTML = list.map(cardLegacy).join('');
-    $('#legacyEmpty').hidden = all.length > 0;
-    $('#legacyNoMatch').hidden = !(all.length > 0 && list.length === 0);
-    if (firstPaint && list.length) stagger(grid);
-  }
-
   function stagger(grid){
     grid.classList.add('stagger');
     $$('.card', grid).forEach(function(c, i){ c.style.setProperty('--i', Math.min(i, 10)); });
@@ -910,7 +860,6 @@
   /* ---------- تب‌ها ---------- */
   var META = {
     mine:  {t:'گجت‌های من',    ph:'جست‌وجو در گجت‌های من…'},
-    legacy:{t:'گجت‌های ویندوز', ph:'جست‌وجو در گجت‌های ویندوز…'},
     prefs: {t:'تنظیمات',        ph:''}
   };
   function applyTab(){
@@ -933,11 +882,8 @@
     if (!state){ $('#pageSub').textContent = 'در حال خواندن وضعیت میزبان…'; return; }
     var inst = (state.installed || []).length;
     var open = (state.open || []).length;
-    var leg = (state.legacy || []).length;
     if (tab === 'mine'){
       $('#pageSub').textContent = fa(inst) + ' گجت در فهرست · ' + fa(open) + ' در حال اجرا';
-    } else if (tab === 'legacy'){
-      $('#pageSub').textContent = fa(leg) + ' گجت در Windows Sidebar پیدا شد';
     } else {
       $('#pageSub').textContent = 'رفتار میزبان، ظاهر گجت‌ها و وضعیت اتصال';
     }
@@ -956,7 +902,6 @@
     var snap = snapshotUI();
     Object.keys(snap.panels).forEach(function(k){ if (snap.panels[k]) panels[k] = snap.panels[k]; });
     renderMine();
-    renderLegacy();
     renderPrefs();
     applyTab();
     $('#views').scrollTop = snap.scroll;
@@ -968,8 +913,6 @@
     return [
       (st.open || []).slice().sort().join(','),
       (st.installed || []).map(function(e){ return e.id + ':' + e.pct + ':' + (e.exists ? 1 : 0) + ':' + e.kind; }).join(','),
-      (st.legacy || []).length,
-      (st.legacy || []).filter(function(x){ return x.installed; }).map(function(x){ return x.id; }).join(','),
       JSON.stringify(st.prefs || {})
     ].join('|');
   }
@@ -1023,21 +966,11 @@
     var navBtn = ev.target.closest('.nav-item[data-tab]');
     if (navBtn){ switchTab(navBtn.dataset.tab); return; }
 
-    var chip = ev.target.closest('.chip[aria-pressed]');
-    if (chip && (chip.id === 'chipAll' || chip.id === 'chipOnly')){
-      onlyInstalled = (chip.id === 'chipOnly');
-      $('#chipAll').setAttribute('aria-pressed', String(!onlyInstalled));
-      $('#chipOnly').setAttribute('aria-pressed', String(onlyInstalled));
-      renderLegacy();
-      return;
-    }
-
     var b = ev.target.closest('button[data-a]');
     if (!b) return;
     var act = b.dataset.a;
     var card = b.closest('.card');
     var id = card ? (card.dataset.id || card.dataset.lid) : '';
-    var leg = legacyById(id);
 
     if (act === 'copy'){
       var p = b.dataset.path || '';
@@ -1052,7 +985,7 @@
       await call('mgr.reveal', pb ? pb.dataset.path : '');
       return;
     }
-    if (act === 'folder2'){ await call('mgr.open_folder', leg ? leg.dir : ''); return; }
+    if (act === 'folder2'){ await call('mgr.open_folder', card ? (card.dataset.dir || '') : ''); return; }
     if (act === 'settings'){ await togglePanel(id, card); return; }
     if (act === 'szreset'){
       await call('mgr.size', id, 100);
@@ -1088,18 +1021,6 @@
     if (act === 'wipe'){
       var okw = await ask({title:'پاک کردن تنظیمات', body:'همهٔ تنظیمات ذخیره‌شدهٔ این گجت پاک شود؟', ok:'پاک کن', danger:true});
       if (okw){ await call('settings.forget', id); delete panels[id]; refresh(false); toast('پاک شد'); }
-      return;
-    }
-    if (act === 'addlegacy' && leg){
-      await call('mgr.add', {
-        id: leg.id, name: leg.name,
-        path: (leg.dir.replace(/[\\/]$/, '') + '\\' + leg.html),
-        kind: 'web', w: leg.w, h: leg.h
-      });
-      toast('«' + pretty(leg.name) + '» اضافه شد');
-      refresh(false);
-      await call('mgr.launch', leg.id);
-      setTimeout(function(){ refresh(false); }, 600);
       return;
     }
   });
@@ -1171,7 +1092,7 @@
   /* ---------- نوار ابزار ---------- */
   $('#q').addEventListener('input', function(){
     q = this.value.trim();
-    renderMine(); renderLegacy();
+    renderMine();
   });
   $('#btnRefresh').onclick = function(){ refresh(true); };
   $('#btnQuit').onclick = async function(){
@@ -1234,7 +1155,6 @@
     firstPaint = true;
     applyTab();
     renderMine();
-    renderLegacy();
     $('#views').scrollTop = 0;
     var btn = $('#tabbtn-' + t);
     if (btn) btn.focus();

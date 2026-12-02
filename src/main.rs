@@ -1041,6 +1041,11 @@ impl App {
         /* آیکون نوار عنوان/Alt-Tab: tao خودش آیکون پیش‌فرض ویندوز می‌گذارد. */
         let ip = ICON_PATH.lock().ok().and_then(|g| g.clone());
         win::apply_window_icon(crate::embed::hwnd_of(&window), ip.as_deref());
+        /* اولین کلیک روی پنجرهٔ غیرِفعال باید همان لحظه به صفحه برسد
+           (وگرنه کاربر «دکمه‌ها کار نمی‌کند» می‌بیند). */
+        if s.role != "settings" && s.role != "manager" {
+                    win::activate_on_click(crate::embed::hwnd_of(&window));
+                }
         /* ---- مبنا و زوم ----
            مبنای تغییر اندازه، اندازهٔ فیزیکی پنجره در حالت زوم ۱ است و
            یک‌بار قفل می‌شود (bw/bh در Entry). از آن به بعد:
