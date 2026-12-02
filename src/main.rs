@@ -1115,7 +1115,7 @@ impl App {
         let cdp_args = {
             let mut a = String::from(
                 "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
-                 --renderer-process-limit=6 --js-flags=--max-old-space-size=128",
+                 --renderer-process-limit=6 --process-per-site --js-flags=--max-old-space-size=512",
             );
             if let Ok(p) = std::env::var("GH_CDP") {
                 a.push_str(&format!(" --remote-debugging-port={}", p.trim()));
