@@ -1,20 +1,24 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<html>
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
 <head>
-	<title>Flyout Shutdown</title>
-	<link href="css/flyout.css" rel="stylesheet" type="text/css" />
-	<script language="JavaScript" src="core/gadget.js" type="text/javascript"></script>   
+<meta charset="utf-8" />
+<title>AutoShutdown — خاموش کردن کامپیوتر؟</title>
+<link href="css/flyout.css" rel="stylesheet" type="text/css" />
+<script language="JavaScript" src="core/gadget.js" type="text/javascript"></script>
 </head>
-<body style="background-color: black">
-
-	<div id="flyoutContents" style="left: 8px; position: absolute; top: 10px; background-color: black">
-		
-		<br><h3 style="font-weight: bold; left: 5px; color: white; position: absolute; top: 10px; height: 20px;"> Shutdown ?</h3><br>
-		<span id=""></span><br>
-		<span><a href="javascript:doshutdown();blur();" id="empty" onfocus="this.blur();" style="left: 20px; position: absolute; top: 50px; font-weight: bold;">Yes</a></span>    
-		<span><a href="javascript:hide();blur();" id="folder" onfocus="this.blur();" style="left: 80px; position: absolute; top: 50px; font-weight: bold;">No</a></span> 
-	</div>
-    <br />
-
+<body class="shutdown">
+  <div class="fo-card">
+    <div class="fo-head">
+      <span class="fo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v8"/><path d="M7.3 6.4a7.6 7.6 0 1 0 9.4 0"/></svg></span>
+      <div class="fo-titles">
+        <b>خاموش کردن کامپیوتر؟</b>
+        <small>همهٔ برنامه‌ها بسته می‌شوند.</small>
+      </div>
+    </div>
+    <div class="fo-actions">
+      <a class="fo-btn primary" id="empty" href="javascript:doshutdown();blur();" onfocus="this.blur();">تأیید</a>
+      <a class="fo-btn ghost"   id="folder" href="javascript:hide();blur();" onfocus="this.blur();">انصراف</a>
+    </div>
+  </div>
 </body>
 </html>

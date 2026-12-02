@@ -1,35 +1,107 @@
+/* ── پنل تأیید گجت AutoShutdown (NiHUB) ───────────────────────────────────
+   کارت تیرهٔ مینیمال: تیتر اکشن + یک خط توضیح + دو دکمهٔ تمام‌عرض (تأیید/انصراف).
+   رنگ لهجه با کلاس body عوض می‌شود تا هر پنل معنای خودش را داشته باشد. */
 
-
-body
-{
-	width: 130px;
-	height: 80px;
-	margin: 0px;
-	padding-left: 5px;
-	font-family: Verdana, Arial, Helvetica, sans-serif;
-	
+:root {
+  --bg: #14171c;
+  --panel: #1b1f26;
+  --line: rgba(255, 255, 255, 0.10);
+  --fg: #f4f7fb;
+  --muted: #9aa5b2;
+  --accent: #e5484d;
+  --accent-soft: rgba(229, 72, 77, 0.16);
 }
 
-a
-{
-	color: white;
-	text-decoration: none;
+html, body {
+  margin: 0; padding: 0;
+  width: 208px;            /* اندازهٔ اعلامی صفحه؛ میزبان پنجره را از همین می‌سازد */
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  font-size: 12px;
+  direction: rtl;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
 }
 
-a:hover
-{
-	color: red;
-	text-decoration: none;
+body.hibernation { --accent: #e3a008; --accent-soft: rgba(227, 160, 8, 0.16); }
+body.sleep,
+body.suspend     { --accent: #6e8bff; --accent-soft: rgba(110, 139, 255, 0.16); }
+body.logoff,
+body.lock        { --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.16); }
+
+.fo-card {
+  /* absolute تا لبهٔ راست کارت همیشه عدد ثابت (۲۰۸) باشد: شیم اندازه را از
+     بیشترین «right» فرزندان می‌خواند؛ کارتِ درون‌جریان در RTL به لبهٔ راستِ
+     viewport می‌چسبید و هر بار پنجره ~۲۳px پهن‌تر می‌شد (حلقهٔ رشد). */
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 208px;
+  padding: 11px 12px 12px;
+  background:
+    radial-gradient(120% 100% at 100% 0%, var(--accent-soft) 0%, transparent 55%),
+    linear-gradient(180deg, #1e232b 0%, var(--panel) 100%);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
 }
 
+.fo-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 11px; }
 
+.fo-ico {
+  flex: 0 0 auto; width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.fo-ico svg { width: 15px; height: 15px; display: block; }
 
+.fo-titles { min-width: 0; padding-top: 1px; }
+.fo-titles b {
+  display: block; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+  letter-spacing: 0; color: var(--fg);
+}
+.fo-titles small {
+  display: block; margin-top: 2px; font-size: 10.5px; font-weight: 400;
+  line-height: 1.5; color: var(--muted);
+}
 
+.fo-actions { display: flex; gap: 7px; }
 
+.fo-btn {
+  flex: 1 1 0; box-sizing: border-box; height: 27px;
+  display: grid; place-items: center;
+  border-radius: 7px;
+  font-size: 11.5px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 140ms cubic-bezier(.23,1,.32,1),
+              border-color 140ms cubic-bezier(.23,1,.32,1),
+              transform 90ms cubic-bezier(.23,1,.32,1);
+}
 
+.fo-btn.primary {
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 88%, #000 12%);
+  border: 1px solid color-mix(in srgb, var(--accent) 92%, #fff 8%);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.fo-btn.primary:hover { background: var(--accent); }
 
+.fo-btn.ghost {
+  color: var(--muted);
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--line);
+}
+.fo-btn.ghost:hover { color: var(--fg); background: rgba(255,255,255,.08); }
 
+.fo-btn:active { transform: scale(.975); }
+.fo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-
-
-
+@media (prefers-reduced-motion: reduce) { .fo-btn { transition: none; } }
