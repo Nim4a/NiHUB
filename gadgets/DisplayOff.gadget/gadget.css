@@ -20,7 +20,8 @@ html, body {
   background: var(--bg);
   overflow: hidden;
   text-align: center;
-  padding-top: 13px;
+  /* ته کارت هم نفس بکشد: چیپ‌های تایمر قبلاً چسبیده به لبهٔ پایین بودند. */
+  padding: 13px 0 13px;
   transition: background .18s cubic-bezier(.23, 1, .32, 1);
 }
 

@@ -96,9 +96,9 @@
     $("bezelEdge").setAttribute("stroke", lighten(p.kase, 0.65));
     $("bezelInner").setAttribute("stroke", p.kaseEdge);
     $("glossS1").setAttribute("stop-color", p.gloss);
-    $("handS1").setAttribute("stop-color", lighten(p.hands, 0.34));
+    $("handS1").setAttribute("stop-color", lighten(p.hands, 0.14));
     $("handS2").setAttribute("stop-color", p.hands);
-    $("handS3").setAttribute("stop-color", darken(p.hands, 0.22));
+    $("handS3").setAttribute("stop-color", darken(p.hands, 0.28));
 
     var tr = $("track").children, nu = $("nums").children;
     for (var i = 0; i < tr.length; i++) {
@@ -113,11 +113,17 @@
     /* ── عقربه‌ها: تیغهٔ باریک با شانهٔ کوتاه، دمِ کوتاه و نوارِ روشنِ وسط ────
        (نوارِ وسط همان حسِ لومینوس/پولیشِ ساعت‌های گران را می‌دهد؛ روی عقربهٔ
        روشن، نوار تیره‌تر می‌شود تا دیده شود.) */
-    var lume = C.lum(p.hands) > 150 ? darken(p.hands, 0.30) : lighten(p.hands, 0.78);
-    $("pH").setAttribute("d", "M85,47 L88.2,58 L88.2,97 L81.8,97 L81.8,58 Z");
-    $("pHl").setAttribute("d", "M85,50.6 L87.05,59.4 L87.05,95 L82.95,95 L82.95,59.4 Z");
-    $("pM").setAttribute("d", "M85,30 L87.7,44 L87.7,99 L82.3,99 L82.3,44 Z");
-    $("pMl").setAttribute("d", "M85,33.6 L86.6,45.4 L86.6,97 L83.4,97 L83.4,45.4 Z");
+    /* نوارِ وسط یک باریکهٔ هم‌خانواده است (نه سفیدِ پررنگ) تا آبیِ عقربه
+       عمیق بماند؛ همان چیزی که قبلاً دوستش داشت. */
+    var lume = C.lum(p.hands) > 150 ? darken(p.hands, 0.35) : lighten(p.hands, 0.42);
+    /* فرمِ شمشیری: شانهٔ کوتاه (پهن‌شدنِ ناگهانی) بعد باریک‌شدن به نوکِ تیز،
+       و دمِ کوتاه پشتِ مرکز. */
+    $("pH").setAttribute("d", "M85,48.5 L89.3,58.5 L88.5,97 L81.5,97 L80.7,58.5 Z");
+    $("pHl").setAttribute("d", "M85,52.2 L87.2,59.8 L86.8,95 L83.2,95 L82.8,59.8 Z");
+    $("pM").setAttribute("d", "M85,29.5 L88.7,41 L88.1,99 L81.9,99 L81.3,41 Z");
+    $("pMl").setAttribute("d", "M85,33.4 L86.8,43 L86.5,97 L83.5,97 L83.2,43 Z");
+    $("pHl").setAttribute("opacity", "0.55");
+    $("pMl").setAttribute("opacity", "0.55");
     $("pH").setAttribute("fill", "url(#handG)");
     $("pM").setAttribute("fill", "url(#handG)");
     $("pHl").setAttribute("fill", lume);
