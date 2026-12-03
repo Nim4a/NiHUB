@@ -255,7 +255,33 @@ function shorten(s, max) {
   return s.substring(0, max - 1) + "…";
 }
 
+/* نوارِ صدا باید در هر شرایطی فوری به‌روز شود. قبلاً این بلوک وسطِ render بود و
+   هر returnِ زودهنگام (هِلپر پیدا نشد / خطای وضعیت / دستگاه نامعلوم) نوار را
+   یخ می‌کرد: کاربر اسکرول می‌کرد و نوار تا ثانیه‌ها تکانی نمی‌خورد. */
+function paintVolume(vol) {
+  var d = DIM[cfg.size];
+  if (!(vol >= 0)) vol = lastShown || 0;
+  if (vol > 100) vol = 100;
+  lastShown = vol;
+  var fill = $("barFill");
+  if (fill) {
+    fill.style.width = Math.round(d.barW * vol / 100) + "px";
+  }
+  var knob = $("knob");
+  if (knob) {
+    /* تصویر knob ۱۸×۱۸ است؛ جعبه ۱۴px بود و ۴px از راست/پایین
+       دایره را می‌برید. مرکز روی انتهای پرشدگی = منهای نصف عرض. */
+    var kx = Math.round(d.barW * vol / 100) - 9;
+    if (kx < -9) kx = -9;
+    if (kx > d.barW - 9) kx = d.barW - 9;
+    knob.style.left = kx + "px";
+  }
+  var pc = $("pct");
+  if (pc) pc.innerHTML = vol + "%";
+}
+
 function render() {
+  paintVolume((state && state.vol != null) ? (state.vol < 0 ? 0 : state.vol) : lastShown);
   var name = $("devName"), sub = $("devSub"), ic = $("devIcon");
   var mute = $("muteBtn"), mic = $("micBtn");
   var d = DIM[cfg.size];
@@ -278,25 +304,13 @@ function render() {
     return;
   }
 
+  var vol = dev.vol < 0 ? 0 : dev.vol;
   name.innerHTML = shorten(dev.name, Math.floor(nameW / 6.4));
   var count = state.devices.length;
   sub.innerHTML = dev.pinned ? "pinned · " + count + " device" + (count > 1 ? "s" : "")
                              : count + " device" + (count > 1 ? "s" : "") + " · click to switch";
   ic.src = "images/ic_" + dev.kind + ".png";
 
-  var vol = dev.vol < 0 ? 0 : dev.vol;
-  var fill = $("barFill");
-  fill.style.width = Math.round(d.barW * vol / 100) + "px";
-  var knob = $("knob");
-  if (knob) {
-    /* تصویر knob ۱۸×۱۸ است؛ جعبه ۱۴px بود و ۴px از راست/پایین
-       دایره را می‌برید. مرکز روی انتهای پرشدگی = منهای نصف عرض. */
-    var kx = Math.round(d.barW * vol / 100) - 9;
-    if (kx < -9) kx = -9;
-    if (kx > d.barW - 9) kx = d.barW - 9;
-    knob.style.left = kx + "px";
-  }
-  $("pct").innerHTML = vol + "%";
 
   var volIcon = "a_volhi_";
   if (dev.mute) volIcon = "a_mute_";
@@ -319,7 +333,11 @@ function poll() {
 
 function readStateInto() {
   var s = readState();
-  if (s) state = s;
+  if (!s) return;
+  /* فایلِ وضعیت هِلپر همیشه کمی عقب است؛ اگر همین الان خودمان صدا را عوض
+     کرده‌ایم، مقدارِ کهنه را برنگردان (نوار عقب‌نشینی می‌کرد). */
+  if ((new Date()).getTime() < localLockUntil && state && state.vol != null) s.vol = state.vol;
+  state = s;
 }
 
 function startTimer() {
@@ -402,11 +420,18 @@ function setVolFromX(clientX) {
   if (pct < 0) pct = 0;
   if (pct > 100) pct = 100;
   pushVol(pct);
-  if (state) { state.vol = pct; render(); }
-  setTimeout(poll, 120);
+  /* نمایشِ فوری: منتظرِ poll/فایلِ هِلپر نمی‌مانیم. قبلاً اگر `state` هنوز
+     null بود نوار حرکت نمی‌کرد و فقط بعد از poll (تا ۲ ثانیه) می‌پرید. */
+  if (!state) state = {};
+  state.vol = pct;
+  localLockUntil = (new Date()).getTime() + 900;
+  render();
+  setTimeout(poll, 250);
 }
 
 var dragging = false;
+var localLockUntil = 0;
+var lastShown = 0;
 
 function bindUI() {
   var bar = $("bar");
@@ -432,7 +457,7 @@ function bindUI() {
     /* جهتِ اسکرول (خواستهٔ کاربر): چرخ بالا = بلندتر. مقدار را *مطلق* می‌فرستیم
        («vol N») چون `volstep -N` روی این هِلپر اثر نمی‌کرد و کم‌کردن کار نمی‌کرد. */
     var dir = wheelEvt.wheelDelta > 0 ? 1 : -1;
-    var cur = (state && state.vol != null) ? parseInt(state.vol, 10) : NaN;
+    var cur = (state && state.vol != null) ? parseInt(state.vol, 10) : parseInt(lastShown, 10);
     if (isNaN(cur)) {
       run("volstep " + (dir * step));
     } else {
@@ -440,7 +465,9 @@ function bindUI() {
       if (nx < 0) nx = 0;
       if (nx > 100) nx = 100;
       pushVol(nx);
+      if (!state) state = {};
       state.vol = nx;
+      localLockUntil = (new Date()).getTime() + 900;
       render();
     }
     setTimeout(poll, 120);
