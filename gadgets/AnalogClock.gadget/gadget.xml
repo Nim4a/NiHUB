@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gadget>
+	<name>ساعت آنالوگ</name>
+	<namespace>analogclock</namespace>
+	<version>1.0</version>
+	<author name="NiHUB">
+	</author>
+	<copyright>2026</copyright>
+	<description>An analog wristwatch face: white dial, navy sword hands, no sub-dials.</description>
+	<icons>
+		<icon height="96" width="96" src="icon.png" />
+	</icons>
+	<hosts>
+		<host name="sidebar">
+			<base type="HTML" apiVersion="1.0.0.0" src="gadget.html" />
+			<permissions>Full</permissions>
+			<platform minPlatformVersion="1.0" />
+			<defaultImage src="icon.png" />
+			<autoscaleDPI>true</autoscaleDPI>
+		</host>
+	</hosts>
+</gadget>

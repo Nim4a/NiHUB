@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Clock</title>
+  <link rel="stylesheet" href="gadget.css" />
+  <script src="cfg.js" language="javascript"></script>
+  <script src="gadget.js" language="javascript"></script>
+</head>
+<body>
+  <div id="wrap">
+    <svg id="watch" viewBox="0 0 170 170" width="170" height="170" aria-label="Analog clock">
+      <defs>
+        <linearGradient id="caseG" x1="0" y1="0" x2="0.85" y2="1">
+          <stop id="caseS1" offset="0" stop-color="#ffffff"/>
+          <stop id="caseS2" offset="0.36" stop-color="#c8ccd2"/>
+          <stop id="caseS3" offset="0.62" stop-color="#f2f4f7"/>
+          <stop id="caseS4" offset="1" stop-color="#9aa1ab"/>
+        </linearGradient>
+        <radialGradient id="faceG" cx="0.42" cy="0.34" r="0.82">
+          <stop id="faceS1" offset="0" stop-color="#ffffff"/>
+          <stop id="faceS2" offset="0.72" stop-color="#f6f8fa"/>
+          <stop id="faceS3" offset="1" stop-color="#e6eaf0"/>
+        </radialGradient>
+        <linearGradient id="handG" x1="0" y1="0" x2="1" y2="0.2">
+          <stop id="handS1" offset="0" stop-color="#3f6ea8"/>
+          <stop id="handS2" offset="0.5" stop-color="#1b3a6b"/>
+          <stop id="handS3" offset="1" stop-color="#122747"/>
+        </linearGradient>
+        <radialGradient id="glossG" cx="0.3" cy="0.24" r="0.72">
+          <stop id="glossS1" offset="0" stop-color="rgba(255,255,255,0.55)"/>
+          <stop id="glossS2" offset="0.55" stop-color="rgba(255,255,255,0.06)"/>
+          <stop id="glossS3" offset="1" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+      </defs>
+
+      <circle id="shadow" cx="85" cy="87" r="83" fill="rgba(0,0,0,.22)"/>
+      <circle id="bezel" cx="85" cy="85" r="84" fill="url(#caseG)"/>
+      <circle id="bezelEdge" cx="85" cy="85" r="83" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"/>
+      <circle id="bezelInner" cx="85" cy="85" r="75.5" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>
+      <circle id="dial" cx="85" cy="85" r="74.5" fill="url(#faceG)"/>
+
+      <g id="track"></g>
+      <g id="nums"></g>
+
+      <g id="handH" class="hand"><path id="pH"/></g>
+      <g id="handM" class="hand"><path id="pM"/></g>
+      <g id="handS" class="hand sec">
+        <line id="lS" x1="85" y1="98" x2="85" y2="28"></line>
+        <circle id="cS" cx="85" cy="95" r="3"></circle>
+      </g>
+
+      <circle id="pin" cx="85" cy="85" r="3.4"/>
+      <circle id="pinDot" cx="85" cy="85" r="1.2" fill="rgba(255,255,255,.75)"/>
+
+      <circle id="gloss" cx="85" cy="85" r="74.5" fill="url(#glossG)" pointer-events="none"/>
+      <circle id="dialEdge" cx="85" cy="85" r="74.5" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="1"/>
+    </svg>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Clock — Settings</title>
+<link rel="stylesheet" href="settings.css">
+<script src="cfg.js" language="javascript"></script>
+<script src="settings.js" language="javascript"></script>
+</head>
+<body onload="settingsInit()">
+  <div id="sBox">
+    <div class="sRow">
+      <span class="sLab">Face colour</span>
+      <select id="sFace" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Hands colour</span>
+      <select id="sHands" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Numerals</span>
+      <select id="sNum" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Case colour</span>
+      <select id="sCase" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Movement</span>
+      <select id="sSweep" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow sRowPrev">
+      <span class="sLab">Preview</span>
+      <span id="sPrev" class="sPrev"></span>
+    </div>
+    <!-- room for the two host-injected bars (size 30px + confirm 30px) -->
+    <div id="barspace"></div>
+  </div>
+</body>
+</html>

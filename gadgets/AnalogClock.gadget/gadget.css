@@ -1,0 +1,32 @@
+/* Analog clock — هر چیزی بیرونِ قاب ساعت شفاف است. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  -ms-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+#wrap { position: relative; }
+
+#watch { display: block; }
+
+/* عقربه‌ها حولِ مرکزِ صفحه می‌چرخند (transform-box تا مبدأ درست باشد). */
+.hand {
+  transform-box: view-box;
+  transform-origin: 85px 85px;
+  transform: rotate(0deg);
+}
+#handS { transition: transform 125ms linear; }
+#handM, #handH { transition: transform 180ms cubic-bezier(.23, 1, .32, 1); }
+
+/* حالتِ «حرکت پیوسته»: تیک‌تیکِ ۸ بار در ثانیه (۲۸٫۸۰۰ ضربان) با همان
+   انتقالِ خطی حسِ عقربهٔ مکانیکی می‌دهد. با کاهشِ حرکت یا مخفی‌بودنِ پنجره،
+   JS به حالتِ پله‌ایِ ۱ ثانیه‌ای برمی‌گردد. */
+body.nosweep #handS { transition: transform 120ms cubic-bezier(.23, 1, .32, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  #handS, #handM, #handH { transition-duration: 0ms; }
+}

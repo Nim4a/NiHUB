@@ -160,6 +160,19 @@
    "h": 149,
    "pct": 100,
    "settings": {}
+  },
+  {
+   "id": "analogclock",
+   "folder": "AnalogClock.gadget",
+   "name": "ساعت آنالوگ",
+   "entry": "",
+   "w": 170,
+   "h": 170,
+   "pct": 100,
+   "settings": {
+    "face": "#ffffff",
+    "hands": "#1b3a6b"
+   }
   }
  ]
 }
