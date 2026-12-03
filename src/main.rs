@@ -1635,6 +1635,10 @@ impl App {
         let (wl, wt, ww, wh) = (wa.0, wa.1, wa.2, wa.3);
         let pad = 8;
         let (wr, wb) = (wl + ww, wt + wh);
+        crate::rpc::rlog(&format!(
+            "dock-xy id={} gadget={}x{}@{},{} work={}x{}@{},{} req={}x{}",
+            id, gw, gh, gx, gy, ww, wh, wl, wt, pw, ph
+        ));
         /* مستطیل بقیهٔ گجت‌های باز: مانیتور دوم تنگ است و چسبیدن به گجت ممکن
            است روی همسایه بیفتد، پس کاندیدها را با «کمترین هم‌پوشانی + داخل
            ناحیهٔ کاری» امتیاز می‌دهیم (راست، چپ، پایین، بالا — به همین ترتیب). */
@@ -1661,11 +1665,6 @@ impl App {
         while cx + pw <= wr - pad {
             let mut cy = wt + pad;
             while cy + ph <= wb - pad {
-                /* هرگز روی خودِ گجت نیفتد — «چسبیدن» یعنی کنارش، نه رویش. */
-                if !(cx >= gx2 || cx + pw <= gx || cy >= gy2 || cy + ph <= gy) {
-                    cy += step;
-                    continue;
-                }
                 let mut area: i64 = 0;
                 for (ax, ay, bx, by) in others.iter() {
                     let ox = (*bx).min(cx + pw) - (*ax).max(cx);
@@ -1674,10 +1673,21 @@ impl App {
                         area += (ox as i64) * (oy as i64);
                     }
                 }
+                /* هم‌پوشانی با خودِ گجت: جریمهٔ سنگین ولی **نه ممنوع**. پنلِ
+                   بلند (دیالوگ ستینگ ~۱۰۲۰px) در ارتفاعِ زیرِ گجت جا نمی‌شود؛
+                   وقتی ممنوع بود، همهٔ کاندیدها رد می‌شدند و پنل بیرونِ
+                   مانیتور می‌افتاد («ستینگ بیرون مانیتور باز می‌شود»). */
+                let gox = gx2.min(cx + pw) - gx.max(cx);
+                let goy = gy2.min(cy + ph) - gy.max(cy);
+                let gover = if gox > 0 && goy > 0 {
+                    (gox as i64) * (goy as i64)
+                } else {
+                    0
+                };
                 /* فاصله از جعبهٔ گجت (صفر = چسبیده یا هم‌پوشان) */
                 let ddx = (gx - (cx + pw)).max(cx - gx2).max(0) as i64;
                 let ddy = (gy - (cy + ph)).max(cy - gy2).max(0) as i64;
-                let cost = area + (ddx + ddy) * 700;
+                let cost = area + gover * 5 + (ddx + ddy) * 700;
                 if cost < best {
                     best = cost;
                     x = cx;
@@ -1691,6 +1701,17 @@ impl App {
             x = gx + gw + pad;
             y = gy;
         }
+        crate::rpc::rlog(&format!(
+            "dock-pick id={} x-range={}..{} y-range={}..{} best={} -> {},{}",
+            id,
+            wl + pad,
+            wr - pad - pw,
+            wt + pad,
+            wb - pad - ph,
+            best,
+            x,
+            y
+        ));
         (x, y)
     }
 
@@ -1701,6 +1722,12 @@ impl App {
             let _ = f
                 .window
                 .set_outer_position(tao::dpi::PhysicalPosition::new(x, y));
+            crate::rpc::rlog(&format!(
+                "dock id={} role={} size={}x{} -> {},{}",
+                id, role, pw, ph, x, y
+            ));
+        } else {
+            crate::rpc::rlog(&format!("dock-miss id={} role={}", id, role));
         }
     }
 

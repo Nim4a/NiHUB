@@ -65,6 +65,7 @@
     $("spark-area").style.fill = M.accentColor("net");
   }
 
+  var lastH = 0;
   function syncSize() {
     var card = $("card"), wrap = $("wrap");
     /* ارتفاع از خودِ محتوا؛ عرض ثابتِ پایه (بزرگ‌نمایی را میزبان ×pct می‌کند) */
@@ -76,6 +77,7 @@
     document.body.style.width = w + "px";
     document.body.style.height = h + "px";
     card.style.width = w + "px";
+    lastH = h;
   }
 
   /* ── ساختن نوار هسته‌ها ────────────────────────────────────────────── */
@@ -186,6 +188,12 @@
     /* نشانگر زنده: اگر خروجی تهی بود، خاکستری */
     var ok = !!(perf && perf.cores);
     $("live").className = "dot" + (ok ? "" : " idle");
+
+    /* ارتفاع ممکن است بعد از بار شدن فونت یا تغییر متن‌ها عوض شود؛ اگر با آنچه
+       به میزبان گزارش داده‌ایم فرق کند، دوباره گزارش می‌شود (وگرنه پایینِ گجت
+       کات می‌خورد). */
+    var ch = Math.ceil($("card").getBoundingClientRect().height);
+    if (ch && ch !== lastH) syncSize();
   }
 
   /* ── راه‌اندازی ────────────────────────────────────────────────────── */
@@ -203,6 +211,9 @@
     rows.net = document.querySelector('.row[data-m="net"]');
 
     injectFont();
+    try {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(syncSize, 10); });
+    } catch (e) { }
     M.load();
     lastKey = M.key();
     applyTheme();
