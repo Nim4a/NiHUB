@@ -43,6 +43,14 @@
     my.textContent = J.MONTHS[today.jm - 1] + " " + J.fa(today.jy);
 
     var fs = Math.round(sz * 0.102), fb = Math.round(sz * 0.30);
+    /* نشانگرِ شمارنده در گوشهٔ گردِ کارت: هرچه radius بزرگ‌تر، نشانگر باید
+       تودرتر بنشیند وگرنه کمانِ گوشه می‌بُردش. o = فاصله از لبهٔ کارت. */
+    var bd = $("bcount");
+    if (bd) {
+      var o = Math.max(10, Math.round(p.rad * 0.3) + 2);
+      var bo = Math.max(0, o - 8);          /* جعبهٔ زنگ از ۸px شروع می‌شود */
+      if (bd.style.right !== bo + "px") { bd.style.right = bo + "px"; bd.style.top = bo + "px"; }
+    }
     wd.style.fontSize = fs + "px";   wd.style.top = (sz * 0.20) + "px";
     day.style.fontSize = fb + "px";  day.style.top = (sz * 0.47) + "px";
     my.style.fontSize = fs + "px";   my.style.top = (sz * 0.78) + "px";

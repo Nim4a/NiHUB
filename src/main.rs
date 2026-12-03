@@ -1552,42 +1552,10 @@ impl App {
            گوشهٔ پایین-راستِ همان مانیتور. قبلاً در برخورد، دیالوگ به
            «مانیتور اصلی» پرت می‌شد — همان چیزی که کاربر دید: «ستینگ‌ها توی
            مانیتور دیگه باز می‌شن». */
-        let mut cands: Vec<(i32, i32)> = Vec::new();
-        if have_main {
-            cands.push((gx + gw + 8, gy));
-            cands.push((gx - pw - 8, gy));
-            cands.push((gx, gy + gh + 8));
-            cands.push((gx, gy - ph - 8));
-        }
-        cands.push((x, y));
-        cands.push((wa.0 + wa.2 - pw - 8, wa.1 + wa.3 - ph - 8));
-        let mut chosen: Option<(i32, i32)> = None;
-        {
-            let idp = format!("{}|", id);
-            for (cx0, cy0) in &cands {
-                let cx = (*cx0).min(wa.0 + wa.2 - pw - 8).max(wa.0);
-                let cy = (*cy0).min(wa.1 + wa.3 - ph - 8).max(wa.1);
-                let hit = self.wins.iter().any(|(k, w)| {
-                    if k.ends_with("|settings") { return false; }
-                    /* پنجرهٔ خودِ گجت هم حساب است: دیالوگ نباید روی کارت
-                       بیفتد (کاربر: «باکس‌ها روی هم می‌افتند»). قبلاً با
-                       idp حذف می‌شد و کاندید اول روی گجت می‌نشست. */
-                    let _ = &idp;
-                    if let Ok(p) = w.window.outer_position() {
-                        let sz = w.window.inner_size();
-                        cx < p.x + sz.width as i32
-                            && p.x < cx + pw
-                            && cy < p.y + sz.height as i32
-                            && p.y < cy + ph
-                    } else { false }
-                });
-                if !hit { chosen = Some((cx, cy)); break; }
-            }
-        }
-        let (x, y) = chosen.unwrap_or((
-            (wa.0 + wa.2 - pw - 8).max(wa.0),
-            (wa.1 + wa.3 - ph - 8).max(wa.1),
-        ));
+        /* چسبیده به خودِ گجت با کمترین هم‌پوشانی (همان الگوریتمِ فلای‌اوت).
+           قبلاً اگر هر چهار جهت برخورد داشت، دیالوگ به گوشهٔ پایینِ مانیتور
+           می‌رفت — همان «ستینگ می‌چسبه پایین صفحه». */
+        let (x, y) = self.dock_xy(id, pw, ph);
         dbg(&format!("mon={}x{}@{},{} place@{},{}", wa.2, wa.3, wa.0, wa.1, x, y));
         let url = format!(
             "http://127.0.0.1:{}/g/{}/{}/{}?role=settings",
@@ -1626,7 +1594,7 @@ impl App {
         self.build(target, &proxy, spec);
     }
 
-    fn flyout_xy(&self, id: &str, pw: i32, ph: i32) -> (i32, i32) {
+    fn dock_xy(&self, id: &str, pw: i32, ph: i32) -> (i32, i32) {
         let (mut gx, mut gy, mut gw, mut gh) = (200, 200, 170, 170);
         if let Some(m) = self.wins.get(&key_of(id, "main")) {
             if let Ok(p) = m.window.outer_position() {
@@ -1704,9 +1672,10 @@ impl App {
         (x, y)
     }
 
-    fn place_flyout(&mut self, id: &str, pw: i32, ph: i32) {
-        let (x, y) = self.flyout_xy(id, pw, ph);
-        if let Some(f) = self.wins.get(&key_of(id, "flyout")) {
+    /// جای‌گذاری مجددِ فلای‌اوت/دیالوگِ باز (بعد از هر گزارش اندازهٔ تازه).
+    fn place_dock(&mut self, id: &str, role: &str, pw: i32, ph: i32) {
+        let (x, y) = self.dock_xy(id, pw, ph);
+        if let Some(f) = self.wins.get(&key_of(id, role)) {
             let _ = f
                 .window
                 .set_outer_position(tao::dpi::PhysicalPosition::new(x, y));
@@ -1778,7 +1747,7 @@ impl App {
             .unwrap_or(1.0);
         let pw = ((w.max(80) as f64) * sf).round() as i32;
         let ph = ((h.max(60) as f64) * sf).round() as i32;
-        let (x, y) = self.flyout_xy(id, pw, ph);
+        let (x, y) = self.dock_xy(id, pw, ph);
 
         let url = format!(
             "http://127.0.0.1:{}/g/{}/{}/{}?role=flyout",
@@ -2254,18 +2223,6 @@ impl App {
                                     pw.max(80) as u32,
                                     ph.max(60) as u32,
                                 ));
-                                /* پنجرهٔ بلندشده باید داخل همان مانیتور بماند؛
-                                   دیالوگ ستینگ ۷۱۹px از پایین صفحه بیرون می‌زد. */
-                                if role == "settings" || role == "flyout" {
-                                    if let Ok(p0) = x.window.outer_position() {
-                                        let (nx, ny) = fit_on_monitor(p0.x, p0.y, pw, ph);
-                                        if nx != p0.x || ny != p0.y {
-                                            let _ = x.window.set_outer_position(
-                                                PhysicalPosition::new(nx, ny),
-                                            );
-                                        }
-                                    }
-                                }
                                 x.w = pw;
                                 x.h = ph;
                                 /* دیالوگ ستینگ هم پنهان ساخته می‌شود؛ نمایشش
@@ -2279,6 +2236,11 @@ impl App {
                                     id, w, h, d, pw, ph
                                 ));
                             }
+                        }
+                        /* اندازهٔ واقعی معلوم شد: دیالوگ/فلای‌اوت را دوباره به
+                           گجت بچسبان (نه فقط «داخل مانیتور نگه دار»). */
+                        if role == "settings" || role == "flyout" {
+                            self.place_dock(id, &role, pw.max(90), ph.max(70));
                         }
                         self.pct_done.insert(id.to_string());
                     }
@@ -2473,7 +2435,7 @@ impl App {
                     .get(&k)
                     .map(|w| (w.w.max(90), w.h.max(70)))
                     .unwrap_or((300, 200));
-                self.place_flyout(id, fw, fh);
+                self.place_dock(id, "flyout", fw, fh);
             }
 
             "flyout.hide" => {
