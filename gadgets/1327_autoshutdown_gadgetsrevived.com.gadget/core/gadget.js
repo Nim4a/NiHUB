@@ -980,23 +980,14 @@ oShell.Run("powercfg /h off");
 }
 function startForceSleep()
 {
-    var gadgetPath = System.Gadget.path;
-    var oFSO = new ActiveXObject("Scripting.FileSystemObject");
-	var sFilename = gadgetPath + "\\runsleep.bat";
-
-	if (oFSO.FileExists(sFilename))
-	{
-		oFSO.DeleteFile(sFilename, true)
-	}
-
-	var oFile = oFSO.CreateTextFile(sFilename, true);
-
-		oFile.WriteLine("@ECHO OFF");
-		oFile.WriteLine("\""+System.Gadget.path + "\\ForceSleep.cmd"+"\"");
-	    oFile.Close();
-
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("\""+System.Gadget.path + "\\runsleep.bat"+"\"");
+ /* «خواب اجباری» قدیمی یک runsleep.bat می‌ساخت که ForceSleep.cmd را اجرا
+    می‌کرد؛ آن اسکریپت اول `powercfg /h off` می‌زد (تا SetSuspendState خواب
+    برود نه هایبرنیت) و آخرش دوباره `powercfg /h on` ✗ اگر وسط کار قطع
+    می‌شد، هایبرنیتِ سیستم خاموش می‌ماند — احتمالاً همین باعث شده بود
+    هایبرنیت روی این سیستم خاموش باشد. حالا خودِ هاب (power.run) با
+    SetSuspendState(0,1,0) خوابِ S3 می‌رود؛ نه فایلِ موقت، نه دست‌زدن به
+    تنظیم هایبرنیت. */
+ asrRun("sleep", "rundll32.exe powrprof.dll,SetSuspendState");
 }
 
 //=============================== Save / Load Settings ====================================

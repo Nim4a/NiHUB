@@ -856,6 +856,9 @@ pub fn pick_folder() -> Option<String> {
 /// has not been enabled» می‌آید و `shutdown -h` بی‌صدا شکست می‌خورد — همان
 /// «کلیک می‌کنم کار نمی‌کند» گجت AutoShutdown.
 pub fn hibernate_available() -> bool {
+    /* یک‌بار در عمر هر پروسه پرسیده می‌شود و همان می‌ماند: هیچ چکِ دوره‌ای،
+       هیچ پروسهٔ اضافه. اگر کاربر در Power Options هایبرنیت را عوض کند،
+       با ری‌استارتِ NiHUB تازه خوانده می‌شود. */
     use std::sync::OnceLock;
     static AV: OnceLock<bool> = OnceLock::new();
     *AV.get_or_init(|| {
