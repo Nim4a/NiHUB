@@ -402,7 +402,8 @@ function bindUI() {
   // wheel anywhere on the gadget
   var wheel = function (e) {
     var wheelEvt = e;
-    var dir = wheelEvt.wheelDelta > 0 ? -1 : 1;   // wheel up = louder
+    /* جهتِ اسکرول (خواستهٔ کاربر): بالا بردنِ چرخ = صدای بلندتر. */
+    var dir = wheelEvt.wheelDelta > 0 ? 1 : -1;
     run("volstep " + (dir * step));
     setTimeout(poll, 120);
     return false;
