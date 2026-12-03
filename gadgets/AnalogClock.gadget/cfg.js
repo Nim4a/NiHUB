@@ -22,7 +22,7 @@
   ];
   var NUM = [["follow", "Follow hands"]].concat(HANDS);
 
-  var cfg = { pct: PCT_DEF, face: "#ffffff", hands: "#1b3a6b", num: "follow", kase: "#c8ccd2", sweep: 1 };
+  var cfg = { pct: PCT_DEF, opacity: 255, face: "#ffffff", hands: "#1b3a6b", num: "follow", kase: "#c8ccd2", sweep: 1 };
 
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   function read(k, d) { var s = st(); if (!s) return d; try { return s.readString(k, d); } catch (e) { return d; } }
@@ -34,6 +34,7 @@
 
   function load() {
     cfg.pct = clampInt(read("pct", "" + cfg.pct), PCT_MIN, PCT_MAX, PCT_DEF);
+    cfg.opacity = clampInt(read("opacity", "" + cfg.opacity), 40, 255, 255);
     cfg.face = inList(FACE, read("face", cfg.face), cfg.face);
     cfg.hands = inList(HANDS, read("hands", cfg.hands), cfg.hands);
     cfg.num = read("num", cfg.num) === "follow" ? "follow" : inList(HANDS, read("num", cfg.num), "follow");
@@ -48,6 +49,7 @@
     if (s) { try { s.writeString(k, "" + v); } catch (e) { } }
   }
 
+  function opAlpha() { var v = clampInt(cfg.opacity, 40, 255, 255); return v / 255; }
   function key() { return cfg.pct + "|" + cfg.face + "|" + cfg.hands + "|" + cfg.num + "|" + cfg.kase + "|" + cfg.sweep; }
 
   /* روشناییِ تقریبی برای انتخاب رنگِ تیک‌ها/سایه‌ها */
@@ -82,6 +84,6 @@
   w.CLK = {
     BASE: BASE, PCT_MIN: PCT_MIN, PCT_MAX: PCT_MAX, PCT_STEP: PCT_STEP, PCT_DEF: PCT_DEF,
     FACE: FACE, HANDS: HANDS, CASE: CASE, NUM: NUM,
-    cfg: cfg, load: load, set: set, key: key, palette: palette, lum: lum
+    cfg: cfg, load: load, set: set, key: key, palette: palette, opAlpha: opAlpha, lum: lum
   };
 })(window);

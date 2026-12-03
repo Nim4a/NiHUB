@@ -3,6 +3,7 @@
    the minute hand is updated every 15s with a 600ms ease so it glides. */
 (function () {
   "use strict";
+  window.__ghOwnOpacity = true;   /* شفافیت را خودمان می‌دهیم (آلفای صفحه) */
 
   var C = window.CLK, $ = function (id) { return document.getElementById(id); };
   var CEN = 85;
@@ -86,9 +87,16 @@
   /* ── رنگ‌ها ─────────────────────────────────────────────────────────── */
   function apply() {
     var p = C.palette();
-    $("faceS1").setAttribute("stop-color", lighten(p.face, 0.55));
-    $("faceS2").setAttribute("stop-color", p.face);
-    $("faceS3").setAttribute("stop-color", darken(p.face, p.dark ? 0.05 : 0.09));
+    /* شفافیت: صفحهٔ ساعت نیمه‌شفاف می‌شود (عقربه‌ها و اعداد شارپ می‌مانند) */
+    var a = (C.opAlpha ? C.opAlpha() : 1).toFixed(3);
+    var wrap4 = function (hex) {
+      var h = String(hex || "#000").replace("#", "");
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return "rgba(" + (parseInt(h.substr(0,2),16)||0) + "," + (parseInt(h.substr(2,2),16)||0) + "," + (parseInt(h.substr(4,2),16)||0) + "," + a + ")";
+    };
+    $("faceS1").setAttribute("stop-color", wrap4(lighten(p.face, 0.55)));
+    $("faceS2").setAttribute("stop-color", wrap4(p.face));
+    $("faceS3").setAttribute("stop-color", wrap4(darken(p.face, p.dark ? 0.05 : 0.09)));
     $("caseS1").setAttribute("stop-color", lighten(p.kase, 0.75));
     $("caseS2").setAttribute("stop-color", p.kase);
     $("caseS3").setAttribute("stop-color", lighten(p.kase, 0.55));

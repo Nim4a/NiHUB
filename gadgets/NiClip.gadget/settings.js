@@ -16,6 +16,21 @@
     } catch (e) {}
   })();
 
+
+  /* شفافیتِ درست: آلفای *پس‌زمینه* عوض می‌شود، نه opacity کلِ صفحه ⇒ متن شارپ
+     می‌ماند و والپیپر از پشت کارت دیده می‌شود (هم‌رفتار با تقویم/Display Off). */
+  function opAlpha() {
+    var v = parseInt((cfg.opacity == null ? "" : cfg.opacity), 10);
+    if (!(v >= 40 && v <= 255)) v = 255;
+    return v / 255;
+  }
+  function withAlpha(hex, a) {
+    var h = String(hex || "#000").replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
+    return "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
+  }
+
   function build() {
     var ag = $("accGrid"), bg = $("bgGrid"), i, e;
     ag.innerHTML = ""; bg.innerHTML = "";

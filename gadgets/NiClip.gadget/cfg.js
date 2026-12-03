@@ -23,7 +23,7 @@
     { n: "کهربایی", c: "#f5b942" }, { n: "کرم", c: "#e7d3a8" }, { n: "نقره‌ای", c: "#cbd5e1" }
   ];
 
-  var cfg = { bg: 0, acc: 0 };
+  var cfg = { bg: 0, acc: 0, opacity: 255 };
 
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   function read(k, d) {
@@ -35,6 +35,7 @@
   function load() {
     cfg.bg = clamp(read("bg", "0"), 0, BG.length - 1, 0);
     cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
+    cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
     return cfg;
   }
   function set(k, v) {

@@ -41,7 +41,7 @@
   var MODS = ["cpu", "gpu", "ram", "net"];
   var MOD_NAMES = { cpu: "پردازنده", gpu: "کارت گرافیک", ram: "حافظه", net: "شبکه" };
 
-  var cfg = {
+  var cfg = { opacity: 255,
     pct: PCT_DEF, theme: "light", accent: "status",
     mod_cpu: "1", mod_gpu: "1", mod_ram: "1", mod_net: "1",
     percore: "1", interval: "2", density: "1"
@@ -66,6 +66,7 @@
 
   function load() {
     cfg.pct = clampInt(read("pct", "" + cfg.pct), PCT_MIN, PCT_MAX, PCT_DEF);
+    cfg.opacity = clampInt(read("opacity", "" + (cfg.opacity || 255)), 40, 255, 255);
     var t = read("theme", cfg.theme);
     cfg.theme = THEMES[t] ? t : "light";
     var a = read("accent", cfg.accent);

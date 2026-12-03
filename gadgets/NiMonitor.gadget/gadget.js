@@ -3,6 +3,7 @@
    machine.gpu (آمار کارت گرافیک). هیچ وابستگی بیرونی ندارد. */
 (function () {
   "use strict";
+  window.__ghOwnOpacity = true;
 
   var M = window.MON, $ = function (id) { return document.getElementById(id); };
   var rows = { cpu: null, gpu: null, ram: null, net: null };
@@ -36,7 +37,7 @@
   /* ── تم و اندازه‌ها ────────────────────────────────────────────────── */
   function applyTheme() {
     var t = M.theme(), r = document.documentElement.style;
-    r.setProperty("--bg", t.bg);
+    r.setProperty("--bg", (function(h){var v=parseInt(M.cfg.opacity,10);if(!(v>=40&&v<=255))v=255;var a=v/255;var x=String(h||"#000").replace("#","");if(x.length===3)x=x[0]+x[0]+x[1]+x[1]+x[2]+x[2];return "rgba("+(parseInt(x.substr(0,2),16)||0)+","+(parseInt(x.substr(2,2),16)||0)+","+(parseInt(x.substr(4,2),16)||0)+","+a.toFixed(3)+")"})(t.bg));
     r.setProperty("--fg", t.fg);
     r.setProperty("--fg2", t.fg2);
     r.setProperty("--fg3", t.fg3);

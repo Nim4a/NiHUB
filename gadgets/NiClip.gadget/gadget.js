@@ -9,6 +9,21 @@
   var MAX = 40;
   var hist = [];                 /* [{t, ts, pin}] */
   var lastSeq = -1, paused = 0;
+
+  /* شفافیتِ درست: آلفای *پس‌زمینه* عوض می‌شود، نه opacity کلِ صفحه ⇒ متن شارپ
+     می‌ماند و والپیپر از پشت کارت دیده می‌شود (هم‌رفتار با تقویم/Display Off). */
+  function opAlpha() {
+    var src = (typeof NC !== "undefined" && NC.cfg) ? NC.cfg : {};
+    var v = parseInt((src.opacity == null ? "" : src.opacity), 10);
+    if (!(v >= 40 && v <= 255)) v = 255;
+    return v / 255;
+  }
+  function withAlpha(hex, a) {
+    var h = String(hex || "#000").replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
+    return "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
+  }
   var $ = function (id) { return document.getElementById(id); };
   var FA = "۰۱۲۳۴۵۶۷۸۹";
   var PIN_OUT = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L7.5 13h9L14 9.5V3"/><path d="M12 13v7.5"/></svg>';
@@ -63,7 +78,7 @@
 
   function applyTheme() {
     var p = w.NC.palette(), b = p.bg, r = document.documentElement.style, dark = b.fg === "#eaf1f8" || b.fg === "#f2f4f7" || b.fg === "#e8f0fb";
-    r.setProperty("--bg", b.c);
+    r.setProperty("--bg", withAlpha(b.c, opAlpha()));
     r.setProperty("--bg2", b.c2);
     r.setProperty("--fg", b.fg);
     r.setProperty("--fg2", b.fg2);
