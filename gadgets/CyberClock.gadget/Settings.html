@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات ساعت سایبرپانک</title>
+<link rel="stylesheet" href="settings.css">
+<script src="cfg.js" language="javascript"></script>
+<script src="settings.js" language="javascript"></script>
+</head>
+<body onload="settingsInit()">
+  <div id="sBox">
+    <div class="sRow"><span class="sLab">رنگ نئون</span><select id="sAccent" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">پس‌زمینه</span><select id="sBg" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">قالب ساعت</span><select id="sH24" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">نمایش ثانیه</span><select id="sSecs" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">تاریخ شمسی</span><select id="sDate" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">درخشش نئون</span><select id="sGlow" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">شفافیت</span><select id="sOpacity" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">گوشه‌ها</span><select id="sRadius" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow sRowPrev"><span class="sLab">پیش‌نمایش</span><span id="sPrev" class="sPrev"></span></div>
+    <div id="barspace"></div>
+  </div>
+</body>
+</html>

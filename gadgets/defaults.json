@@ -173,6 +173,25 @@
     "face": "#ffffff",
     "hands": "#1b3a6b"
    }
+  },
+  {
+   "id": "cyberclock",
+   "folder": "CyberClock.gadget",
+   "name": "Cyber Clock",
+   "entry": "CyberClock.html",
+   "w": 200,
+   "h": 112,
+   "pct": 100,
+   "settings": {
+    "accent": "cyan",
+    "bg": "0",
+    "h24": "1",
+    "secs": "1",
+    "date": "1",
+    "glow": "1",
+    "opacity": "235",
+    "radius": "14"
+   }
   }
  ]
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<gadget>
+    <name>Cyber Clock</name>
+    <version>1.0</version>
+    <author name="Nim4a"><logo src="img/icon.png" /></author>
+    <copyright>&#0169; 2026</copyright>
+    <description>ساعت دیجیتال سایبرپانک: نئون، اسکن‌لاین و گلیچ.</description>
+    <icons><icon height="100" width="100" src="img/icon.png"/></icons>
+    <hosts>
+        <host name="sidebar">
+            <base type="HTML" apiVersion="1.0.0" src="CyberClock.html" />
+            <permissions>full</permissions>
+            <platform minPlatformVersion="1.0" />
+            <autoscaleDPI>true</autoscaleDPI>
+        </host>
+    </hosts>
+</gadget>
