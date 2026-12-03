@@ -75,6 +75,10 @@
         <button class="tgl" id="percore" role="switch" aria-checked="true" aria-label="هسته‌ها"><i></i></button>
       </div>
     </div>
+    <!-- فاصلهٔ واقعی برای دو نوارِ تزریقی شیم (اندازه ۳۰px + تأیید ۳۰px).
+         padding به‌تنهایی کافی نیست: شیم ارتفاع را از لبهٔ فرزندان می‌گیرد و
+         padding را نمی‌بیند، پس نوارها روی آخرین ردیف می‌افتادند. -->
+    <div id="barspace" aria-hidden="true"></div>
   </div>
 </body>
 </html>

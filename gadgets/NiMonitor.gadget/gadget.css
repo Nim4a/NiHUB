@@ -8,7 +8,7 @@ html, body {
   overflow: hidden;
   -ms-user-select: none;
   user-select: none;
-  font-family: Tahoma, "Segoe UI", "Iranian Sans", sans-serif;
+  font-family: var(--ui, Vazirmatn), Tahoma, "Segoe UI", "Iranian Sans", sans-serif;
   cursor: default;
 }
 #wrap { position: relative; margin: 0; padding: 0; }

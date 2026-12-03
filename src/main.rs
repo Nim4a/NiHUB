@@ -1504,8 +1504,30 @@ impl App {
            ردیف «اندازه» در ستینگ گجت‌های خودمان پنجره را خودکار بلند می‌کند. */
         let (w, h) = (300, 230);
         if let Some(win) = self.wins.get(&key) {
+            /* پنجرهٔ ستینگ بازاِستفاده می‌شود، پس سندِ قبلی در آن می‌ماند؛
+               بدون بارگذاری تازه، فایل‌های تازهٔ CSS/JS دیده نمی‌شوند و مقادیر
+               صفحه از اجرای قبل می‌مانند. مثل فلای‌اوت اجبار به بارگذاریِ نو
+               می‌کنیم (r= زمان، پس کش نمی‌شود) و دوباره به گجت می‌چسبانیم. */
+            let u = format!(
+                "http://127.0.0.1:{}/g/{}/{}/{}?role=settings&r={}",
+                self.port,
+                pct(&self.token),
+                pct(id),
+                pct(&file),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_millis())
+                    .unwrap_or(0)
+            );
+            let _ = win.webview.evaluate_script(&format!(
+                "(function(){{try{{var u='{}';if(location.href!==u)location.href=u;}}catch(e){{}}}})()",
+                u
+            ));
             let _ = win.window.set_visible(true);
             let _ = win.window.set_focus();
+            win::bring_to_top(crate::embed::hwnd_of(&win.window));
+            let (cw, ch) = (win.w, win.h);
+            self.place_dock(id, "settings", cw.max(90), ch.max(70));
             return;
         }
         /* کنار گجت، مثل دیالوگ سایدبار — و همیشه روی همان مانیتورِ گجت.

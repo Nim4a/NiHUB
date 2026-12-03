@@ -5,6 +5,22 @@
   "use strict";
   var M = window.MON, $ = function (id) { return document.getElementById(id); };
 
+  /* فونت فارسیِ خوانا: وزیرمتن از خودِ میزبان سرو می‌شود و توکن در مسیرِ خودِ
+     همین صفحه است (/g/<token>/<id>/settings.html) — پس نیازی به همراه‌بردن
+     فایل فونت نیست. بدون این، Tahoma در اندازه‌های کوچک ناخوانا می‌شود. */
+  function injectFont() {
+    try {
+      var tok = (location.pathname.split("/")[2] || "");
+      var face = function (w, file) {
+        return "@font-face{font-family:Vazirmatn;font-style:normal;font-weight:" + w +
+          ";src:url('/m/font/" + file + "?t=" + encodeURIComponent(tok) + "') format('truetype');font-display:swap}";
+      };
+      var st = document.createElement("style");
+      st.textContent = face(400, "regular.ttf") + face(500, "medium.ttf") + face(700, "bold.ttf");
+      document.head.appendChild(st);
+    } catch (e) { }
+  }
+
   function paint() {
     document.documentElement.className = (M.cfg.theme === "light") ? "" : "dark";
 
@@ -44,6 +60,7 @@
   }
 
   function init() {
+    injectFont();
     M.load();
     paint();
 

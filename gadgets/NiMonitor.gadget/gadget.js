@@ -13,6 +13,21 @@
   var gpuBroken = false;         /* کارت پشتیبانی نمی‌کند ⇒ یک‌بار خاموشِ نمایشی */
   var t0 = Date.now();
 
+  /* فونت فارسیِ وزیرمتن از خودِ میزبان (توکن در مسیر همین صفحه است) */
+  function injectFont() {
+    try {
+      var tok = (location.pathname.split("/")[2] || "");
+      var face = function (w, file) {
+        return "@font-face{font-family:Vazirmatn;font-style:normal;font-weight:" + w +
+          ";src:url('/m/font/" + file + "?t=" + encodeURIComponent(tok) + "') format('truetype');font-display:swap}";
+      };
+      var st = document.createElement("style");
+      st.textContent = face(400, "regular.ttf") + face(500, "medium.ttf") + face(700, "bold.ttf");
+      document.head.appendChild(st);
+      document.documentElement.style.setProperty("--ui", "Vazirmatn");
+    } catch (e) { }
+  }
+
   function rpc(fn, args) {
     try { return window.__ghRpc ? window.__ghRpc(fn, args || []) : null; }
     catch (e) { return null; }
@@ -187,6 +202,7 @@
     rows.ram = document.querySelector('.row[data-m="ram"]');
     rows.net = document.querySelector('.row[data-m="net"]');
 
+    injectFont();
     M.load();
     lastKey = M.key();
     applyTheme();
