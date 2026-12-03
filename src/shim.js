@@ -2489,8 +2489,11 @@
       "max-height:230px;overflow:auto;background:#ffffff;color:#101010;" +
       "border:1px solid #8a8a8a;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.22);" +
       "font:12px Tahoma,'Segoe UI',sans-serif;direction:ltr;padding:2px 0;";
+    /* ارتفاعِ واقعیِ لیست را حساب کن تا برای سلکت‌های نوارِ پایین، درست بالای
+       خودش باز شود (نه چسبیده به لبهٔ بالای پنجره). */
+    var listH = Math.min(230, sel.options.length * 21 + 6);
     var top = r.bottom + 2;
-    if (top + 200 > innerHeight) top = Math.max(2, r.top - 202);
+    if (top + listH > innerHeight) top = Math.max(2, r.top - listH - 2);
     box.style.left = Math.max(2, Math.min(r.left, innerWidth - Math.max(70, r.width) - 4)) + "px";
     box.style.top = top + "px";
     for (var i = 0; i < sel.options.length; i++) {
@@ -2529,7 +2532,9 @@
         var s = t && t.closest ? t.closest("select") : null;
                 if (!s) return;
                 if (s.disabled) return;   /* گجت خودش تا انتخاب عملیات غیرفعالش می‌کند */
-                if (s.closest("#gh-size")) return;
+                /* سلکت‌های نوارِ اندازه (مثل «شفافیت») هم همین لیست را می‌گیرند:
+                   پاپ‌آپِ بومیِ <select> در WebView2 ساخته نمی‌شود و کلیک،
+                   لیست را فوراً می‌بست («دراپ‌دان سریع بسته می‌شود»). */
         ev.preventDefault();
         ev.stopPropagation();
         openSelList(s);
