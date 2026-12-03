@@ -238,7 +238,10 @@
   }
   function sset(k, v) {
     memSettings[k] = v;
-    if (useRpc) rpc("settings.set", [String(k), v]); else send("settings.set", [String(k), v]);
+    /* rpc سنکرون است ⇒ نوشتن پیش از بسته‌شدنِ دیالوگ قطعاً می‌رسد. */
+    if (useRpc) rpc("settings.set", [String(k), v]);
+    else if (typeof window.__ghRpc === "function") { try { window.__ghRpc("settings.set", [String(k), v]); } catch (eSS) { send("settings.set", [String(k), v]); } }
+    else send("settings.set", [String(k), v]);
     if (memAll) memAll[k] = v;
     return true;
   }
@@ -1481,8 +1484,15 @@
         b.onmousedown = function (ev) {
           if (ev) { ev.preventDefault(); ev.stopPropagation(); }
           try {
-            if (key === "settings.ok") commitSkinSettings();
-            send(key, []);
+            if (key === "settings.ok") {
+              /* مهم: نوشتنِ اسکین‌ها ممکن است async باشد (send/IPC)؛ بستنِ
+                 فوریِ پنجره نوشتن‌های در راه را می‌کشد (TopFive10 فقط کلیدِ
+                 اول را ذخیره می‌کرد و بقیه گم می‌شد). ۲۰۰ms فرصت می‌دهیم. */
+              commitSkinSettings();
+              setTimeout(function () { send("settings.ok", []); }, 200);
+            } else {
+              send(key, []);
+            }
           } catch (e) { window.__gh_log("okbar", e); }
           return false;
         };
@@ -2309,6 +2319,40 @@
       setInterval(applyOpacity, 3000);
     }
   } catch (eO2) { }
+
+  /* ── سازگاریِ IE: عناصرِ نام‌دار مثل <select name="Az"> در IE متغیرِ
+     سراسری بودند (`Az.value`). در Blink فقط id سراسری می‌شود؛ نتیجه: اسکین‌هایی
+     مثل TopFive10 در SettingsClosing روی خط دوم TypeError می‌خوردند و فقط
+     کلیدِ اولشان ذخیره می‌شد («ستینگ‌ها اعمال نمی‌شود»). همان رفتار را برمی‌گردانیم. */
+  function ghExposeLegacyNames() {
+    try {
+      var els = document.querySelectorAll("[name]");
+      for (var i = 0; i < els.length; i++) {
+        var n = els[i].getAttribute("name");
+        if (!n || !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(n)) continue;
+        if (typeof window[n] === "undefined") {
+          try { window[n] = els[i]; } catch (eN) { }
+        }
+      }
+    } catch (eN2) { }
+  }
+  try {
+    ghExposeLegacyNames();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", ghExposeLegacyNames);
+    }
+  } catch (eN3) { }
+
+  /* میزبان بعد از بستنِ دیالوگ تنظیمات این را صدا می‌زند تا اسکین مقدارهای
+     تازه را بازبخواند (onSettingsClosed در خودِ گجت). */
+  try {
+    window.__ghSettingsClosed = function () {
+      try {
+        var f = (typeof Gadget !== "undefined" && (Gadget.onSettingsClosed || Gadget.onsettingsclosed)) || window.onSettingsClosed;
+        if (typeof f === "function") f();
+      } catch (e) { }
+    };
+  } catch (eO3) { }
 
   installCss();
   document.addEventListener("DOMContentLoaded", installCss);

@@ -1836,6 +1836,18 @@ impl App {
 
     // ---- بستن -----------------------------------------------------------
 
+    /// به صفحهٔ گجت خبر بده که دیالوگ تنظیماتش بسته شد. اسکین‌های
+    /// 8GadgetPack همه‌چیز را در `onSettingsClosed` بازمی‌خوانند (مثل
+    /// TopFive10: تغییرِ پس‌زمینه و بازهٔ به‌روزرسانی)؛ نبودنِ این رویداد
+    /// یعنی «هر چه در ستینگ عوض می‌کنم اعمال نمی‌شود».
+    fn notify_settings_closed(&mut self, id: &str) {
+        if let Some(w) = self.wins.get(&key_of(id, "main")) {
+            let _ = w.webview.evaluate_script(
+                "try{window.__ghSettingsClosed&&window.__ghSettingsClosed();}catch(e){}",
+            );
+        }
+    }
+
     fn close_key(&mut self, key: &str) {
         if let Some(win) = self.wins.remove(key) {
             if win.role == "main" {
@@ -2351,6 +2363,7 @@ impl App {
                 let role = astr(0);
                 if role == "settings" {
                     self.close_key(&key_of(id, "settings"));
+                    self.notify_settings_closed(id);
                 } else if role == "flyout" {
                     self.close_key(&key_of(id, "flyout"));
                 } else {
@@ -2394,6 +2407,7 @@ impl App {
                 self.oset.remove(id);
                 let k = key_of(id, "settings");
                 self.close_key(&k);
+                self.notify_settings_closed(id);
                 self.store.save();
                 let zp = self
                     .store
@@ -2423,6 +2437,7 @@ impl App {
                 }
                 let k = key_of(id, "settings");
                 self.close_key(&k);
+                self.notify_settings_closed(id);
                 if let Some(w) = self.wins.get_mut(&key_of(id, "main")) {
                     let _ = w.webview.evaluate_script("location.reload()");
                 }
