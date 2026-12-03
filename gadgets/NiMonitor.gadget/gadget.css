@@ -1,0 +1,153 @@
+/* NiMonitor — کارت مانیتور سیستم. تم از متغیرهای cfg.js می‌آید (روشن/تیره/مشکی).
+   اصول دیزاین: بدون transition:all، فقط transform/opacity انیمیت می‌شود،
+   کنتراست ≥۴.۵:۱، hover فقط با ماوس دقیق، prefers-reduced-motion محترم. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  -ms-user-select: none;
+  user-select: none;
+  font-family: Tahoma, "Segoe UI", "Iranian Sans", sans-serif;
+  cursor: default;
+}
+#wrap { position: relative; margin: 0; padding: 0; }
+
+#card {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--rad, 16px);
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad, 8px 9px);
+  gap: var(--gap, 6px);
+}
+
+/* ── سرصفحه ───────────────────────────────────────────────────────── */
+#hd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs, 10px);
+  line-height: 1;
+  color: var(--fg3);
+}
+#hd .dot {
+  width: 6px; height: 6px; border-radius: 3px; flex: 0 0 auto;
+  background: var(--live, #22c55e);
+  box-shadow: 0 0 0 2px var(--livesoft, rgba(34,197,94,.18));
+  transition: background 260ms linear, box-shadow 260ms linear;
+}
+#hd .dot.idle { background: var(--fg3); box-shadow: 0 0 0 2px var(--track); }
+#hd .ttl { font-weight: 700; color: var(--fg2); }
+#hd .sp { flex: 1 1 auto; }
+#hd .host {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: calc(var(--fs, 10px) - 0.5px);
+  color: var(--fg3);
+  direction: ltr;
+  max-width: 52%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── ردیف‌ها ───────────────────────────────────────────────────────── */
+#rows { display: flex; flex-direction: column; gap: var(--gap, 6px); }
+
+.row { display: flex; flex-direction: column; gap: 3px; }
+.row[hidden] { display: none; }
+
+.row .top { display: flex; align-items: center; gap: 6px; }
+.row .lb {
+  flex: 0 0 auto;
+  font-size: var(--fs, 10px);
+  font-weight: 700;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+.row .mid { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px; }
+.row .val {
+  flex: 0 0 auto;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: calc(var(--fs, 10px) + 1px);
+  font-weight: 700;
+  color: var(--fg);
+  direction: ltr;
+  white-space: nowrap;
+}
+.row .val.warn { color: var(--warn, #e5484d); }
+
+/* نوار: فقط transform عوض می‌شود (GPU-friendly) و در RTL از راست پر می‌شود */
+.row .track {
+  position: relative;
+  height: var(--barh, 4px);
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.row .track .fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: right center;
+  transform: scaleX(0);
+  border-radius: 999px;
+  background: var(--acc);
+  transition: transform 260ms cubic-bezier(.23, 1, .32, 1);
+}
+.row.nobar .track { display: none; }
+
+/* نوار ریزِ هسته‌ها (CPU): یک نوار باریک برای هر هسته، پرشده از راست */
+.coregrid { display: flex; gap: 2px; height: 4px; }
+.coregrid[hidden] { display: none; }
+.coregrid .cg {
+  flex: 1 1 0;
+  min-width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+.coregrid .cg i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 2px;
+  background: var(--acc);
+  opacity: .55;
+  transform-origin: right center;
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(.23, 1, .32, 1), opacity 260ms linear;
+}
+.coregrid .cg i.hi { opacity: 1; }
+
+/* شبکه: نرخ‌ها + نمودار */
+.rate {
+  display: flex; align-items: center; gap: 6px;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  font-size: calc(var(--fs, 10px) - 1px);
+  color: var(--fg2);
+  white-space: nowrap;
+}
+.rate b { font-weight: 700; color: var(--fg); }
+.rate.down b { color: var(--acc); }
+.spark { width: 100%; height: 13px; display: block; }
+.spark .line {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.spark .area { fill: var(--acc); opacity: .13; stroke: none; }
+#off { font-size: calc(var(--fs, 10px) - 0.5px); color: var(--fg3); padding: 4px 0; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .row .track .fill, .coregrid .cg i, #hd .dot { transition: none; }
+}

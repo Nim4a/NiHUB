@@ -140,6 +140,16 @@
         "interval": "3",
         "mod": "0"
       }
+    },
+    {
+      "id": "nimonitor",
+      "folder": "NiMonitor.gadget",
+      "name": "مانیتور سیستم",
+      "entry": "",
+      "w": 210,
+      "h": 150,
+      "pct": 100,
+      "settings": {}
     }
   ]
 }

@@ -21,6 +21,8 @@ fn find_windres() -> Option<PathBuf> {
 }
 
 fn main() {
+    println!("cargo:rustc-link-lib=iphlpapi");
+    println!("cargo:rustc-link-lib=pdh");
     /* آیکون + VERSIONINFO داخل exe: بدون این، ویندوز برای gadget_hub.exe یک
        آیکون پیش‌فرض نشان می‌دهد و نشان NiHUB فقط در سینی دیده می‌شد. */
     println!("cargo:rerun-if-changed=assets/app.rc");

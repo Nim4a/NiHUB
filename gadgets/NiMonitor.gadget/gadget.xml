@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gadget>
+	<name>مانیتور سیستم</name>
+	<namespace>nimonitor</namespace>
+	<version>1.0</version>
+	<author name="Hermes">
+	</author>
+	<copyright>2026</copyright>
+	<description>مانیتور پردازنده، کارت گرافیک، حافظه و شبکه — هر ماژول از تنظیمات قابل خاموش/روشن است و تم و اندازه قابل تغییر است.</description>
+	<icons>
+		<icon height="48" width="48" src="icon.png" />
+	</icons>
+	<hosts>
+		<host name="sidebar">
+			<base type="HTML" apiVersion="1.0.0.0" src="gadget.html" />
+			<permissions>Full</permissions>
+			<platform minPlatformVersion="1.0" />
+			<defaultImage src="icon.png" />
+			<autoscaleDPI>true</autoscaleDPI>
+		</host>
+	</hosts>
+</gadget>

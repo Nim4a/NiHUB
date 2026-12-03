@@ -708,6 +708,37 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
                 "mhz": p.mhz
             })
         }
+        /* نرخ شبکه (بایت/ثانیه) برای گجت‌های مانیتور */
+        "machine.net" => {
+            let (rx, tx, name) = win::net_rate();
+            json!({ "rx": rx, "tx": tx, "name": name })
+        }
+        /* آمار GPU از nvidia-smi (کش‌دار؛ خالی = کارت پشتیبانی نمی‌کند) */
+        "machine.gpu" => {
+            let g = win::gpu_stats();
+            let pdh_util = win::gpu_util();
+            if g.is_empty() {
+                Value::Null
+            } else {
+                let mut m = serde_json::Map::new();
+                let mut had_util = false;
+                for (k, v) in g {
+                    if k == "util" {
+                        let ok = v.parse::<f64>().is_ok();
+                        if ok { had_util = true; }
+                    }
+                    if let Ok(n) = v.parse::<f64>() {
+                        m.insert(k, json!(n));
+                    } else {
+                        m.insert(k, json!(v));
+                    }
+                }
+                if !had_util {
+                    m.insert("util".to_string(), json!(pdh_util.max(0.0)));
+                }
+                Value::Object(m)
+            }
+        }
         "sound" => { win::beep(); Value::Bool(true) }
         "log" => {
 

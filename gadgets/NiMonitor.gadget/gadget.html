@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>مانیتور سیستم</title>
+  <link rel="stylesheet" href="gadget.css" />
+  <script src="cfg.js" language="javascript"></script>
+  <script src="gadget.js" language="javascript"></script>
+</head>
+<body>
+  <div id="wrap">
+    <div id="card">
+      <div id="hd">
+        <span class="dot" id="live" title="داده زنده"></span>
+        <span class="ttl">مانیتور</span>
+        <span class="sp"></span>
+        <span class="host" id="host"></span>
+      </div>
+
+      <div id="rows">
+        <!-- پردازنده -->
+        <div class="row" data-m="cpu">
+          <div class="top">
+            <span class="lb">CPU</span>
+            <span class="mid rate" id="cpu-sub"></span>
+            <span class="val" id="cpu-val">—</span>
+          </div>
+          <div class="track"><i class="fill" id="cpu-fill"></i></div>
+          <!-- نوار ریزِ هر هسته: خط دوم تا شبیه «خط‌چین» نشود -->
+          <div class="coregrid" id="cores"></div>
+        </div>
+
+        <!-- کارت گرافیک -->
+        <div class="row" data-m="gpu">
+          <div class="top">
+            <span class="lb">GPU</span>
+            <span class="mid"><span class="rate" id="gpu-sub"></span></span>
+            <span class="val" id="gpu-val">—</span>
+          </div>
+          <div class="track"><i class="fill" id="gpu-fill"></i></div>
+        </div>
+
+        <!-- حافظه -->
+        <div class="row" data-m="ram">
+          <div class="top">
+            <span class="lb">RAM</span>
+            <span class="mid"><span class="rate" id="ram-sub"></span></span>
+            <span class="val" id="ram-val">—</span>
+          </div>
+          <div class="track"><i class="fill" id="ram-fill"></i></div>
+        </div>
+
+        <!-- شبکه -->
+        <div class="row nobar" data-m="net">
+          <div class="top">
+            <span class="lb">NET</span>
+            <span class="mid">
+              <span class="rate down" id="net-rx"></span>
+              <span class="rate" id="net-tx"></span>
+            </span>
+          </div>
+          <svg class="spark" id="spark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
+            <path class="area" id="spark-area" d=""></path>
+            <path class="line" id="spark-line" d=""></path>
+          </svg>
+        </div>
+      </div>
+
+      <div id="off" hidden>همهٔ ماژول‌ها خاموش‌اند — از تنظیمات روشن کن</div>
+    </div>
+  </div>
+</body>
+</html>

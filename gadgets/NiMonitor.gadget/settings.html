@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>تنظیمات مانیتور</title>
+  <link rel="stylesheet" href="settings.css" />
+  <script src="cfg.js" language="javascript"></script>
+  <script src="settings.js" language="javascript"></script>
+</head>
+<body>
+  <div id="panel">
+    <div class="hd">
+      <span class="ttl">مانیتور سیستم</span>
+      <span class="sp"></span>
+      <span class="hint">تغییرات بی‌درنگ اعمال می‌شوند</span>
+    </div>
+
+    <div class="sec">ماژول‌ها</div>
+    <div class="list" id="mods">
+      <div class="row" data-mod="cpu">
+        <span class="nm"><i class="sw sw-cpu"></i> پردازنده (CPU)</span>
+        <button class="tgl" role="switch" aria-checked="true" aria-label="پردازنده"><i></i></button>
+      </div>
+      <div class="row" data-mod="gpu">
+        <span class="nm"><i class="sw sw-gpu"></i> کارت گرافیک (GPU)</span>
+        <button class="tgl" role="switch" aria-checked="true" aria-label="کارت گرافیک"><i></i></button>
+      </div>
+      <div class="row" data-mod="ram">
+        <span class="nm"><i class="sw sw-ram"></i> حافظه (RAM)</span>
+        <button class="tgl" role="switch" aria-checked="true" aria-label="حافظه"><i></i></button>
+      </div>
+      <div class="row" data-mod="net">
+        <span class="nm"><i class="sw sw-net"></i> شبکه (NET)</span>
+        <button class="tgl" role="switch" aria-checked="true" aria-label="شبکه"><i></i></button>
+      </div>
+    </div>
+
+    <div class="sec">تم</div>
+    <div class="chips" id="themes">
+      <button class="chip on" data-theme="light">روشن</button>
+      <button class="chip" data-theme="dark">تیره</button>
+      <button class="chip" data-theme="oled">مشکی</button>
+    </div>
+
+    <div class="sec">رنگ لهجه</div>
+    <div class="chips" id="accents">
+      <button class="chip acc" data-accent="status"><i class="a4"></i>هر ماژول یک رنگ</button>
+      <button class="chip acc" data-accent="blue"><i class="a1"></i>آبی</button>
+      <button class="chip acc" data-accent="violet"><i class="a1 v"></i>بنفش</button>
+      <button class="chip acc" data-accent="teal"><i class="a1 t"></i>فیروزه‌ای</button>
+      <button class="chip acc" data-accent="amber"><i class="a1 m"></i>کهربایی</button>
+    </div>
+
+    <div class="sec">چیدمان</div>
+    <div class="chips" id="density">
+      <button class="chip" data-density="0">فشرده</button>
+      <button class="chip on" data-density="1">معمولی</button>
+      <button class="chip" data-density="2">جادار</button>
+    </div>
+
+    <div class="sec">به‌روزرسانی</div>
+    <div class="list">
+      <div class="row">
+        <span class="nm">هر چند ثانیه یک‌بار</span>
+        <select id="interval">
+          <option value="1">۱ ثانیه</option>
+          <option value="2">۲ ثانیه</option>
+          <option value="3">۳ ثانیه</option>
+          <option value="5">۵ ثانیه</option>
+          <option value="10">۱۰ ثانیه</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="nm">نوار ریزِ هسته‌های CPU</span>
+        <button class="tgl" id="percore" role="switch" aria-checked="true" aria-label="هسته‌ها"><i></i></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

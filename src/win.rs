@@ -2133,6 +2133,243 @@ unsafe extern "system" {
 }
 
 #[repr(C)]
+struct MibIfRow {
+    name: [u16; 256],
+    index: u32,
+    if_type: u32,
+    mtu: u32,
+    speed: u32,
+    phys_addr_len: u32,
+    phys_addr: [u8; 8],
+    admin_status: u32,
+    oper_status: u32,
+    last_change: u32,
+    in_octets: u32,
+    out_octets: u32,
+    in_ucast: u32,
+    in_nucast: u32,
+    in_discards: u32,
+    in_errors: u32,
+    in_unknown: u32,
+    out_ucast: u32,
+    out_nucast: u32,
+    out_discards: u32,
+    out_errors: u32,
+    out_qlen: u32,
+    descr_len: u32,
+    descr: [u8; 256],
+}
+
+unsafe extern "system" {
+    fn GetIfTable(tbl: *mut u8, size: *mut u32, order: i32) -> u32;
+}
+
+static NET_LAST: std::sync::OnceLock<std::sync::Mutex<(u64, u64, std::time::Instant)>> =
+    std::sync::OnceLock::new();
+
+/// نرخ شبکه (بایت بر ثانیه، ورودی/خروجی). روی این ماشین هر کارت فیزیکی چند
+/// «لایه» دارد (Native/Npcap/WFP/QoS) و همه همان شمارنده را گزارش می‌کنند، پس
+/// جمعِ خام ترافیک را چند برابر می‌کند؛ اینجا بر اساس نامِ گروه‌بندی می‌شود و
+/// در هر گروه **بیشترین** مقدار گرفته می‌شود، بعد گروه‌ها جمع می‌شوند.
+pub fn net_rate() -> (u64, u64, String) {
+    let mut groups: std::collections::HashMap<String, (u32, u32, u32, String)> =
+        std::collections::HashMap::new();
+    unsafe {
+        let mut size: u32 = 0;
+        GetIfTable(std::ptr::null_mut(), &mut size, 0);
+        if size == 0 {
+            return (0, 0, String::new());
+        }
+        let mut buf: Vec<u8> = vec![0; size as usize + 4096];
+        if GetIfTable(buf.as_mut_ptr(), &mut size, 0) != 0 {
+            return (0, 0, String::new());
+        }
+        let n = u32::from_ne_bytes([buf[0], buf[1], buf[2], buf[3]]) as usize;
+        let row_sz = std::mem::size_of::<MibIfRow>();
+        let base = buf.as_ptr().add(4);
+        for i in 0..n {
+            let off = i * row_sz;
+            if 4 + off + row_sz > buf.len() {
+                break;
+            }
+            let r = &*(base.add(off) as *const MibIfRow);
+            if r.if_type == 24 {
+                continue; /* loopback */
+            }
+            let dl = (r.descr_len as usize).min(256);
+            let descr = String::from_utf8_lossy(&r.descr[..dl]).trim().to_string();
+            if descr.is_empty() {
+                continue;
+            }
+            /* کلید گروه: بخش پیش از اولین «-» (لایه‌های Npcap/WFP/QoS همین‌طور جدا می‌شوند) */
+            let key = descr.split('-').next().unwrap_or(&descr).trim().to_string();
+            let e = groups
+                .entry(key)
+                .or_insert((0, 0, 0, descr.clone()));
+            if r.in_octets > e.0 {
+                e.0 = r.in_octets;
+            }
+            if r.out_octets > e.1 {
+                e.1 = r.out_octets;
+            }
+            if r.speed > e.2 {
+                e.2 = r.speed;
+                e.3 = descr.clone();
+            }
+        }
+    }
+    let (mut tin, mut tout) = (0u64, 0u64);
+    for (_, (i, o, _, _)) in groups.iter() {
+        tin += *i as u64;
+        tout += *o as u64;
+    }
+    let slot = NET_LAST.get_or_init(|| std::sync::Mutex::new((0, 0, std::time::Instant::now())));
+    let mut g = match slot.lock() {
+        Ok(x) => x,
+        Err(_) => return (0, 0, String::new()),
+    };
+    let (pi, po, pt) = *g;
+    let dt = pt.elapsed().as_secs_f64();
+    *g = (tin, tout, std::time::Instant::now());
+    if dt < 0.05 || pi == 0 || tin < pi {
+        return (0, 0, String::new());
+    }
+    let din = (tin - pi) as f64 / dt;
+    let dout = (tout - po) as f64 / dt;
+    /* نامِ کارتِ فعال: کلیدِ گروه (بدون لایه‌های Npcap/WFP/QoS)، تrimِ NUL و
+       کوتاه‌شده تا در گجت جا شود. */
+    let mut name = String::new();
+    let mut best = 0.0;
+    for (k, (i, o, _, _)) in groups.iter() {
+        let score = (*i as f64) + (*o as f64);
+        if score > best {
+            best = score;
+            let mut kk: String = k.chars().filter(|c| *c != '\u{0}').collect();
+            kk = kk.trim().to_string();
+            if kk.len() > 34 {
+                kk = kk.chars().take(32).collect::<String>() + "…";
+            }
+            name = kk;
+        }
+    }
+    (din as u64, dout as u64, name)
+}
+
+unsafe extern "system" {
+    fn PdhOpenQueryW(src: *const u16, ud: usize, q: *mut isize) -> u32;
+    fn PdhAddEnglishCounterW(q: isize, path: *const u16, ud: usize, c: *mut isize) -> u32;
+    fn PdhCollectQueryData(q: isize) -> u32;
+    fn PdhGetFormattedCounterArrayW(c: isize, fmt: u32, sz: *mut u32, cnt: *mut u32, buf: *mut u8) -> u32;
+    fn PdhCloseQuery(q: isize) -> u32;
+}
+
+static GPU_Q: std::sync::OnceLock<std::sync::Mutex<(isize, isize, bool)>> = std::sync::OnceLock::new();
+
+/// مصرف کلی GPU (٪) از شمارندهٔ «GPU Engine» — همان روشی که Task Manager جمع
+/// می‌زند: مجموع همهٔ موتورها (3D/Copy/Compute/VideoDecode...) و سقف ۱۰۰.
+pub fn gpu_util() -> f64 {
+    let slot = GPU_Q.get_or_init(|| std::sync::Mutex::new((0, 0, false)));
+    let mut g = match slot.lock() {
+        Ok(x) => x,
+        Err(_) => return 0.0,
+    };
+    unsafe {
+        if !g.2 {
+            let path: Vec<u16> = "\\GPU Engine(*)\\Utilization Percentage"
+                .encode_utf16()
+                .chain(std::iter::once(0))
+                .collect();
+            let mut q: isize = 0;
+            let mut c: isize = 0;
+            if PdhOpenQueryW(std::ptr::null(), 0, &mut q) != 0 {
+                return 0.0;
+            }
+            if PdhAddEnglishCounterW(q, path.as_ptr(), 0, &mut c) != 0 {
+                PdhCloseQuery(q);
+                return 0.0;
+            }
+            PdhCollectQueryData(q); /* نمونهٔ اول فقط برای شروعِ دیف */
+            *g = (q, c, true);
+            return 0.0;
+        }
+        let (q, c, _) = *g;
+        if PdhCollectQueryData(q) != 0 {
+            return 0.0;
+        }
+        let mut sz: u32 = 0;
+        let mut cnt: u32 = 0;
+        let mut rc = PdhGetFormattedCounterArrayW(c, 0x0000_0200, &mut sz, &mut cnt, std::ptr::null_mut());
+        /* PDH_MORE_DATA = 0x800007D2 — با اندازهٔ درست دوباره */
+        if rc == 0 || sz == 0 {
+            return 0.0;
+        }
+        let mut buf: Vec<u8> = vec![0; sz as usize + 64];
+        rc = PdhGetFormattedCounterArrayW(c, 0x0000_0200, &mut sz, &mut cnt, buf.as_mut_ptr());
+        if rc != 0 {
+            return 0.0;
+        }
+        let mut sum = 0.0f64;
+        for i in 0..cnt as usize {
+            /* PDH_FMT_COUNTERVALUE_ITEM_W: LPWSTR(8) + PDH_FMT_COUNTERVALUE(16) */
+            let off = i * 24;
+            if off + 24 > buf.len() {
+                break;
+            }
+            let v = *(buf.as_ptr().add(off + 16) as *const f64);
+            if v.is_finite() && v > 0.0 {
+                sum += v;
+            }
+        }
+        sum.min(100.0)
+    }
+}
+
+static GPU_CACHE: std::sync::OnceLock<std::sync::Mutex<(std::time::Instant, Vec<(String, String)>)>> =
+    std::sync::OnceLock::new();
+
+/// آمار GPU از nvidia-smi (کش ۱٫۵ ثانیه‌ای — هر فراخوانی یک پروسه است).
+/// خروجی: وکتور جفت‌های (کلید، مقدار) برای GPU صفر. اگر nvidia-smi نبود، خالی.
+pub fn gpu_stats() -> Vec<(String, String)> {
+    let slot = GPU_CACHE
+        .get_or_init(|| std::sync::Mutex::new((std::time::Instant::now() - std::time::Duration::from_secs(9), Vec::new())));
+    if let Ok(g) = slot.lock() {
+        if g.0.elapsed().as_millis() < 1500 {
+            return g.1.clone();
+        }
+    }
+    let mut out: Vec<(String, String)> = Vec::new();
+    if let Ok(o) = std::process::Command::new("nvidia-smi")
+        .args([
+            "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu",
+            "--format=csv,noheader,nounits",
+        ])
+        .creation_flags(0x0800_0000) /* CREATE_NO_WINDOW */
+        .output()
+    {
+        if o.status.success() {
+            let t = String::from_utf8_lossy(&o.stdout);
+            let line = t.lines().next().unwrap_or("");
+            let f: Vec<&str> = line.split(',').map(|x| x.trim()).collect();
+            if f.len() >= 5 {
+                for (k, v) in [
+                    ("name", f[0]),
+                    ("util", f[1]),
+                    ("memUsedMB", f[2]),
+                    ("memTotalMB", f[3]),
+                    ("tempC", f[4]),
+                ] {
+                    out.push((k.to_string(), v.to_string()));
+                }
+            }
+        }
+    }
+    if let Ok(mut g) = slot.lock() {
+        *g = (std::time::Instant::now(), out.clone());
+    }
+    out
+}
+
+#[repr(C)]
 struct LastInputInfoRaw {
     cb_size: u32,
     dw_time: u32,
