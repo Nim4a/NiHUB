@@ -1,155 +1,165 @@
 {
-  "version": 1,
-  "note": "مجموعهٔ گجت‌های پیش‌فرض NiHUB — در اولین اجرا خودکار نصب و فعال می‌شوند.",
-  "gadgets": [
-    {
-      "id": "All_CPU_Meter",
-      "folder": "All_CPU_Meter.gadget",
-      "name": "All CPU Meter",
-      "entry": "",
-      "w": 130,
-      "h": 220,
-      "pct": 110,
-      "settings": {}
-    },
-    {
-      "id": "Drives_Meter",
-      "folder": "Drives_Meter.gadget",
-      "name": "Drives Meter",
-      "entry": "",
-      "w": 130,
-      "h": 102,
-      "pct": 85,
-      "settings": {}
-    },
-    {
-      "id": "1327-autoshutdown-gadgetsrevived-com",
-      "folder": "1327_autoshutdown_gadgetsrevived.com.gadget",
-      "name": "AutoShutdown",
-      "entry": "gadget.html",
-      "w": 130,
-      "h": 70,
-      "pct": 120,
-      "settings": {
-        "CurrSkin": 37,
-        "chkButton": "ButtonSet=Five_S"
-      }
-    },
-    {
-      "id": "audiooutput",
-      "folder": "AudioOutput.gadget",
-      "name": "AudioOutput",
-      "entry": "",
-      "w": 211,
-      "h": 104,
-      "pct": 120,
-      "settings": {
-        "poll": "2",
-        "theme": "glass",
-        "size": "medium",
-        "accent": "",
-        "radius": "12",
-        "border": ""
-      }
-    },
-    {
-      "id": "sounddeck",
-      "folder": "SoundDeck.gadget",
-      "name": "SoundDeck",
-      "entry": "",
-      "w": 312,
-      "h": 108,
-      "pct": 85,
-      "settings": {
-        "accent": "white",
-        "size": "normal",
-        "restore": "1",
-        "theme": "glass",
-        "step": "5",
-        "radius": "16",
-        "showMic": "1"
-      }
-    },
-    {
-      "id": "customcalendar",
-      "folder": "CustomCalendar.gadget",
-      "name": "Custom Calendar",
-      "entry": "",
-      "w": 130,
-      "h": 141,
-      "pct": 75,
-      "settings": {}
-    },
-    {
-      "id": "ipinfo",
-      "folder": "IP.Gadget",
-      "name": "IP Info",
-      "entry": "",
-      "w": 300,
-      "h": 150,
-      "pct": 80,
-      "settings": {}
-    },
-    {
-      "id": "shamsi",
-      "folder": "ShamsiCalendar.gadget",
-      "name": "تقویم شمسی",
-      "entry": "",
-      "w": 170,
-      "h": 170,
-      "pct": 95,
-      "settings": {
-        "bg": "1",
-        "radius": "30",
-        "opacity": "120",
-        "accent": "amber"
-      }
-    },
-    {
-      "id": "1480-monitoroff-gadgetsrevived-com",
-      "folder": "1480_monitoroff_gadgetsrevived.com.gadget",
-      "name": "Monitor Off",
-      "entry": "run.html",
-      "w": 200,
-      "h": 200,
-      "pct": 135,
-      "settings": {}
-    },
-    {
-      "id": "niclip",
-      "folder": "NiClip.gadget",
-      "name": "کلیپ‌بورد",
-      "entry": "",
-      "w": 0,
-      "h": 0,
-      "pct": 140,
-      "settings": {
-        "acc": "2",
-        "bg": "0"
-      }
-    },
-    {
-      "id": "topfive10",
-      "folder": "TopFive10.gadget",
-      "name": "Top 5",
-      "entry": "gadget.html",
-      "w": 164,
-      "h": 134,
-      "pct": 115,
-      "settings": {
-        "interval": "3",
-        "mod": "0"
-      }
-    },
-    {
-      "id": "nimonitor",
-      "folder": "NiMonitor.gadget",
-      "name": "مانیتور سیستم",
-      "entry": "",
-      "w": 210,
-      "h": 150,
-      "pct": 100,
-      "settings": {}
-    }
-  ]
+ "version": 1,
+ "note": "مجموعهٔ گجت‌های پیش‌فرض NiHUB — در اولین اجرا خودکار نصب و فعال می‌شوند.",
+ "gadgets": [
+  {
+   "id": "All_CPU_Meter",
+   "folder": "All_CPU_Meter.gadget",
+   "name": "All CPU Meter",
+   "entry": "",
+   "w": 130,
+   "h": 220,
+   "pct": 110,
+   "settings": {}
+  },
+  {
+   "id": "Drives_Meter",
+   "folder": "Drives_Meter.gadget",
+   "name": "Drives Meter",
+   "entry": "",
+   "w": 130,
+   "h": 102,
+   "pct": 85,
+   "settings": {}
+  },
+  {
+   "id": "1327-autoshutdown-gadgetsrevived-com",
+   "folder": "1327_autoshutdown_gadgetsrevived.com.gadget",
+   "name": "AutoShutdown",
+   "entry": "gadget.html",
+   "w": 130,
+   "h": 70,
+   "pct": 120,
+   "settings": {
+    "CurrSkin": 37,
+    "chkButton": "ButtonSet=Five_S"
+   }
+  },
+  {
+   "id": "audiooutput",
+   "folder": "AudioOutput.gadget",
+   "name": "AudioOutput",
+   "entry": "",
+   "w": 211,
+   "h": 104,
+   "pct": 120,
+   "settings": {
+    "poll": "2",
+    "theme": "glass",
+    "size": "medium",
+    "accent": "",
+    "radius": "12",
+    "border": ""
+   }
+  },
+  {
+   "id": "sounddeck",
+   "folder": "SoundDeck.gadget",
+   "name": "SoundDeck",
+   "entry": "",
+   "w": 312,
+   "h": 108,
+   "pct": 85,
+   "settings": {
+    "accent": "white",
+    "size": "normal",
+    "restore": "1",
+    "theme": "glass",
+    "step": "5",
+    "radius": "16",
+    "showMic": "1"
+   }
+  },
+  {
+   "id": "customcalendar",
+   "folder": "CustomCalendar.gadget",
+   "name": "Calendar",
+   "entry": "",
+   "w": 170,
+   "h": 170,
+   "pct": 100,
+   "settings": {}
+  },
+  {
+   "id": "ipinfo",
+   "folder": "IP.Gadget",
+   "name": "IP Info",
+   "entry": "",
+   "w": 300,
+   "h": 150,
+   "pct": 80,
+   "settings": {}
+  },
+  {
+   "id": "shamsi",
+   "folder": "ShamsiCalendar.gadget",
+   "name": "تقویم شمسی",
+   "entry": "",
+   "w": 170,
+   "h": 170,
+   "pct": 95,
+   "settings": {
+    "bg": "1",
+    "radius": "30",
+    "opacity": "120",
+    "accent": "amber"
+   }
+  },
+  {
+   "id": "1480-monitoroff-gadgetsrevived-com",
+   "folder": "1480_monitoroff_gadgetsrevived.com.gadget",
+   "name": "Monitor Off",
+   "entry": "run.html",
+   "w": 200,
+   "h": 200,
+   "pct": 135,
+   "settings": {}
+  },
+  {
+   "id": "niclip",
+   "folder": "NiClip.gadget",
+   "name": "کلیپ‌بورد",
+   "entry": "",
+   "w": 0,
+   "h": 0,
+   "pct": 140,
+   "settings": {
+    "acc": "2",
+    "bg": "0"
+   }
+  },
+  {
+   "id": "topfive10",
+   "folder": "TopFive10.gadget",
+   "name": "Top 5",
+   "entry": "gadget.html",
+   "w": 164,
+   "h": 134,
+   "pct": 115,
+   "settings": {
+    "interval": "3",
+    "mod": "0"
+   }
+  },
+  {
+   "id": "nimonitor",
+   "folder": "NiMonitor.gadget",
+   "name": "مانیتور سیستم",
+   "entry": "",
+   "w": 210,
+   "h": 150,
+   "pct": 100,
+   "settings": {}
+  },
+  {
+   "id": "displayoff",
+   "folder": "DisplayOff.gadget",
+   "name": "Display Off",
+   "entry": "",
+   "w": 170,
+   "h": 149,
+   "pct": 100,
+   "settings": {}
+  }
+ ]
 }

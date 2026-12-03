@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Display Off</title>
+  <link rel="stylesheet" href="gadget.css" />
+  <script src="cfg.js" language="javascript"></script>
+  <script src="gadget.js" language="javascript"></script>
+</head>
+<body>
+  <div id="wrap">
+    <div id="card">
+      <button id="power" title="Turn the display off" aria-label="Turn the display off">
+        <svg class="ring" viewBox="0 0 72 72" aria-hidden="true">
+          <circle class="rbg" cx="36" cy="36" r="33"></circle>
+          <circle class="rfg" id="rfg" cx="36" cy="36" r="33"></circle>
+        </svg>
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3.2v8.4"></path>
+          <path d="M6.7 6.4a8 8 0 1 0 10.6 0"></path>
+        </svg>
+      </button>
+
+      <div class="ttl" id="ttl">Display off</div>
+      <div class="sub" id="sub">click to turn off</div>
+
+      <div id="chips">
+        <button class="chip" data-min="5">5m</button>
+        <button class="chip" data-min="15">15m</button>
+        <button class="chip" data-min="30">30m</button>
+        <button class="chip" data-min="60">60m</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

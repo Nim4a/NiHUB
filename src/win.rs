@@ -851,6 +851,40 @@ pub fn pick_folder() -> Option<String> {
 
 /* -------------------------------- shell -------------------------------- */
 
+/// خاموش‌کردنِ نمایشگر (مثل کلیدِ پاورِ مانیتور): با هر حرکت ماوس/کلید روشن
+/// می‌شود. همان کاری که گجت‌های سایدبار با nircmd می‌کردند، اما بدونِ پروسهٔ
+/// جدا: پیامِ WM_SYSCOMMAND/SC_MONITORPOWER به همهٔ پنجره‌ها فرستاده می‌شود.
+pub fn display_off() {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SendMessageTimeoutW(
+            hwnd: isize,
+            msg: u32,
+            wparam: usize,
+            lparam: isize,
+            flags: u32,
+            timeout: u32,
+            out: *mut usize,
+        ) -> isize;
+    }
+    const WM_SYSCOMMAND: u32 = 0x0112;
+    const SC_MONITORPOWER: usize = 0xF170;
+    const HWND_BROADCAST: isize = 0xFFFF;
+    const SMTO_ABORTIFHUNG: u32 = 0x0002;
+    unsafe {
+        let mut out: usize = 0;
+        let _ = SendMessageTimeoutW(
+            HWND_BROADCAST,
+            WM_SYSCOMMAND,
+            SC_MONITORPOWER,
+            2, /* 2 = خاموش */
+            SMTO_ABORTIFHUNG,
+            1000,
+            &mut out,
+        );
+    }
+}
+
 pub fn shell_open(path: &str, explore: bool) {
     unsafe {
         let op = wide(if explore { "explore" } else { "open" });

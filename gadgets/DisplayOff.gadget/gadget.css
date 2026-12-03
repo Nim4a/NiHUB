@@ -1,0 +1,119 @@
+/* Display Off — flat, high-contrast utility card (design-system: dark + red
+   destructive accent, one large touch target, 150-200ms ease transitions). */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  -ms-user-select: none;
+  user-select: none;
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  cursor: default;
+}
+
+#wrap { position: relative; }
+
+#card {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: var(--rad);
+  background: var(--bg);
+  overflow: hidden;
+  text-align: center;
+  padding-top: 13px;
+  transition: background .18s cubic-bezier(.23, 1, .32, 1);
+}
+
+/* ── کلیدِ اصلی: دایرهٔ ۶۶px با حلقهٔ پیشرفتِ تایمر ─────────────────── */
+#power {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--acc);
+  cursor: pointer;
+  display: block;
+  transition: transform .16s cubic-bezier(.23, 1, .32, 1), background .16s ease;
+}
+#power:hover { background: var(--accSoft); }
+#power:active { transform: scale(.96); }
+#power:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+#power .glyph {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 30px; height: 30px;
+  transform: translate(-50%, -50%);
+  display: block;
+}
+
+#power .ring {
+  position: absolute;
+  inset: 0;
+  width: 66px; height: 66px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+#power .ring circle { fill: none; stroke-width: 2.5; }
+#power .ring .rbg { stroke: transparent; }
+#power .ring .rfg {
+  stroke: var(--acc);
+  stroke-linecap: round;
+  stroke-dasharray: 207.3;      /* 2πr, r = 33 */
+  stroke-dashoffset: 207.3;     /* پنهان تا وقتی تایمر روشن شود */
+  transition: stroke-dashoffset .5s linear;
+}
+#card.timing #power .ring .rbg { stroke: var(--soft); }
+
+.ttl {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1;
+}
+.sub {
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--fg2);
+  line-height: 1;
+  min-height: 11px;
+}
+#card.timing .sub { color: var(--acc); font-variant-numeric: tabular-nums; }
+
+/* ── چیپ‌های تایمر ─────────────────────────────────────────────────── */
+#chips {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 11px;
+  padding: 0 10px;
+}
+.chip {
+  flex: 0 0 auto;
+  min-width: 30px;
+  height: 21px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--fg2);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .12s ease;
+}
+.chip:hover { background: var(--hover); color: var(--fg); }
+.chip:active { transform: scale(.96); }
+.chip.on { background: var(--accSoft); color: var(--acc); font-weight: 600; }
+#card.timing .chip:not(.on) { opacity: .45; }
+.chip.cancel { color: var(--acc); background: var(--accSoft); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  #power, .chip { transition-duration: 0ms; }
+  #power:active, .chip:active { transform: none; }
+}

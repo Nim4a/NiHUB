@@ -613,6 +613,11 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
         "net.computer" => Value::String(std::env::var("COMPUTERNAME").unwrap_or_else(|_| "PC".into())),
         "net.user" => Value::String(std::env::var("USERNAME").unwrap_or_else(|_| "user".into())),
         "net.domain" => Value::String(std::env::var("USERDOMAIN").unwrap_or_else(|_| ".".into())),
+        /* نمایشگر را خاموش کن (با هر ورودی روشن می‌شود). */
+        "display.off" => {
+            win::display_off();
+            Value::Bool(true)
+        }
         "machine.os" => Value::String(win::os_version()),
         /* یک اسنپ‌شات از همهٔ Win32_* هایی که فلای‌اوت‌های سایدبار می‌پرسند.
            بدون این، هر فیلدی که شیم پاسخ نمی‌داد در فلای‌اوت به‌صورت

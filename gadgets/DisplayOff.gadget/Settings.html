@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Display Off — Settings</title>
+<link rel="stylesheet" href="settings.css">
+<script src="cfg.js" language="javascript"></script>
+<script src="settings.js" language="javascript"></script>
+</head>
+<body onload="settingsInit()">
+  <div id="sBox">
+    <div class="sRow">
+      <span class="sLab">Accent colour</span>
+      <select id="sAccent" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Theme</span>
+      <select id="sTheme" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Corner radius</span>
+      <select id="sRadius" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow">
+      <span class="sLab">Opacity</span>
+      <select id="sOpacity" class="sSel" onchange="settingsChange()"></select>
+    </div>
+    <div class="sRow sRowPrev">
+      <span class="sLab">Preview</span>
+      <span id="sPrev" class="sPrev"></span>
+    </div>
+    <!-- room for the two host-injected bars (size 30px + confirm 30px) -->
+    <div id="barspace"></div>
+  </div>
+</body>
+</html>
