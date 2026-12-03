@@ -4,16 +4,55 @@
 html, body { width:100%; height:100%; margin:0; padding:0; background:transparent; overflow:hidden;
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
 #frame { position:relative; width:200px; height:112px; border-radius:var(--rad,14px);
-  background:var(--bg, rgba(11,11,18,.92));
+  background:transparent;
   box-shadow: inset 0 0 0 1px var(--edge, rgba(34,225,255,.35)), 0 6px 22px rgba(0,0,0,.45);
-  overflow:hidden; }
+  overflow:hidden; perspective:420px; }
+/* لایهٔ پس‌زمینه: همهٔ افکت‌ها این‌جاست و شفافیت فقط روی این می‌خورد
+   (متن شارپ می‌ماند: همان قانونِ بقیهٔ گجت‌ها). */
+#bgwrap { position:absolute; inset:0; overflow:hidden; border-radius:inherit;
+  background:var(--bgFull, rgb(11,11,18)); opacity:var(--alpha,1); }
+#bgc { position:absolute; inset:0; width:100%; height:100%; display:block; }
+/* گریدِ پرسپکتیویِ کف (سه‌بعدی) — فقط transform انیمیت می‌شود (GPU) */
+#floor {
+  position:absolute; left:-70%; right:-70%; bottom:-52%; height:170%;
+  background-image:
+    linear-gradient(to right, var(--accLine, rgba(34,225,255,.55)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accLine2, rgba(34,225,255,.38)) 1px, transparent 1px);
+  background-size:26px 26px;
+  transform: rotateX(74deg);
+  transform-origin: 50% 100%;
+  opacity:.55; pointer-events:none;
+}
+@keyframes flo { from { transform: rotateX(74deg) translateY(0); } to { transform: rotateX(74deg) translateY(26px); } }
+/* وینیت + خش‌وخطِ کهنه + غبار */
+#vig { position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 34%, rgba(0,0,0,.62) 100%),
+              linear-gradient(180deg, rgba(255,255,255,.06), transparent 32%),
+              /* لکه‌های «کثیف»ِ صفحه: دو هالهٔ بی‌رنگ + یک ته‌رنگِ زردِ کهنه */
+              radial-gradient(38% 30% at 18% 78%, rgba(255,214,140,.055), transparent 70%),
+              radial-gradient(46% 34% at 82% 18%, rgba(120,190,255,.05), transparent 72%),
+              radial-gradient(70% 55% at 50% 108%, var(--accFaint, rgba(34,225,255,.13)), transparent 70%); }
+#scratches, #dust { position:absolute; inset:0; pointer-events:none; }
+#scratches i { position:absolute; display:block; background:rgba(255,255,255,.22); }
+#scratches i:nth-child(1) { left:14%; top:-6%; width:1px; height:118%; transform:rotate(9deg); }
+#scratches i:nth-child(2) { left:71%; top:-4%; width:1px; height:112%; transform:rotate(-7deg); background:rgba(255,255,255,.15); }
+#scratches i:nth-child(3) { left:37%; top:64%; width:34%; height:1px; transform:rotate(-2deg); background:rgba(255,255,255,.13); }
+#scratches i:nth-child(4) { left:6%; top:41%; width:22%; height:1px; transform:rotate(3deg); background:rgba(0,0,0,.35); }
+#dust i { position:absolute; width:2px; height:2px; background:rgba(235,245,255,.55); box-shadow:0 0 2px rgba(255,255,255,.25); }
+#dust i:nth-child(1) { left:22%; top:31%; width:3px; height:1px; } #dust i:nth-child(2) { left:64%; top:22%; opacity:.6; }
+#dust i:nth-child(3) { left:47%; top:73%; opacity:.7; } #dust i:nth-child(4) { left:81%; top:58%; opacity:.5; }
+#dust i:nth-child(5) { left:12%; top:82%; opacity:.45; } #dust i:nth-child(6) { left:57%; top:44%; opacity:.35; }
 #grid { position:absolute; inset:0; pointer-events:none; opacity:.3;
   background: repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px); }
 #scan { position:absolute; left:0; right:0; top:-30%; height:30%; pointer-events:none; opacity:.5;
   background:linear-gradient(180deg, transparent, var(--accFaint, rgba(34,225,255,.14)), transparent);
   animation: sweep 5.5s linear infinite; }
 @keyframes sweep { to { transform: translateY(430%); } }
-#card { position:absolute; inset:0; padding:7px 10px 6px; display:flex; flex-direction:column; }
+#card { position:absolute; inset:0; padding:7px 10px 6px; display:flex; flex-direction:column;
+  transform-style: preserve-3d; will-change: transform; }
+#timeRow { transform: translateZ(16px); }
+#top { transform: translateZ(9px); }
+#bot { transform: translateZ(7px); }
 #top { display:flex; align-items:center; gap:6px; font-family:Consolas,monospace; font-size:9px;
   letter-spacing:.18em; color:var(--fg2,#a8b3c6); }
 #top .sp { flex:1; }
@@ -24,16 +63,29 @@ html, body { width:100%; height:100%; margin:0; padding:0; background:transparen
 #timeRow { flex:1; min-width:0; display:flex; align-items:center; justify-content:center;
   font-family:Bahnschrift,"Segoe UI Variable Display",Consolas,monospace; font-weight:300;
   font-variant-numeric:tabular-nums; color:var(--acc,#22E1FF);
-  text-shadow:0 0 10px var(--accGlow, rgba(34,225,255,.55)), 0 0 34px var(--accFaint, rgba(34,225,255,.22));
+  text-shadow:-1px 0 rgba(255,0,90,.30), 1px 0 rgba(0,190,255,.30),
+    0 0 10px var(--accGlow, rgba(34,225,255,.55)), 0 0 34px var(--accFaint, rgba(34,225,255,.22));
   line-height:1; margin-top:-2px; }
 #hh, #mm, #colon { font-size:46px; }
 #colon { margin:0 1px; }
 #colon.blink { opacity:.18; }
 #ss { font-size:18px; margin:8px 0 0 5px; color:#FF57DC; text-shadow:0 0 10px rgba(255,59,212,.75), 0 0 26px rgba(255,59,212,.3);
   font-variant-numeric:tabular-nums; }
-#bot { display:flex; align-items:center; justify-content:center; font-size:12px; direction:rtl; color:var(--fg2,#dbe4f6); font-weight:500; letter-spacing:.01em; }
+#bot { display:flex; align-items:center; justify-content:center; font-size:13px; direction:rtl; color:var(--fg2,#dbe4f6); font-weight:500; letter-spacing:.01em; }
 @keyframes glitch { 0%,100%{transform:translate(0,0);filter:none;} 12%{transform:translate(-1.5px,.5px);}
   28%{transform:translate(1.5px,-.5px);} 44%{transform:translate(-1px,0);}
   60%{transform:translate(1px,0);filter:hue-rotate(18deg);} }
 #timeRow.glitch { animation: glitch 190ms steps(2,end) 1; }
-@media (prefers-reduced-motion: reduce) { #scan,.dot,#colon.blink,#timeRow.glitch { animation:none !important; } }
+@media (prefers-reduced-motion: reduce) { #scan,.dot,#colon.blink,#timeRow.glitch,#floor { animation:none !important; } }
+
+/* شدتِ افکت (از تنظیمات): ۰ خاموش، ۱ کم/ساکن، ۲ پر */
+body.fx0 #bgc, body.fx0 #floor, body.fx0 #scan, body.fx0 #scratches { display:none; }
+body.fx2 #floor { animation: flo 3.4s linear infinite; }
+
+/* خطِ افقِ گرید (ته‌رنگِ نئون) — همان حسِ عمقِ سایبرپانک */
+#floor::after {
+  content:""; position:absolute; left:0; right:0; top:0; height:2px;
+  background:var(--accLine, rgba(34,225,255,.55));
+  box-shadow:0 0 12px 2px var(--accGlow, rgba(34,225,255,.55));
+  opacity:.9;
+}

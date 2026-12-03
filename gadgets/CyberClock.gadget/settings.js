@@ -30,6 +30,8 @@
     opts($("sSecs"), [["1", "بله"], ["0", "خیر"]]);
     opts($("sDate"), [["1", "بله"], ["0", "خیر"]]);
     opts($("sGlow"), [["1", "پر"], ["0", "ملایم"]]);
+    opts($("sFx"), [["2", "پر (متحرک)"], ["1", "کم (ساکن)"], ["0", "خاموش"]]);
+    opts($("sTilt"), [["1", "بله"], ["0", "خیر"]]);
     opts($("sOpacity"), [["255", "۱۰۰٪"], ["235", "۹۲٪"], ["220", "۸۶٪"], ["180", "۷۱٪"], ["120", "۴۷٪"], ["60", "۲۴٪"]]);
     opts($("sRadius"), [["0", "تیز"], ["8", "۸"], ["14", "۱۴"], ["22", "۲۲"], ["34", "گرد"]]);
     $("sAccent").value = cfg.accent; $("sBg").value = cfg.bg;
@@ -50,6 +52,8 @@
     C.set("secs", parseInt($("sSecs").value, 10));
     C.set("date", parseInt($("sDate").value, 10));
     C.set("glow", parseInt($("sGlow").value, 10));
+    C.set("fx", parseInt($("sFx").value, 10));
+    C.set("tilt3d", parseInt($("sTilt").value, 10));
     C.set("opacity", parseInt($("sOpacity").value, 10));
     C.set("radius", parseInt($("sRadius").value, 10));
     preview();

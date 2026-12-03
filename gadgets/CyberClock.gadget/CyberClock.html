@@ -5,12 +5,20 @@
   <title>Cyber Clock</title>
   <link rel="stylesheet" href="gadget.css" />
   <script src="cfg.js" language="javascript"></script>
+  <script src="bg.js" language="javascript"></script>
   <script src="gadget.js" language="javascript"></script>
 </head>
 <body>
   <div id="frame">
-    <div id="scan"></div>
-    <div id="grid"></div>
+    <div id="bgwrap">
+      <canvas id="bgc"></canvas>
+      <div id="floor"></div>
+      <div id="scan"></div>
+      <div id="scratches"><i></i><i></i><i></i><i></i></div>
+      <div id="dust"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="vig"></div>
+      <div id="grid"></div>
+    </div>
     <div id="card">
       <div id="top">
         <span class="dot" id="dot"></span>

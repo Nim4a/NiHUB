@@ -29,6 +29,20 @@
     r.setProperty("--edge", p.edge);
     r.setProperty("--fg2", p.fg2);
     r.setProperty("--fg3", p.fg3);
+    r.setProperty("--bgFull", p.bgFull);      /* رنگِ کاملِ پس‌زمینه */
+    r.setProperty("--alpha", p.alpha);        /* شفافیت فقط روی لایهٔ پس‌زمینه */
+    r.setProperty("--accLine", p.accLine);
+  }
+
+  /* افکتِ «کهنه و خراب» + حالتِ سه‌بعدی */
+  function applyFx() {
+    var fx = parseInt(cfg.fx, 10); if (isNaN(fx)) fx = 2;
+    document.body.className = "fx" + fx;
+    try {
+      GrungeBg.setColors(C.palette());
+      GrungeBg.setMode(fx);
+      GrungeBg.setTilt(fx > 0 && parseInt(cfg.tilt3d, 10) === 1);
+    } catch (e) { }
   }
   function paint() {
     var now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds(), ampm = "";
@@ -48,7 +62,8 @@
     f.style.height = Math.round(p.size * 0.56 * pct) + "px";
     var big = Math.round(46 * pct) + "px";
     $("hh").style.fontSize = big; $("mm").style.fontSize = big; $("colon").style.fontSize = big;
-    $("ss").style.fontSize = Math.round(17 * pct) + "px";
+    $("ss").style.fontSize = Math.round(18 * pct) + "px";
+    applyFx();
     paint();
   }
   function tick() {
@@ -64,7 +79,9 @@
     }, wait);
   }
   function boot() {
-    C.load(); lastKey = C.key(); render();
+    C.load(); lastKey = C.key();
+    try { GrungeBg.init($("bgc")); } catch (e) { }
+    render();
     setInterval(tick, 500);
     scheduleGlitch();
     window.addEventListener("focus", function () { try { C.load(); render(); } catch (e) { } });
