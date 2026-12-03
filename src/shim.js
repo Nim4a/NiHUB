@@ -1680,16 +1680,38 @@
         window.__ghSizeReports = (window.__ghSizeReports || 0) + 1;
         /* دیالوگ ستینگ بعد از «Advanced Options» بلند می‌شود؛ نخستین اندازه-
            گیری فقط یک‌بار است، پس تغییر محتوا باید دوباره گزارش شود (با سقف). */
-        if (window.__ghSizeReports === 1) {
+        /* این بلوک برای **همهٔ نقش‌ها** لازم است، نه فقط ستینگ: گجت‌هایی مثل
+           تقویم با کلیک پنل باز می‌کنند و باید دوباره اندازه بگیرند. قبلاً داخل
+           شرطِ `__ghSizeReports === 1` بود و برای نقش main هیچ‌وقت نصب نمی‌شد
+           (شمارنده‌ها در مسیر main افزایش نمی‌یابند) ⇒ پنجره هیچ‌وقت بزرگ نمی‌شد
+           و پنلِ تقویم بریده می‌ماند. نصب یک‌باره با نگهبان. */
+        if (!window.__ghRelisten) {
+          window.__ghRelisten = 1;
           try {
             var __ghRe = function () {
-              if ((window.__ghSizeReports || 0) > 9) return;
+              /* تعاملِ کاربر بودجهٔ تازهٔ اندازه‌گیری می‌گیرد. بدون این ریست،
+                 سقفِ ۶ گزارشِ نقش main تمام می‌شد و بازکردنِ پنلِ تقویم با
+                 کلیک، پنجره را بزرگ نمی‌کرد (پنل بریده می‌ماند). فیکس‌پوینتِ
+                 همان‌اندازه همچنان از گزارش تکراری جلوگیری می‌کند. */
+          /* سقفِ بلندی که برای ضدِ حلقه نگه می‌داریم یک‌طرفه است و نمی‌گذارد
+             پنجره کوچک شود (پنلِ تقویم بسته می‌شد ولی پنجره بلند می‌ماند).
+             اگر خودِ صفحه ارتفاعش را با px اعلام کرده و از سقف کمتر است،
+             سقف را به همان می‌رسانیم؛ اسکین‌های قدیمی که ارتفاع اعلام نمی‌کنند
+             دست‌نخورده می‌مانند. */
+          try {
+            var bh0 = parseFloat(String((document.body && document.body.style && document.body.style.height) || "").replace("px", ""));
+            if (bh0 > 30 && (window.__ghMaxH || 0) > bh0) window.__ghMaxH = bh0;
+          } catch (eSh) { }
+              window.__ghSends = 0;
+              window.__ghSizeReports = 0;
               window.__ghSetDone = 0;
               window.__ghLastDpr = -1;
               reportSize();
             };
             document.addEventListener("click", function () { setTimeout(__ghRe, 260); }, true);
             document.addEventListener("change", function () { setTimeout(__ghRe, 260); }, true);
+            /* پنجرهٔ گجت ممکن است با دستِ کاربر (چرخ‌دندهٔ میزبان) هم عوض شود. */
+            window.addEventListener("resize", function () { setTimeout(__ghRe, 200); });
             /* محتوای بعضی اسکین‌ها (All CPU، Drives، CustomCalendar) چند
                فریم بعد از لود کامل می‌شود و پنجره کوتاه می‌ماند → اسکرول‌بار
                ۱۰pxی و نوارهای کوتاه. سه بار دوباره اندازه می‌گیریم. */
@@ -1890,6 +1912,28 @@
            محتوایش تا ۱۷۶ می‌رود؛ قبلاً pinH پنجره را روی ۱۶۰ قفل می‌کرد و
            ۱۵px ته کارت بریده می‌شد (همان «بهم‌ریختگی» ته ویجت). */
         var th = Math.max(pinH > 30 ? Math.ceil(pinH) : 0, window.__ghMaxH) + penY;
+         /* تعاملِ کاربر (کلیک/تغییر) باید اندازه را دوباره بگیرد: گجت‌هایی مثل
+            تقویم با کلیک پنل باز می‌کنند و ارتفاع عوض می‌شود؛ بدون این، پنجره
+            بزرگ نمی‌شد و پنل بریده می‌ماند. یک‌بار نصب، با نگهبان. */
+         if (!window.__ghRelisten) {
+           window.__ghRelisten = 1;
+           try {
+             var __ghRe2 = function () {
+          /* سقفِ بلندی که برای ضدِ حلقه نگه می‌داریم یک‌طرفه است و نمی‌گذارد
+             پنجره کوچک شود (پنلِ تقویم بسته می‌شد ولی پنجره بلند می‌ماند).
+             اگر خودِ صفحه ارتفاعش را با px اعلام کرده و از سقف کمتر است،
+             سقف را به همان می‌رسانیم؛ اسکین‌های قدیمی که ارتفاع اعلام نمی‌کنند
+             دست‌نخورده می‌مانند. */
+          try {
+            var bh0 = parseFloat(String((document.body && document.body.style && document.body.style.height) || "").replace("px", ""));
+            if (bh0 > 30 && (window.__ghMaxH || 0) > bh0) window.__ghMaxH = bh0;
+          } catch (eSh) { }
+               window.__ghSetDone = 0; reportSize();
+             };
+             document.addEventListener("click", function () { setTimeout(__ghRe2, 260); }, true);
+             document.addEventListener("change", function () { setTimeout(__ghRe2, 260); }, true);
+           } catch (eR2) { }
+         }
         if (tw !== window.__ghWinW || th !== window.__ghWinH) {
           window.__ghWinW = tw; window.__ghWinH = th;
           send("size", [tw, th, (window.devicePixelRatio || 1)]);

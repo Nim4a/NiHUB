@@ -128,6 +128,8 @@
     $("wrap").style.height = h + "px";
     document.body.style.width = sz + "px";
     document.body.style.height = h + "px";
+    /* شیم فقط با رویداد resize دوباره اندازه می‌گیرد (پنلِ ماه). */
+    try { window.dispatchEvent(new Event("resize")); } catch (e) { }
   }
 
   function renderAll() {
