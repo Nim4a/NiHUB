@@ -1,0 +1,153 @@
+/* Flip Clock — بدنهٔ کرم + پنل مریمی + کارت‌های ورقی، با پرسپکتیوِ سه‌بعدی.
+   الگو از عکسِ کاربر (ساعت ورقیِ رترو) گرفته شده: زاویهٔ دیدِ ۳/۴، قابِ کروم،
+   کارت‌های عاجی با خطِ لولا، برچسب‌های AM/PM و ولومِ کنارِ بدنه. */
+* { box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; overflow: hidden;
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  -webkit-user-select: none; user-select: none; cursor: default;
+}
+#stage {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  perspective: var(--persp, 820px); perspective-origin: 50% 46%;
+}
+
+/* ───────── بدنهٔ کرم ───────── */
+#clock {
+  position: relative;
+  width: 93%; height: 86%;
+  border-radius: var(--rad, 14px);
+  background:
+    linear-gradient(178deg, var(--body1, #f7f2e7) 0%, var(--body2, #efe7d6) 42%, var(--body3, #ded3bd) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -8px 14px rgba(120,104,78,.20),
+    inset 0 8px 12px rgba(255,255,255,.35),
+    0 14px 26px rgba(40,30,16,.38),
+    0 3px 0 rgba(255,255,255,.22);
+  transform-style: preserve-3d;
+  transform: var(--tilt, rotateY(-15deg) rotateX(6deg));
+  transition: transform 220ms cubic-bezier(.23,1,.32,1);
+}
+/* رویهٔ بالاییِ بدنه (دکمه‌ها روی همین صفحه‌اند) */
+#clock::before {
+  content: ""; position: absolute; left: 4%; right: 4%; top: -7px; height: 16px;
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(180deg, #fbf7ee, #e9e0cd 70%, #d6c9ae);
+  transform: rotateX(74deg); transform-origin: 50% 100%;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
+}
+.buttonRow { position: absolute; left: 16%; right: 16%; top: 2px; height: 8px; display: flex; gap: 5px; align-items: center; z-index: 3; transform: rotateX(74deg); transform-origin: 50% 100%; }
+.btn { flex: 0 0 14px; height: 5px; border-radius: 3px; background: linear-gradient(180deg,#fffaef,#d9cdb4); box-shadow: 0 1px 2px rgba(90,76,50,.45); }
+.btn.wide { flex: 1 1 auto; }
+
+/* ولومِ گردِ کنارِ بدنه */
+#knob {
+  position: absolute; right: -9px; top: 52%; width: 22px; height: 22px; margin-top: -11px;
+  border-radius: 50%; z-index: 4;
+  background: radial-gradient(circle at 34% 30%, #6b5a49, #3b2f26 60%, #241b16 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.45);
+  transform: rotateY(58deg); transform-origin: 0 50%;
+}
+#knob span {
+  position: absolute; inset: 3px; border-radius: 50%;
+  background: repeating-conic-gradient(#2b211a 0 6deg, #4b3b2d 6deg 12deg);
+  opacity: .85;
+}
+
+/* ───────── پنلِ مریمی + قابِ کروم ───────── */
+#panel {
+  position: absolute; left: 7%; right: 9%; top: 24%; bottom: 15%;
+  border-radius: 4px;
+  background: linear-gradient(168deg, var(--pan1, #a6b39b) 0%, var(--pan2, #93a288) 55%, var(--pan3, #82917400) 100%),
+              linear-gradient(168deg, #a6b39b, #8e9d84);
+  padding: 2px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.55),
+    0 0 0 2px var(--chrome, #c9ced2),
+    0 0 0 3px rgba(255,255,255,.35),
+    inset 0 2px 6px rgba(0,0,0,.28);
+}
+/* داخلِ پنل: کارت‌ها */
+.wins {
+  position: absolute; inset: 4px; display: flex; align-items: center; justify-content: center; gap: 3px;
+}
+.win {
+  position: relative; flex: 1 1 0; min-width: 0; height: 72%;
+  border-radius: 3px; overflow: hidden;
+  background: #0e0d0b;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.55), inset 0 1px 3px rgba(0,0,0,.7);
+}
+.colon { flex: 0 0 5px; text-align: center; color: #2b2b2b; font-weight: 700; font-size: var(--colonFs, 20px); opacity: .75; }
+
+/* ───────── کارتِ ورقی ───────── */
+.card {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--cardT, #f6f0dd) 0 49.4%, #e8e0c9 49.4% 50.6%, var(--cardB, #f2ebd6) 50.6% 100%);
+  color: var(--ink, #23231f);
+}
+/* خطِ لولا + سایهٔ بالای کارت */
+.card::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px;
+  background: linear-gradient(180deg, rgba(0,0,0,.34), rgba(255,255,255,.35));
+  z-index: 6;
+}
+.card::before {
+  content: ""; position: absolute; inset: 0;
+  box-shadow: inset 0 6px 10px rgba(0,0,0,.20), inset 0 -3px 6px rgba(0,0,0,.10);
+  z-index: 5;
+}
+/* نیمه‌ها (SVG رقم درونشان) */
+.half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; z-index: 2; }
+.half.top { top: 0; }
+.half.bot { bottom: 0; }
+.half svg { position: absolute; left: 0; width: 100%; height: 200%; }
+.half.top svg { top: 0; }
+.half.bot svg { bottom: 0; }
+
+/* تیغهٔ افتادن (نیمهٔ بالای رقمِ قبلی) */
+.flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 50%;
+  transform-origin: 50% 100%; transform-style: preserve-3d;
+  z-index: 4; backface-visibility: hidden;
+  background: linear-gradient(180deg, #f8f2e1, #eae1c9);
+  box-shadow: 0 2px 4px rgba(0,0,0,.25);
+}
+.flap svg { position: absolute; left: 0; top: 0; width: 100%; height: 200%; }
+/* تیغهٔ پایینی: نیمهٔ پایینِ رقمِ تازه که از عقب بالا می‌آید */
+.flap.bot { top: 50%; transform-origin: 50% 0; z-index: 3; background: linear-gradient(180deg, #efe7d0, #f6f0dd); }
+.flap.bot svg { top: auto; bottom: 0; height: 200%; }
+.flap.bot.up { animation: flapUp var(--flapMs, 260ms) cubic-bezier(.33,.05,.6,.2) forwards; }
+@keyframes flapUp {
+  0%   { transform: rotateX(92deg); filter: brightness(.55); }
+  100% { transform: rotateX(0deg); filter: brightness(1); }
+}
+.flap.down { animation: flapFall var(--flapMs, 260ms) cubic-bezier(.55,.06,.68,.19) forwards; }
+@keyframes flapFall {
+  0%   { transform: rotateX(0deg); filter: brightness(1); }
+  70%  { filter: brightness(.72); }
+  100% { transform: rotateX(-92deg); filter: brightness(.55); }
+}
+
+/* ───────── برچسب‌ها و برند ───────── */
+.marks {
+  position: absolute; left: -2px; top: 8%; bottom: 8%; width: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 5px; letter-spacing: .04em; color: #3f4a3a;
+}
+.marks b { font-weight: 700; opacity: .45; transition: opacity 160ms ease, text-shadow 160ms ease; }
+.marks b.on { opacity: 1; text-shadow: 0 0 5px rgba(255,225,140,.85); }
+.ic { width: 5px; height: 5px; border-radius: 50%; background: #3f4a3a; opacity: .35; }
+.icSun { background: radial-gradient(circle, #3f4a3a 40%, transparent 42%); }
+.brand {
+  position: absolute; right: 4px; bottom: 1px;
+  font-family: "Segoe UI", Tahoma, sans-serif; font-size: calc(var(--brFs, 9px));
+  font-style: italic; letter-spacing: .02em; color: rgba(40,48,38,.55);
+}
+#secs { font-style: normal; font-size: .82em; opacity: .7; margin-left: 4px; letter-spacing: .06em; }
+.foot {
+  position: absolute; left: 22%; right: 22%; bottom: -4px; height: 7px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #e7dcc6, #cfc2a6);
+  box-shadow: 0 3px 6px rgba(60,48,28,.30);
+}
+@media (prefers-reduced-motion: reduce) { .flap.down { animation-duration: 1ms !important; } }

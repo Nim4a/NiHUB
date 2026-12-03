@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات ساعت ورقی</title>
+<link rel="stylesheet" href="settings.css">
+<script src="cfg.js" language="javascript"></script>
+<script src="settings.js" language="javascript"></script>
+</head>
+<body onload="settingsInit()">
+  <div id="sBox">
+    <div class="sRow"><span class="sLab">قالب ساعت</span><select id="sH24" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">نمایش ثانیه</span><select id="sSecs" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">چراغ AM/PM</span><select id="sLamp" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">رنگ بدنه</span><select id="sBody" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">رنگ پنل</span><select id="sPanel" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">پرسپکتیو</span><select id="sPersp" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">سرعت ورق</span><select id="sFlap" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">نوشتهٔ برند</span><select id="sBrand" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">شفافیت</span><select id="sOpacity" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow"><span class="sLab">گوشه‌ها</span><select id="sRadius" class="sSel" onchange="settingsChange()"></select></div>
+    <div class="sRow sRowPrev"><span class="sLab">پیش‌نمایش</span><span id="sPrev" class="sPrev"></span></div>
+    <div id="barspace"></div>
+  </div>
+</body>
+</html>

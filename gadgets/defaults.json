@@ -192,6 +192,27 @@
     "opacity": "235",
     "radius": "14"
    }
+  },
+  {
+   "id": "flipclock",
+   "folder": "FlipClock.gadget",
+   "name": "Flip Clock",
+   "entry": "FlipClock.html",
+   "w": 236,
+   "h": 151,
+   "pct": 100,
+   "settings": {
+    "body": "cream",
+    "panel": "sage",
+    "h24": "1",
+    "secs": "0",
+    "lamp": "1",
+    "persp": "1",
+    "flap": "260",
+    "brand": "1",
+    "opacity": "235",
+    "radius": "14"
+   }
   }
  ]
 }
