@@ -2358,6 +2358,16 @@ impl App {
                     if let Ok(mut m) = self.open.lock() {
                         m.remove(id);
                     }
+                    /* «کاربر خودش بست» = در استور هم بسته بماند تا با
+                       ری‌استارت دوباره بالا نیاید؛ مختصاتش دست‌نخورده
+                       می‌ماند و با اجرای بعدی همان‌جا باز می‌شود. */
+                    let sid = id.to_string();
+                    let _ = self.store.update(|d| {
+                        if let Some(e) = d.installed.iter_mut().find(|e| e.id == sid) {
+                            e.enabled = false;
+                        }
+                    });
+                    self.store.save();
                 }
             }
 

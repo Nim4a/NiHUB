@@ -882,6 +882,14 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
         }
         "mgr.stop" => {
             let id = a_str(&args, 0);
+            /* مثل ✕ کارت: بسته‌شدن یعنی «روشن نمان» — با ری‌استارت نباید برگردد
+               (مختصات در استور می‌ماند؛ اجرای دوباره همان‌جا بازش می‌کند). */
+            ctx.store.update(|d| {
+                if let Some(e) = d.installed.iter_mut().find(|e| e.id == id) {
+                    e.enabled = false;
+                }
+            });
+            ctx.store.save();
             let _ = ctx.proxy.send_event(crate::UserEvent::Stop(id));
             Value::Bool(true)
         }
