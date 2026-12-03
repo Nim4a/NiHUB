@@ -35,9 +35,24 @@
   }
 
   /* ── تم و اندازه‌ها ────────────────────────────────────────────────── */
+
+  /* رنگ + آلفا برای شفافیت: هم #rrggbb و هم rgb()/rgba() را می‌فهمد.
+     (پارسرِ فقط-hex روی «rgba(250,251,253,.94)» سبزِ (0,186,0) درمی‌آورد.) */
+  function ghAlphaColor(c, op) {
+    var v = parseInt(op, 10); if (!(v >= 40 && v <= 255)) v = 255;
+    var a = v / 255;
+    var str = String(c == null ? "" : c).trim();
+    var m = str.match(/rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/i);
+    if (m) return "rgba(" + m[1] + "," + m[2] + "," + m[3] + "," + a.toFixed(3) + ")";
+    var h = str.replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return "rgba(" + (parseInt(h.substr(0, 2), 16) || 0) + "," + (parseInt(h.substr(2, 2), 16) || 0) +
+      "," + (parseInt(h.substr(4, 2), 16) || 0) + "," + a.toFixed(3) + ")";
+  }
+
   function applyTheme() {
     var t = M.theme(), r = document.documentElement.style;
-    r.setProperty("--bg", (function(h){var v=parseInt(M.cfg.opacity,10);if(!(v>=40&&v<=255))v=255;var a=v/255;var x=String(h||"#000").replace("#","");if(x.length===3)x=x[0]+x[0]+x[1]+x[1]+x[2]+x[2];return "rgba("+(parseInt(x.substr(0,2),16)||0)+","+(parseInt(x.substr(2,2),16)||0)+","+(parseInt(x.substr(4,2),16)||0)+","+a.toFixed(3)+")"})(t.bg));
+    r.setProperty("--bg", ghAlphaColor(t.bg, M.cfg.opacity));
     r.setProperty("--fg", t.fg);
     r.setProperty("--fg2", t.fg2);
     r.setProperty("--fg3", t.fg3);

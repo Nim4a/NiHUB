@@ -402,9 +402,20 @@ function bindUI() {
   // wheel anywhere on the gadget
   var wheel = function (e) {
     var wheelEvt = e;
-    /* جهتِ اسکرول (خواستهٔ کاربر): بالا بردنِ چرخ = صدای بلندتر. */
+    /* جهتِ اسکرول (خواستهٔ کاربر): چرخ بالا = بلندتر. مقدار را *مطلق* می‌فرستیم
+       («vol N») چون `volstep -N` روی این هِلپر اثر نمی‌کرد و کم‌کردن کار نمی‌کرد. */
     var dir = wheelEvt.wheelDelta > 0 ? 1 : -1;
-    run("volstep " + (dir * step));
+    var cur = (state && state.vol != null) ? parseInt(state.vol, 10) : NaN;
+    if (isNaN(cur)) {
+      run("volstep " + (dir * step));
+    } else {
+      var nx = cur + dir * step;
+      if (nx < 0) nx = 0;
+      if (nx > 100) nx = 100;
+      run("vol " + nx);
+      state.vol = nx;
+      render();
+    }
     setTimeout(poll, 120);
     return false;
   };
