@@ -367,6 +367,33 @@ function openMixer() {
   try { S.Shell.execute("sndvol.exe"); } catch (e) { }
 }
 
+/* هر mousemove یک «S.Shell.execute» تازه بود = ساختِ یک پروسه در هر فریم؛
+   همان چیزی که نوار را می‌لرزاند/لگ می‌کرد. UI را فوری به‌روز می‌کنیم ولی
+   صدورِ فرمان حداکثر هر ۸۰ms یک‌بار، و آخرین مقدار در رها‌کردنِ موس. */
+var __vLast = 0, __vPending = -1, __vTimer = null;
+function __nowMs() { return (new Date()).getTime(); }
+function pushVol(pct) {
+  var now = __nowMs();
+  if (now - __vLast >= 80) {
+    __vLast = now; __vPending = -1;
+    run("vol " + pct);
+  } else {
+    __vPending = pct;
+    if (!__vTimer) {
+      __vTimer = setTimeout(function () {
+        __vTimer = null;
+        if (__vPending >= 0) { __vLast = __nowMs(); run("vol " + __vPending); __vPending = -1; }
+      }, 80);
+    }
+  }
+}
+function flushVol() {
+  if (__vTimer) { clearTimeout(__vTimer); __vTimer = null; }
+  var v = (state && state.vol != null) ? parseInt(state.vol, 10) : __vPending;
+  if (!isNaN(v) && v >= 0) { __vLast = __nowMs(); run("vol " + v); }
+  __vPending = -1;
+}
+
 function setVolFromX(clientX) {
   var d = DIM[cfg.size];
   var bar = $("bar");
@@ -374,7 +401,7 @@ function setVolFromX(clientX) {
   var pct = Math.round((clientX - left) * 100 / d.barW);
   if (pct < 0) pct = 0;
   if (pct > 100) pct = 100;
-  run("vol " + pct);
+  pushVol(pct);
   if (state) { state.vol = pct; render(); }
   setTimeout(poll, 120);
 }
@@ -397,7 +424,7 @@ function bindUI() {
   if (knob) knob.onmousedown = bar.onmousedown;
 
   document.onmousemove = function (e) { if (dragging) { setVolFromX(e.clientX); return false; } };
-  document.onmouseup = function () { if (dragging) { dragging = false; bar.className = ""; setTimeout(poll, 200); } return false; };
+  document.onmouseup = function () { if (dragging) { dragging = false; bar.className = ""; flushVol(); setTimeout(poll, 160); } return false; };
 
   // wheel anywhere on the gadget
   var wheel = function (e) {
@@ -412,7 +439,7 @@ function bindUI() {
       var nx = cur + dir * step;
       if (nx < 0) nx = 0;
       if (nx > 100) nx = 100;
-      run("vol " + nx);
+      pushVol(nx);
       state.vol = nx;
       render();
     }

@@ -159,3 +159,10 @@ html, body {
 body.light #devName { color: #16202E; }
 body.light #devSub  { color: #5A6B85; }
 body.light #pct     { color: #3C4A61; }
+
+/* smoothbar: حرکتِ نرمِ نوار بین دو مقدار (چرخ/تغییرِ بیرونی). هنگام کشیدن
+   خاموش است تا نوار دقیقاً زیر موس بماند و «لگ» حس نشود. */
+#barFill, #knob {
+  transition: width 130ms cubic-bezier(.23,1,.32,1), left 130ms cubic-bezier(.23,1,.32,1);
+}
+.barDragging #barFill, .barDragging #knob { transition: none; }
