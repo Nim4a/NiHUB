@@ -2248,18 +2248,64 @@
   function applyOpacity() {
     try {
       if (CFG.role !== "main") return;
-      if (window.__ghOwnOpacity) return;
+      if (window.__ghOwnOpacity) return;      /* گجت‌های خودمان: ردیفِ خودشان */
+      if (!document.body) return;
       var v = parseInt(sget("opacity") || "", 10);
       if (!(v >= 40 && v <= 255)) v = 255;
       var a = (v / 255).toFixed(3);
-      var root = document.getElementById("card") || document.getElementById("wrap") || document.documentElement;
-      if (root && root.style.opacity !== a) root.style.opacity = a;
+      /* نشانهٔ «اعمال شد» فقط بعد از موفقیت ست می‌شود؛ وگرنه اجرای اول (که
+         body هنوز نبود) همهٔ اجراهای بعدی را رد می‌کرد و هیچ شفافیتی اعمال
+         نمی‌شد. */
+      if (window.__ghOpA === a && document.getElementById("gh-op-css")) return;
+
+      /* ── قانونِ «شفافیت» نه «کم‌رنگی» ──────────────────────────────────
+         کم‌کردن opacity روی خودِ صفحه، متن را هم محو می‌کند. کاربر این را
+         نمی‌خواهد؛ می‌خواهد مثل گجت‌های خودمان فقط *پس‌زمینه* نیمه‌شفاف شود
+         و والپیپر از پشتش دیده شود، با متنِ شارپ. پس:
+           ۱) لایه‌های پس‌زمینهٔ اختصاصی (#back_، #gh-bgsurf) کمرنگ می‌شوند؛
+           ۲) پس‌زمینهٔ خودِ html/body به یک لایهٔ ::before منتقل می‌شود و
+              بدنه شفاف می‌ماند. */
+      var lay = ["back_", "gh-bgsurf"];
+      for (var i = 0; i < lay.length; i++) {
+        var el = document.getElementById(lay[i]);
+        if (el) el.style.setProperty("opacity", a, "important");
+      }
+
+      var st = document.getElementById("gh-op-css");
+      if (!st) {
+        st = document.createElement("style");
+        st.id = "gh-op-css";
+        (document.head || document.documentElement).appendChild(st);
+      }
+      var hb = document.documentElement, bd = document.body;
+      var csB = getComputedStyle(bd), csH = getComputedStyle(hb);
+      var col = csB.backgroundColor;
+      if (!col || col === "transparent" || col === "rgba(0, 0, 0, 0)") col = csH.backgroundColor;
+      var img = csB.backgroundImage;
+      if (!img || img === "none") img = csH.backgroundImage;
+      if (!img || img === "none") img = "";
+      if ((!col || col === "transparent" || col === "rgba(0, 0, 0, 0)") && !img) {
+        /* پس‌زمینه‌ای برای کمرنگ‌کردن نیست (صفحه خودش شفاف است) — همان
+           سطحِ میزبان می‌ماند و کاری لازم نیست. */
+        st.textContent = "";
+        window.__ghOpA = a;
+        return;
+      }
+      st.textContent =
+        "html,body{background:transparent !important;background-image:none !important;}" +
+        "body::before{content:'';position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;" +
+        "pointer-events:none;opacity:" + a + " !important;" +
+        (col && col.indexOf("rgba(0, 0, 0, 0)") !== 0 ? "background-color:" + col + ";" : "") +
+        (img ? "background-image:" + img + ";background-size:cover;background-position:center;" : "") +
+        "}";
+      window.__ghOpA = a;
     } catch (e) { }
   }
   try {
     if (CFG.role === "main") {
-      applyOpacity();
-      setTimeout(applyOpacity, 600);
+      var opKick = function () { applyOpacity(); setTimeout(applyOpacity, 600); };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", opKick);
+      else opKick();
       setInterval(applyOpacity, 3000);
     }
   } catch (eO2) { }
