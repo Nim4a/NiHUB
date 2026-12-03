@@ -3,6 +3,7 @@
    cfg.js باید قبل از این فایل بار شده باشد (SC). */
 (function () {
   "use strict";
+  window.__ghOwnOpacity = true;   /* شفافیت را خودمان روی کارت اعمال می‌کنیم */
 
   var SC = window.SC, J = window.Jalali, cfg = window.SC.cfg, REM = window.REM;
   var $ = function (id) { return document.getElementById(id); };

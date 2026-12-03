@@ -2,6 +2,7 @@
    Square card + month panel below, English/LTR, same look as the Persian one. */
 (function () {
   "use strict";
+  window.__ghOwnOpacity = true;   /* شفافیت را خودمان روی کارت اعمال می‌کنیم */
 
   var CC = window.CC, Cal = window.Cal, cfg = window.CC.cfg;
   var $ = function (id) { return document.getElementById(id); };

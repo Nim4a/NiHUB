@@ -2241,6 +2241,29 @@
       (document.head || document.documentElement).appendChild(st);
     } catch (e) {}
   }
+  /* ── شفافیتِ صفحهٔ گجت (تنظیم opacity در فروشگاه) ───────────────────────
+     هر گجت با انتخابگرِ «شفافیت» در نوار اندازه، صفحه‌اش نیمه‌شفاف می‌شود؛
+     گجت‌هایی که خودشان ردیف شفافیت دارند با __ghOwnOpacity علامت می‌زنند تا
+     دوبار اعمال نشود. */
+  function applyOpacity() {
+    try {
+      if (CFG.role !== "main") return;
+      if (window.__ghOwnOpacity) return;
+      var v = parseInt(sget("opacity") || "", 10);
+      if (!(v >= 40 && v <= 255)) v = 255;
+      var a = (v / 255).toFixed(3);
+      var root = document.getElementById("card") || document.getElementById("wrap") || document.documentElement;
+      if (root && root.style.opacity !== a) root.style.opacity = a;
+    } catch (e) { }
+  }
+  try {
+    if (CFG.role === "main") {
+      applyOpacity();
+      setTimeout(applyOpacity, 600);
+      setInterval(applyOpacity, 3000);
+    }
+  } catch (eO2) { }
+
   installCss();
   document.addEventListener("DOMContentLoaded", installCss);
   window.addEventListener("load", installCss);
@@ -2547,6 +2570,10 @@
           "accent-color:#4aa3ff;cursor:pointer;}" +
           "#gh-size span{min-width:36px;text-align:center;" +
           "font-variant-numeric:tabular-nums;}" +
+          "#gh-op{flex:0 0 auto;height:20px;padding:0 2px;font:11px Tahoma,sans-serif;" +
+          "color:#e9e9e9;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);" +
+          "border-radius:4px;cursor:pointer;}" +
+          "#gh-op option{background:#20242b;color:#f0f0f0;}" +
           "#gh-size button{font:11px Tahoma,sans-serif;color:#e9e9e9;" +
           "background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);" +
           "border-radius:4px;padding:2px 6px;cursor:pointer;}" +
@@ -2569,10 +2596,33 @@
       }
       var bar = document.createElement("div");
       bar.id = "gh-size";
+      /* شفافیت (transparency) در همین نوار و برای «همهٔ» گجت‌ها: هر گجتی که
+         ردیف شفافیتِ خودش را ندارد، این انتخابگر را می‌گیرد و شیم روی صفحهٔ
+         خودِ گجت اعمالش می‌کند. */
+      /* اگر خودِ صفحهٔ ستینگ ردیف شفافیت دارد (گجت‌های خودمان)، انتخابگرِ
+         تکراری نمی‌سازیم. */
+      var hasOpUI = false;
+      try {
+        if (document.querySelector("#sOpacity")) hasOpUI = true;
+        else {
+          var labs = document.querySelectorAll("label,span,div,b,td");
+          for (var li = 0; li < labs.length && li < 500; li++) {
+            var t = (labs[li].textContent || "").trim().toLowerCase();
+            if (t === "opacity" || t === "\u0634\u0641\u0627\u0641\u06cc\u062a" || t === "transparency") { hasOpUI = true; break; }
+          }
+        }
+      } catch (eH) { }
+      var opHtml = hasOpUI ? "" :
+        ("<select id='gh-op' title='\u0634\u0641\u0627\u0641\u06cc\u062a'>" +
+         "<option value='255'>\u06f1\u06f0\u06f0\u066a</option><option value='235'>\u06f9\u06f2\u066a</option>" +
+         "<option value='220'>\u06f8\u06f6\u066a</option><option value='180'>\u06f7\u06f1\u066a</option>" +
+         "<option value='120'>\u06f4\u06f7\u066a</option><option value='60'>\u06f2\u06f4\u066a</option>" +
+         "</select>");
       bar.innerHTML =
         "<b>\u0627\u0646\u062f\u0627\u0632\u0647</b>" +
         "<input type='range' min='75' max='150' step='5' value='" + cur + "'>" +
         "<span id='gh-size-val'>" + cur + "%</span>" +
+        opHtml +
         "<button id='gh-size-reset' title='\u0628\u0627\u0632\u06af\u0634\u062a \u0628\u0647 \u0627\u0646\u062f\u0627\u0632\u0647\u0654 \u0637\u0628\u06cc\u0639\u06cc'>\u067e\u06cc\u0634\u200c\u0641\u0631\u0636</button>";
       document.body.appendChild(bar);
       try { if (window.__ghPinBars) { __ghPinBars(); setTimeout(__ghPinBars, 60); } } catch (eC) { }
@@ -2628,6 +2678,22 @@
         send("size.pct", [100]);
         setTimeout(reportSize, 80);
       });
+      /* شفافیت: در فروشگاه ذخیره و روی صفحهٔ خودِ گجت اعمال می‌شود (شیم هر ۳
+         ثانیه می‌خواند تا تغییر فوری دیده شود). */
+      var opSel = bar.querySelector("#gh-op");
+      if (opSel) {
+        /* مقدارِ ذخیره‌شده ممکن است بعد از ساختِ نوار عوض شده باشد (مثلاً از
+           پنل مدیر)؛ یک‌بار دیرتر هم هم‌تراز می‌شود. */
+        var syncOp = function () {
+          try { opSel.value = String(sget("opacity") || "255"); } catch (eO0) { }
+        };
+        syncOp();
+        setTimeout(syncOp, 900);
+        opSel.addEventListener("change", function () {
+          try { Settings.write("opacity", opSel.value); } catch (eO) { }
+        });
+      }
+
     } catch (e) {}
   }
 

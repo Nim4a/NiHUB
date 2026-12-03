@@ -2,6 +2,7 @@
    or pick a timer; the ring shows the remaining time. No external process. */
 (function () {
   "use strict";
+  window.__ghOwnOpacity = true;   /* شفافیت را خودمان روی کارت اعمال می‌کنیم */
 
   var D = window.DOFF, $ = function (id) { return document.getElementById(id); };
   var lastKey = "", lastH = 0;
