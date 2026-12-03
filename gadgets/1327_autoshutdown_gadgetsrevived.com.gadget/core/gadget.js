@@ -81,7 +81,8 @@ function init()
 		 ImgAL.style.visibility = "visible";
 	}
 	  else
-	  {	  	 ImgAL.style.visibility = "hidden";
+	  {
+	  	 ImgAL.style.visibility = "hidden";
 	  }
 
        loadSettings.style.visibility = "hidden";
@@ -91,7 +92,8 @@ function init()
 }
 
 function InitSettings()
- { if (System.Gadget.Settings.readString("chkButton") == "ButtonSet=Six")
+ {
+ if (System.Gadget.Settings.readString("chkButton") == "ButtonSet=Six")
  {
  	ButtonSet6.checked = true;
  }
@@ -420,7 +422,9 @@ setTimeout('dolockon()',1002);
 function sleep()
 {
 if (System.Gadget.Settings.readString("ForceSleep") == "ForceSleep=ON")
- {setTimeout('startForceSleep()',1002); }
+ {
+setTimeout('startForceSleep()',1002);
+ }
  else
  {
 setTimeout('dosuspend()',1002);
@@ -434,40 +438,59 @@ setTimeout('dosuspend()',1002);
  	 	Cancel () }
 }
 
-function doshutdown()
-{
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("shutdown -s -f -t 00");
+/* ── اکشن‌های برق ─────────────────────────────────────────────────────
+   قبلاً هر تابع یک ActiveXObject("WScript.Shell") می‌ساخت و کدِ خروج را
+   نمی‌دید. روی سیستمی که هایبرنیت خاموش است، `shutdown -h` بی‌صدا شکست
+   می‌خورد و کاربر فکر می‌کرد دکمه کار نمی‌کند («کلیک می‌کنی کار نمی‌کند»).
+   حالا از RPCِ میزبان (power.run) استفاده می‌کنیم که ok/code/err برمی‌گرداند
+   و در صورت شکست، پیام روی خودِ پنل نشان داده می‌شود. نام توابع دست‌نخورده
+   است تا همهٔ onclick‌های موجود کار کنند. */
+/* پیامِ شکست بدونِ تغییرِ ارتفاع پنل: همان خطِ توضیح (small) بازنویسی
+   می‌شود. پنجرهٔ فلای‌اوت اندازهٔ ثابت دارد (شیم برای role=flyout اندازه
+   گزارش نمی‌کند)، پس افزودنِ یک ردیف تازه بریده می‌شد. */
+function asrErr(msg) {
+  try {
+    var sm = document.querySelector(".fo-titles small");
+    if (sm) {
+      if (!sm.getAttribute("data-orig")) sm.setAttribute("data-orig", sm.textContent);
+      sm.textContent = msg;
+      sm.style.color = "var(--accent)";
+      sm.style.fontWeight = "600";
+      if (!sm.getAttribute("title")) sm.setAttribute("title", "Control Panel → Power Options → Choose what the power buttons do → Hibernate را روشن کن.");
+      return;
+    }
+  } catch (e) { }
 }
-function dohibernation()
-{
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("shutdown -h -f");
+function asrRun(kind, legacyCmd) {
+  var r = null;
+  try { r = (window.__ghRpc ? window.__ghRpc("power.run", [kind]) : null); } catch (e) { r = null; }
+  if (r && r.ok) {
+    try { System.Gadget.Flyout.show = false; } catch (e) { }
+    return true;
+  }
+  if (r && r.err === "hibernate is not enabled on this PC") {
+    asrErr("هایبرنیت روی این سیستم فعال نیست — از «خواب» استفاده کن.");
+    return false;
+  }
+  if (r) {
+    asrErr("انجام نشد (کد " + (r.code != null ? r.code : "?") + ").");
+    return false;
+  }
+  /* میزبانِ قدیمی/مرورگر: همان مسیرِ ActiveX */
+  try { new ActiveXObject("WScript.Shell").Run(legacyCmd); } catch (e) { asrErr("اجرا نشد."); return false; }
+  return true;
 }
-function dorestart()
-{
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("shutdown -r -f -t 00");
-}
-function dologoff()
-{
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("shutdown -l -f");
-}
-function dolockon()
-{
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("rundll32.exe user32.dll,LockWorkStation");
-}
-function dosuspend()
-{
- var oShell = new ActiveXObject("WScript.Shell");
- oShell.Run("rundll32.exe powrprof.dll,SetSuspendState");
-}
+function doshutdown()   { asrRun("shutdown",  "shutdown -s -f -t 00"); }
+function dohibernation(){ asrRun("hibernate", "shutdown -h -f"); }
+function dorestart()    { asrRun("restart",   "shutdown -r -f -t 00"); }
+function dologoff()     { asrRun("logoff",    "shutdown -l -f"); }
+function dolockon()     { asrRun("lock",      "rundll32.exe user32.dll,LockWorkStation"); }
+function dosuspend()    { asrRun("sleep",     "rundll32.exe powrprof.dll,SetSuspendState"); }
 //=================================== Reset / Cancel ======================================
 
 function Reset ()
-{    Cancel();
+{
+    Cancel();
     setTimeout('getSettings()',1001);
 }
 
@@ -804,8 +827,11 @@ WshShell.Popup("ForceSleep shortcut has been added");
 }
 
 function ClearQLIcons()
-{var WshShell = new ActiveXObject("WScript.Shell");
-fso = new ActiveXObject("Scripting.FileSystemObject");//shutvar dFile = WshShell.SpecialFolders("AppData") + "\\Microsoft\\Internet Explorer\\Quick Launch\\Shutdown.lnk";
+{
+var WshShell = new ActiveXObject("WScript.Shell");
+fso = new ActiveXObject("Scripting.FileSystemObject");
+//shut
+var dFile = WshShell.SpecialFolders("AppData") + "\\Microsoft\\Internet Explorer\\Quick Launch\\Shutdown.lnk";
 if (fso.FileExists(dFile)) {fso.DeleteFile(dFile, true)}
 var dFile = WshShell.SpecialFolders("AppData") + "\\Microsoft\\shutdown.ico";
 if (fso.FileExists(dFile)) {fso.DeleteFile(dFile, true)}
@@ -861,8 +887,10 @@ System.Gadget.Flyout.file = "fl_restart.html";
 System.Gadget.Flyout.show = true;
 }
 function ImgSleep_onclick()
-{ if (System.Gadget.Settings.readString("ForceSleep") == "ForceSleep=ON")
- {	System.Gadget.Flyout.file = "fl_sleep.html";
+{
+ if (System.Gadget.Settings.readString("ForceSleep") == "ForceSleep=ON")
+ {
+	System.Gadget.Flyout.file = "fl_sleep.html";
 	System.Gadget.Flyout.show = true;
  }
  else
@@ -902,9 +930,11 @@ chkAutoLoad.disabled = true
 }
 //==================================== Buttons ============================================
 function enableButtonSet()
-{var ButSet = System.Gadget.Settings.readString("chkButton");
+{
+var ButSet = System.Gadget.Settings.readString("chkButton");
 if (ButSet == "ButtonSet=Six")
-{Buttons6.style.visibility = "visible";
+{
+Buttons6.style.visibility = "visible";
 Buttons5.style.visibility = "hidden";
 ImgHiber5b.style.visibility = "hidden";
 ImgSuspend5b.style.visibility = "hidden";
@@ -926,18 +956,21 @@ ImgSuspend5b.style.visibility = "visible";
 }
 //================================== Force Sleep ==========================================
 function enableFScheck()
-{if (System.Gadget.Settings.readString("ForceSleep") == "ForceSleep=ON")
+{
+if (System.Gadget.Settings.readString("ForceSleep") == "ForceSleep=ON")
 {
 ImgFS.style.visibility = "visible";
 System.Gadget.Settings.writeString("chkFrSl", "yes");
-}else
+}
+else
 {
 ImgFS.style.visibility = "hidden";
 System.Gadget.Settings.writeString("chkFrSl", "no");
 }
 }
 function enableSysHibernation()
-{var oShell = new ActiveXObject("WScript.Shell");
+{
+var oShell = new ActiveXObject("WScript.Shell");
 oShell.Run("powercfg /h on");
 }
 function disableSysHibernation()
@@ -968,7 +1001,8 @@ function startForceSleep()
 
 //=============================== Save / Load Settings ====================================
 function saveSettings()
-{var gadgetPath = System.Gadget.path;
+{
+var gadgetPath = System.Gadget.path;
 var oFSO = new ActiveXObject("Scripting.FileSystemObject");
 var sFilename = gadgetPath + "\\settings.asr";
 if (oFSO.FileExists(sFilename))
@@ -986,7 +1020,8 @@ oFile.Close();
 }
 
 function saveINI()
-{var gadgetPath = System.Gadget.path;
+{
+var gadgetPath = System.Gadget.path;
 var oFSO = new ActiveXObject("Scripting.FileSystemObject");
 var sFilename = gadgetPath + "\\asr.ini";
 if (oFSO.FileExists(sFilename))

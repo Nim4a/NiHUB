@@ -851,6 +851,29 @@ pub fn pick_folder() -> Option<String> {
 
 /* -------------------------------- shell -------------------------------- */
 
+/// آیا هایبرنیت روی این سیستم فعال است؟ `powercfg /a` (فقط خواندنی؛ هرگز چیزی
+/// را روشن/خاموش نمی‌کند). روی سیستم‌هایی که hiberfil.sys ندارند «Hibernation
+/// has not been enabled» می‌آید و `shutdown -h` بی‌صدا شکست می‌خورد — همان
+/// «کلیک می‌کنم کار نمی‌کند» گجت AutoShutdown.
+pub fn hibernate_available() -> bool {
+    use std::sync::OnceLock;
+    static AV: OnceLock<bool> = OnceLock::new();
+    *AV.get_or_init(|| {
+        let out = std::process::Command::new("powercfg").arg("/a").output();
+        match out {
+            Ok(o) => {
+                let mut t = String::from_utf8_lossy(&o.stdout).to_lowercase();
+                if t.is_empty() {
+                    t = String::from_utf8_lossy(&o.stderr).to_lowercase();
+                }
+                !(t.contains("hibernation has not been enabled")
+                    || t.contains("hibernate\r\n\tnot"))
+            }
+            Err(_) => false,
+        }
+    })
+}
+
 /// خاموش‌کردنِ نمایشگر (مثل کلیدِ پاورِ مانیتور): با هر حرکت ماوس/کلید روشن
 /// می‌شود. همان کاری که گجت‌های سایدبار با nircmd می‌کردند، اما بدونِ پروسهٔ
 /// جدا: پیامِ WM_SYSCOMMAND/SC_MONITORPOWER به همهٔ پنجره‌ها فرستاده می‌شود.

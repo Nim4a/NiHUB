@@ -613,6 +613,35 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
         "net.computer" => Value::String(std::env::var("COMPUTERNAME").unwrap_or_else(|_| "PC".into())),
         "net.user" => Value::String(std::env::var("USERNAME").unwrap_or_else(|_| "user".into())),
         "net.domain" => Value::String(std::env::var("USERDOMAIN").unwrap_or_else(|_| ".".into())),
+        /* ── اکشن‌های برق با کدِ خروجِ واقعی ──────────────────────────────
+           گجت AutoShutdown قبلاً `WScript.Shell.Run` می‌زد و کدِ خروج را
+           نمی‌دید؛ اگر ویندوز ه هایبرنیت را خاموش کرده باشد، `shutdown -h`
+           بی‌صدا شکست می‌خورد و کاربر فکر می‌کرد دکمه کار نمی‌کند. حالا
+           نتیجه (ok/code/err) به صفحه برمی‌گردد تا پیام بدهد. */
+        "power.can" => Value::Bool(win::hibernate_available()),
+        "power.run" => {
+            let kind = a_str(&args, 0).to_lowercase();
+            let cmd = match kind.as_str() {
+                "shutdown" => "shutdown /s /f /t 0",
+                "restart" => "shutdown /r /f /t 0",
+                "logoff" => "shutdown /l /f",
+                "hibernate" => "shutdown /h /f",
+                "sleep" => "rundll32.exe powrprof.dll,SetSuspendState 0,1,0",
+                "lock" => "rundll32.exe user32.dll,LockWorkStation",
+                _ => "",
+            };
+            if cmd.is_empty() {
+                json!({"ok": false, "code": -1, "err": "unknown action"})
+            } else if kind == "hibernate" && !win::hibernate_available() {
+                json!({"ok": false, "code": -2, "err": "hibernate is not enabled on this PC"})
+            } else {
+                let st = std::process::Command::new("cmd").args(["/C", cmd]).status();
+                match st {
+                    Ok(s) => json!({"ok": s.success(), "code": s.code().unwrap_or(-1)}),
+                    Err(e) => json!({"ok": false, "code": -3, "err": e.to_string()}),
+                }
+            }
+        }
         /* نمایشگر را خاموش کن (با هر ورودی روشن می‌شود). */
         "display.off" => {
             win::display_off();

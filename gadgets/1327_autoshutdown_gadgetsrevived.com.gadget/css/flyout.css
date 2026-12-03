@@ -105,3 +105,16 @@ body.lock        { --accent: #58a6ff; --accent-soft: rgba(88, 166, 255, 0.16); }
 .fo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { .fo-btn { transition: none; } }
+
+/* پیامِ شکستِ اکشن (مثلاً هایبرنیتِ غیرفعال): زیر دکمه‌ها، هم‌رنگ لهجه. */
+.fo-err {
+  display: none;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: 10.5px;
+  line-height: 1.55;
+  text-align: center;
+}
