@@ -12,7 +12,7 @@ html, body { width:100%; height:100%; margin:0; padding:0; background:transparen
    (متن شارپ می‌ماند: همان قانونِ بقیهٔ گجت‌ها). */
 #bgwrap { position:absolute; inset:0; overflow:hidden; border-radius:inherit;
   background:var(--bgFull, rgb(11,11,18)); opacity:var(--alpha,1); }
-#bgc { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#bgc { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:.93; }
 /* گریدِ پرسپکتیویِ کف (سه‌بعدی) — فقط transform انیمیت می‌شود (GPU) */
 #floor {
   position:absolute; left:-70%; right:-70%; bottom:-52%; height:170%;

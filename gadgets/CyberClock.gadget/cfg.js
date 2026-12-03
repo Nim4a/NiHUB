@@ -31,6 +31,19 @@
   function clampInt(v, lo, hi, def) { var n = parseInt(v, 10);
     if (isNaN(n) || n < lo || n > hi) return def; return n; }
   function sizePx() { return BASE; }
+  /* عکسِ لحظه‌ای از تنظیماتِ ذخیره‌شده. اینجا کلیدِ قدیمیِ ما این بود که
+     `key()` را با خودش مقایسه می‌کردیم؛ چون `cfg` تازه نشده بود، هیچ‌وقت
+     تفاوتی نمی‌دید و «تغییرِ ستینگ هنگامِ باز بودنِ گجت» هرگز اعمال نمی‌شد.
+     حالا هر ثانیه یک‌بار استور خوانده و با عکسِ قبلی مقایسه می‌شود. */
+  function snapshot() {
+    try {
+      if (typeof window.__ghRpc === "function") {
+        var m = window.__ghRpc("settings.all", []);
+        if (m) return JSON.stringify(m);
+      }
+    } catch (e) { }
+    return "";
+  }
   function load() {
     cfg.pct = clampInt(read("pct", "" + cfg.pct), PCT_MIN, PCT_MAX, PCT_DEF);
     cfg.radius = clampInt(read("radius", "" + cfg.radius), 0, 34, 14);
@@ -57,11 +70,17 @@
     if (!m) return [0, 0, 0];
     return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
   }
-  /* ته‌رنگِ نئون روی پس‌زمینهٔ دِیتر می‌نشیند تا هر رنگِ نئون، حالِ خودش را بدهد */
-  function tint(base, acc, k) {
-    var a = hex2rgb(base), b = [parseInt(acc.split(",")[0], 10), parseInt(acc.split(",")[1], 10), parseInt(acc.split(",")[2], 10)];
-    return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * k) + "," + Math.round(a[1] + (b[1] - a[1]) * k) +
-      "," + Math.round(a[2] + (b[2] - a[2]) * k) + ")";
+  /* پالتِ انتخابی باید غالب باشد؛ ته‌رنگِ نئون فقط کمی می‌آید.
+     (نسخهٔ قبل `to` را ۳۴٪ به سمتِ نئون می‌برد، پس همهٔ پالت‌ها یک‌شکل
+     دیده می‌شدند: «رنگ پس‌زمینه تغییر نمی‌کند».) */
+  function shade(rgb, k, acc, ka) {
+    var r = rgb[0] * k, g = rgb[1] * k, b = rgb[2] * k;
+    if (acc) {
+      var a = [parseInt(acc.split(",")[0], 10), parseInt(acc.split(",")[1], 10), parseInt(acc.split(",")[2], 10)];
+      r += (a[0] - r) * ka; g += (a[1] - g) * ka; b += (a[2] - b) * ka;
+    }
+    function cl(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+    return "rgb(" + cl(r) + "," + cl(g) + "," + cl(b) + ")";
   }
   function palette() {
     var b = clampInt(cfg.bg, 0, BG.length - 1, 0), c = BG[b][1], a = opAlpha(), acc = accRGB();
@@ -69,9 +88,12 @@
     return { size: sizePx(), rad: cfg.radius, name: BG[b][0], bgRGB: c,
       alpha: a.toFixed(3),
       bgFull: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")",
-      ditherFrom: tint(dt[0], acc, 0.06),
-      ditherMid: tint(dt[1], acc, 0.18),
-      ditherTo: tint(dt[2], acc, 0.34),
+      /* مقیاسِ پالت: پالت‌ها همه نزدیکِ سیاه‌اند، پس باید ضرب شوند تا هو‌یِ
+         خودشان دیده شود (کربنی=خاکستری، بادمجانی=بنفش، سرمه‌ای=آبی).
+         تهرنگِ نئون فقط ۳..۷٪ — وگرنه همه به یک فیروزه‌ایِ یکسان می‌رسند. */
+      ditherFrom: shade(c, 0.60, acc, 0.03),
+      ditherMid: shade(c, 2.20, acc, 0.05),
+      ditherTo: shade(c, 3.60, acc, 0.07),
       accLine: "rgba(" + acc + "," + (cfg.glow ? ".55" : ".28") + ")",
       accLine2: "rgba(" + acc + "," + (cfg.glow ? ".36" : ".18") + ")",
       bg: "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a.toFixed(3) + ")",
@@ -84,5 +106,6 @@
   }
   w.CY = { BASE: BASE, PCT_MIN: PCT_MIN, PCT_MAX: PCT_MAX, PCT_STEP: PCT_STEP, PCT_DEF: PCT_DEF,
     BG: BG, BG_NAMES: BG_NAMES, ACC: ACC, ACC_NAMES: ACC_NAMES,
-    cfg: cfg, load: load, set: set, key: key, sizePx: sizePx, accRGB: accRGB, opAlpha: opAlpha, palette: palette };
+    cfg: cfg, load: load, set: set, key: key, sizePx: sizePx, accRGB: accRGB, opAlpha: opAlpha,
+    palette: palette, snapshot: snapshot };
 })(window);

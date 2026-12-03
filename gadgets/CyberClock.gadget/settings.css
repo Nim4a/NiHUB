@@ -6,4 +6,4 @@ html, body { margin:0; padding:0; background:#0b0b12; color:#e7ecf5; font-family
 select.sSel { width:116px; padding:4px 6px; border-radius:7px; background:#15151d; color:#eaf0ff; border:1px solid rgba(255,255,255,.14); font-family:inherit; font-size:12px; outline:none; }
 select.sSel:focus { border-color:#22e1ff; box-shadow:0 0 0 2px rgba(34,225,255,.25); }
 .sPrev { width:116px; height:20px; border-radius:7px; border:1px solid rgba(255,255,255,.14); background:#11111a; }
-#barspace { height:34px; }
+#barspace { height:0; }

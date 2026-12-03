@@ -15,7 +15,7 @@
       document.head.appendChild(st);
     } catch (e) { }
   })();
-  var lastKey = "", lastSec = -1, colonOn = true, glitchTimer = null;
+  var lastKey = "", lastSec = -1, colonOn = true, glitchTimer = null, lastSnap = "";
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function faDate(d) { try { return new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", month: "long" }).format(d); } catch (e) { return ""; } }
   function faWd(d) { try { return new Intl.DateTimeFormat("fa-IR", { weekday: "long" }).format(d); } catch (e) { return ""; } }
@@ -80,9 +80,17 @@
   }
   function boot() {
     C.load(); lastKey = C.key();
+    try { lastSnap = C.snapshot(); } catch (e) { }
     try { GrungeBg.init($("bgc")); } catch (e) { }
     render();
     setInterval(tick, 500);
+    /* تغییرِ ستینگ از پنجرهٔ تنظیمات، تا یک ثانیه بعد روی خودِ گجت می‌نشیند */
+    setInterval(function () {
+      try {
+        var s = C.snapshot();
+        if (s && s !== lastSnap) { lastSnap = s; C.load(); lastKey = C.key(); render(); }
+      } catch (e) { }
+    }, 1000);
     scheduleGlitch();
     window.addEventListener("focus", function () { try { C.load(); render(); } catch (e) { } });
   }

@@ -15,10 +15,16 @@
   var BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   var FPS = 10, FRAME = 1000 / FPS, PAD = 10;      /* PAD = فضای جابه‌جاییِ آرام */
 
+  /* هم #rrggbb و هم rgb()/rgba() را می‌فهمد. (نسخهٔ قبل فقط هکس می‌خواند و
+     پالت رنگ‌ها را «rgb(...)» می‌دهد ⇒ همه صفر می‌شد و پس‌زمینه فقط سیاهِ
+     نویزی بود؛ یعنی «رنگ پس‌زمینه تغییر نمی‌کند».) */
   function hex2rgb(h) {
-    var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h || "");
-    if (!m) return { r: 0, g: 0, b: 0 };
-    return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+    var s = String(h == null ? "" : h).trim();
+    var m = s.match(/rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/i);
+    if (m) return { r: +m[1], g: +m[2], b: +m[3] };
+    var x = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(s);
+    if (!x) return { r: 0, g: 0, b: 0 };
+    return { r: parseInt(x[1], 16), g: parseInt(x[2], 16), b: parseInt(x[3], 16) };
   }
   function mix(a, b, t) { return a + (b - a) * t; }
   function smoothstep(t) { return t * t * (3 - 2 * t); }
