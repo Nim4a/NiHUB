@@ -35,7 +35,6 @@
     opts(document.getElementById("sHands"), C.HANDS);
     opts(document.getElementById("sNum"), C.NUM);
     opts(document.getElementById("sCase"), C.CASE);
-    opts(document.getElementById("sSweep"), [[1, "Continuous sweep"], [0, "1-second step"]]);
   }
 
   function show() {
@@ -44,7 +43,6 @@
     if (el("sHands")) el("sHands").value = C.cfg.hands;
     if (el("sNum")) el("sNum").value = C.cfg.num;
     if (el("sCase")) el("sCase").value = C.cfg.kase;
-    if (el("sSweep")) el("sSweep").value = "" + C.cfg.sweep;
     var p = C.palette(), pv = el("sPrev");
     if (!pv) return;
     pv.style.background = p.face;              /* صفحه */
@@ -66,7 +64,6 @@
     if (el("sHands")) C.set("hands", el("sHands").value);
     if (el("sNum")) C.set("num", el("sNum").value);
     if (el("sCase")) C.set("kase", el("sCase").value);
-    if (el("sSweep")) C.set("sweep", parseInt(el("sSweep").value, 10));
     show();
   };
 })(window);

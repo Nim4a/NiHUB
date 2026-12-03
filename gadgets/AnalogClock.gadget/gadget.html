@@ -27,6 +27,13 @@
           <stop id="handS2" offset="0.5" stop-color="#1b3a6b"/>
           <stop id="handS3" offset="1" stop-color="#122747"/>
         </linearGradient>
+        <!-- پترنِ گیوشهٔ سبدی (مثل صفحهٔ ساعت مرجع): شبکهٔ ریزِ افقی/عمودی + قطری -->
+        <!-- بافتِ سبدی (basket weave) مثل صفحهٔ ساعت مرجع: چهار خانهٔ ۴px که
+             تارهای افقی/عمودی‌شان یکی‌درمیان عوض می‌شود. -->
+        <pattern id="guil" patternUnits="userSpaceOnUse" width="8" height="8">
+          <path id="guilA" d="M1.33 0 V4 M2.66 0 V4 M4 1.33 H8 M4 2.66 H8 M0 5.33 H4 M0 6.66 H4 M5.33 4 V8 M6.66 4 V8"
+                stroke="rgba(20,30,50,.11)" stroke-width="0.6" fill="none"/>
+        </pattern>
         <radialGradient id="glossG" cx="0.3" cy="0.24" r="0.72">
           <stop id="glossS1" offset="0" stop-color="rgba(255,255,255,0.55)"/>
           <stop id="glossS2" offset="0.55" stop-color="rgba(255,255,255,0.06)"/>
@@ -39,15 +46,18 @@
       <circle id="bezelEdge" cx="85" cy="85" r="83" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"/>
       <circle id="bezelInner" cx="85" cy="85" r="75.5" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>
       <circle id="dial" cx="85" cy="85" r="74.5" fill="url(#faceG)"/>
+      <circle id="dialPat" cx="85" cy="85" r="74.5" fill="url(#guil)" pointer-events="none"/>
 
       <g id="track"></g>
       <g id="nums"></g>
 
-      <g id="handH" class="hand"><path id="pH"/></g>
-      <g id="handM" class="hand"><path id="pM"/></g>
-      <g id="handS" class="hand sec">
-        <line id="lS" x1="85" y1="98" x2="85" y2="28"></line>
-        <circle id="cS" cx="85" cy="95" r="3"></circle>
+      <g id="handH" class="hand">
+        <path id="pH" class="base"/>
+        <path id="pHl" class="lume"/>
+      </g>
+      <g id="handM" class="hand">
+        <path id="pM" class="base"/>
+        <path id="pMl" class="lume"/>
       </g>
 
       <circle id="pin" cx="85" cy="85" r="3.4"/>

@@ -1,12 +1,12 @@
-/* Analog clock — white dial, navy sword hands, no sub-dials (IWC-style face).
-   Everything is one SVG; the second hand sweeps at 8 Hz unless the user asks
-   for a 1-second step (or the OS asks for reduced motion). */
+/* Analog clock — white guilloché dial, navy sword hands with a lume strip,
+   no sub-dials and no second hand (IWC-style face). Everything is one SVG;
+   the minute hand is updated every 15s with a 600ms ease so it glides. */
 (function () {
   "use strict";
 
   var C = window.CLK, $ = function (id) { return document.getElementById(id); };
   var CEN = 85;
-  var lastKey = "", lastS = -1, turns = 0, timer = 0, stepMode = false;
+  var lastKey = "", timer = 0;
 
   /* فونتِ بسته‌بندی‌شدهٔ NiHUB برای اعداد (مسیر توکن‌دار است) */
   (function fonts() {
@@ -60,10 +60,10 @@
       ln.setAttribute("class", five ? "t5" : "t1");
       tr.appendChild(ln);
       if (five) {
-        var mid = pt(61.5, i * 6);
+        var mid = pt(63.4, i * 6);
         var tx = document.createElementNS(NS, "text");
         tx.setAttribute("x", mid[0].toFixed(2)); tx.setAttribute("y", mid[1].toFixed(2));
-        tx.setAttribute("class", "mini"); tx.setAttribute("font-size", "7");
+        tx.setAttribute("class", "mini"); tx.setAttribute("font-size", "6.4");
         tx.setAttribute("text-anchor", "middle"); tx.setAttribute("dominant-baseline", "central");
         /* ایندکسِ تیک همان دقیقه است (i=5 ⇒ «۵»)، نه i*5 — با آن ضرب،
            برچسب‌ها ۲۵،۵۰،۷۵… درمی‌آمدند. */
@@ -72,10 +72,11 @@
       }
     }
     for (var h = 1; h <= 12; h++) {
-      var p = pt(46.5, h * 30);
+      /* عقب‌تر از مرکز (۴۶٫۵ خیلی نزدیک بود) — نزدیکِ ردیف دقیقه مثل مرجع. */
+      var p = pt(53.5, h * 30);
       var t = document.createElementNS(NS, "text");
       t.setAttribute("x", p[0].toFixed(2)); t.setAttribute("y", p[1].toFixed(2));
-      t.setAttribute("class", "num"); t.setAttribute("font-size", "15");
+      t.setAttribute("class", "num"); t.setAttribute("font-size", "14.5");
       t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "central");
       t.textContent = "" + h;
       nu.appendChild(t);
@@ -109,16 +110,23 @@
       nu[j].setAttribute("font-weight", cls === "num" ? "700" : "500");
       nu[j].setAttribute("font-family", "Vazirmatn, 'Segoe UI', Tahoma, sans-serif");
     }
-    /* شکلِ عقربه‌ها: شمشیری با پایهٔ پهن و نوکِ تیز (مثل ساعت مرجع). */
-    $("pH").setAttribute("d", "M85,52.5 L88.3,63 L88.3,96 L81.7,96 L81.7,63 Z");
-    $("pM").setAttribute("d", "M85,34 L87.5,45 L87.5,97 L82.5,97 L82.5,45 Z");
+    /* ── عقربه‌ها: تیغهٔ باریک با شانهٔ کوتاه، دمِ کوتاه و نوارِ روشنِ وسط ────
+       (نوارِ وسط همان حسِ لومینوس/پولیشِ ساعت‌های گران را می‌دهد؛ روی عقربهٔ
+       روشن، نوار تیره‌تر می‌شود تا دیده شود.) */
+    var lume = C.lum(p.hands) > 150 ? darken(p.hands, 0.30) : lighten(p.hands, 0.78);
+    $("pH").setAttribute("d", "M85,47 L88.2,58 L88.2,97 L81.8,97 L81.8,58 Z");
+    $("pHl").setAttribute("d", "M85,50.6 L87.05,59.4 L87.05,95 L82.95,95 L82.95,59.4 Z");
+    $("pM").setAttribute("d", "M85,30 L87.7,44 L87.7,99 L82.3,99 L82.3,44 Z");
+    $("pMl").setAttribute("d", "M85,33.6 L86.6,45.4 L86.6,97 L83.4,97 L83.4,45.4 Z");
     $("pH").setAttribute("fill", "url(#handG)");
     $("pM").setAttribute("fill", "url(#handG)");
-    $("lS").setAttribute("stroke", p.hands);
-    $("lS").setAttribute("stroke-width", "1.15");
-    $("lS").setAttribute("stroke-linecap", "round");
-    $("cS").setAttribute("fill", p.hands);
+    $("pHl").setAttribute("fill", lume);
+    $("pMl").setAttribute("fill", lume);
     $("pin").setAttribute("fill", p.hands);
+    /* پترنِ صفحه هم‌رنگِ متنِ خودش */
+    var pa = p.dark ? "rgba(255,255,255,.10)" : "rgba(20,30,50,.10)";
+    var pb = p.dark ? "rgba(255,255,255,.06)" : "rgba(20,30,50,.065)";
+    $("guilA").setAttribute("stroke", pa);
     $("pinDot").setAttribute("fill", p.dark ? "rgba(255,255,255,.7)" : "rgba(255,255,255,.8)");
     $("shadow").setAttribute("fill", p.dark ? "rgba(0,0,0,.45)" : "rgba(15,23,42,.20)");
   }
@@ -131,11 +139,7 @@
   function tick() {
     var d = new Date();
     var s = d.getSeconds(), m = d.getMinutes(), h = d.getHours() % 12;
-    var frac = stepMode ? 0 : d.getMilliseconds() / 1000;
-    if (lastS >= 0 && s < lastS) turns += 60;      /* جلوگیری از پرشِ برگشتی در راس دقیقه */
-    lastS = s;
-    var sec = (turns + s + frac) * 6;
-    setRot($("handS"), sec);
+    /* بدونِ ثانیه‌شمار؛ عقربهٔ دقیقه با کسرِ ثانیه نرم جلو می‌رود. */
     setRot($("handM"), (m + s / 60) * 6);
     setRot($("handH"), (h + m / 60 + s / 3600) * 30);
   }
@@ -150,13 +154,9 @@
 
   function restart() {
     if (timer) { clearInterval(timer); timer = 0; }
-    var reduce = false;
-    try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { }
-    stepMode = reduce || !C.cfg.sweep;
-    document.body.className = stepMode ? "nosweep" : "";
-    var hidden = document.hidden;
-    var every = stepMode ? 1000 : (hidden ? 1000 : 125);   /* پنجرهٔ مخفی = بیکار */
-    timer = setInterval(tick, every);
+    /* ۱۵ ثانیه کافی است: جابه‌جاییِ عقربهٔ دقیقه در این بازه ~۱٫۵ درجه است و
+       انتقالِ ۶۰۰ms آن را نرم نشان می‌دهد. (ثانیه‌شمار حذف شده.) */
+    timer = setInterval(tick, document.hidden ? 60000 : 15000);
     tick();
   }
 

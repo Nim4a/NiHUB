@@ -19,14 +19,17 @@ html, body {
   transform-origin: 85px 85px;
   transform: rotate(0deg);
 }
-#handS { transition: transform 125ms linear; }
-#handM, #handH { transition: transform 180ms cubic-bezier(.23, 1, .32, 1); }
+/* بدونِ ثانیه‌شمار: فقط دقیقه/ساعت حرکت می‌کنند؛ انتقالِ نرم تا پرش دیده نشود. */
+#handM, #handH { transition: transform 600ms cubic-bezier(.23, 1, .32, 1); }
+
+/* لبهٔ تیرهٔ نازک دورِ عقربه = تعریفِ فلزی؛ نوارِ روشنِ وسط = همان حسِ
+   لومینوس/پولیشِ ساعت‌های گران. */
+.hand .base { stroke: rgba(0, 0, 0, .28); stroke-width: .45; }
+.hand .lume { stroke: none; }
 
 /* حالتِ «حرکت پیوسته»: تیک‌تیکِ ۸ بار در ثانیه (۲۸٫۸۰۰ ضربان) با همان
    انتقالِ خطی حسِ عقربهٔ مکانیکی می‌دهد. با کاهشِ حرکت یا مخفی‌بودنِ پنجره،
    JS به حالتِ پله‌ایِ ۱ ثانیه‌ای برمی‌گردد. */
-body.nosweep #handS { transition: transform 120ms cubic-bezier(.23, 1, .32, 1); }
-
 @media (prefers-reduced-motion: reduce) {
-  #handS, #handM, #handH { transition-duration: 0ms; }
+  #handM, #handH { transition-duration: 0ms; }
 }
