@@ -135,12 +135,12 @@
     /* تیلتِ سه‌بعدیِ ملایم با حرکت موس (≈۳ درجه) */
     setTilt: function (on) {
       this.tiltOn = !!on;
-      var card = document.getElementById("card");
-      if (!on && card) { card.style.transform = ""; this._cx = this._cy = 0; }
+      var el = document.getElementById("frame");
+      if (!on && el) { el.style.transform = ""; el.style.boxShadow = ""; this._cx = this._cy = 0; }
     },
     aim: function (e) {
       if (!this.tiltOn) return;
-      var card = document.getElementById("card");
+      var card = document.getElementById("frame");
       if (!card) return;
       if (!e) { this.tx = 0; this.ty = 0; }
       else {
@@ -152,7 +152,7 @@
     },
     animateTilt: function () {
       if (this._tiltBusy) return;
-      var self = this, card = document.getElementById("card");
+      var self = this, card = document.getElementById("frame");
       this._tiltBusy = true;
       var step = function () {
         var cx = self._cx || 0, cy = self._cy || 0;
@@ -160,8 +160,13 @@
         cy += ((self.ty || 0) - cy) * 0.12;
         self._cx = cx; self._cy = cy;
         if (card) {
-          card.style.transform = "perspective(700px) rotateY(" + (cx * 3.2).toFixed(2) +
-            "deg) rotateX(" + (-cy * 2.4).toFixed(2) + "deg)";
+          /* کلِ کارت (پس‌زمینه + متن) با هم می‌چرخد تا مثل «کج‌شدنِ تصادفی» نباشد؛
+             سایه هم برعکسِ تیلت جابه‌جا می‌شود که عمق را چشم ببیند. */
+          card.style.transform = "rotateY(" + (cx * 3.6).toFixed(2) + "deg) rotateX(" +
+            (-cy * 2.8).toFixed(2) + "deg)";
+          card.style.boxShadow = "inset 0 0 0 1px var(--edge), " +
+            (-cx * 9).toFixed(1) + "px " + (10 - cy * 4).toFixed(1) + "px " +
+            (cx < 0 ? 26 : 20) + "px rgba(0,0,0,.55)";
         }
         if (Math.abs(cx - (self.tx || 0)) > 0.004 || Math.abs(cy - (self.ty || 0)) > 0.004) {
           w.requestAnimationFrame(step);
