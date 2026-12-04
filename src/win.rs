@@ -2220,6 +2220,7 @@ struct MibIfRow {
     descr: [u8; 256],
 }
 
+#[link(name = "iphlpapi")]
 unsafe extern "system" {
     fn GetIfTable(tbl: *mut u8, size: *mut u32, order: i32) -> u32;
 }
@@ -2315,6 +2316,7 @@ pub fn net_rate() -> (u64, u64, String) {
     (din as u64, dout as u64, name)
 }
 
+#[link(name = "pdh")]
 unsafe extern "system" {
     fn PdhOpenQueryW(src: *const u16, ud: usize, q: *mut isize) -> u32;
     fn PdhAddEnglishCounterW(q: isize, path: *const u16, ud: usize, c: *mut isize) -> u32;

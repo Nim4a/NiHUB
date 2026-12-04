@@ -2156,7 +2156,19 @@ impl App {
                         self.boot_q = ids;
                         self.boot_next = Instant::now();
                     }
-                    4 => self.quit(cf),
+                    4 => {
+                        /* خروجِ منوی ترای بدونِ تأیید نباشد: یک کلیکِ اشتباهی کلِ هاب را می‌بست.
+                           MB_YESNO(0x4)|MB_ICONQUESTION(0x20)، IDYES=6 */
+                        if win::message_box(
+                            "کل هاب و همهٔ گجت‌های باز بسته شوند؟",
+                            "خروج از NiHUB",
+                            0x4 | 0x20,
+                        ) == 6
+                        {
+                            self.quit(cf);
+                        }
+                    }
+
                     _ => {}
                 }
             } else {
