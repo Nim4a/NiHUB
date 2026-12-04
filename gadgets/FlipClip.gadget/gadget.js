@@ -90,7 +90,7 @@
 
   /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
   function fitHeight(rows) {
-    var h = 40 + rows * 22;
+    var h = 92 + rows * 20;
     var cap = 340; if (h > cap) h = cap;
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
@@ -127,7 +127,7 @@
       var ix = (i + 1 < 10 ? "0" : "") + (i + 1);
       var fl = (i === 0 && freshTop) ? " flipA" : "";
       html += '<div class="row' + fl + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
-          '<b class="ix">' + fa(ix) + '</b>' +
+          '<span class="nm"><b class="ix">' + fa(ix) + '</b></span>' +
           '<span class="tx">' + esc(t.replace(/\s+/g, " ")) + '</span>' +
           '<button class="pin' + (shown[i].pin ? " on" : "") + '" data-pin="' + i + '" data-nodrag title="' +
             (shown[i].pin ? "برداشتن پین" : "پین به بالا") + '">' + (shown[i].pin ? PIN_ON : PIN) + '</button>' +
