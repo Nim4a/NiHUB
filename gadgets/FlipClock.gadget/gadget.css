@@ -12,57 +12,78 @@ html, body {
   perspective: var(--persp, 820px); perspective-origin: 50% 46%;
 }
 
-/* ───────── بدنهٔ کرم ───────── */
-#clock {
+/* ───────── جعبهٔ سه‌بعدی: جلو، پشت، چپ، راست، بالا، پایین ─────────
+   قبلاً فقط «وجهِ جلو» بود و پرسپکتیو صرفاً یک کج‌شدنِ تخت؛ حالا بدنه یک
+   جسمِ واقعی است و در زاویهٔ عکس، رویه و پهلوی راست هم دیده می‌شوند. */
+#box {
   position: relative;
-  width: 93%; height: 86%;
-  border-radius: var(--rad, 14px);
-  background:
-    linear-gradient(178deg, var(--body1, #f7f2e7) 0%, var(--body2, #efe7d6) 42%, var(--body3, #ded3bd) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.9),
-    inset 0 -8px 14px rgba(120,104,78,.20),
-    inset 0 8px 12px rgba(255,255,255,.35),
-    0 14px 26px rgba(40,30,16,.38),
-    0 3px 0 rgba(255,255,255,.22);
+  width: var(--bw, 219px); height: var(--bh, 130px);
   transform-style: preserve-3d;
   transform: var(--tilt, rotateY(-15deg) rotateX(6deg));
   transition: transform 220ms cubic-bezier(.23,1,.32,1);
 }
-/* لوگوی NIM4A بالای ویجت (تصویرِ خودش، کوچک‌شده) */
-#logo {
-  position: absolute; left: 9%; top: 20.6px; height: 8.4px; width: auto;
-  z-index: 5; pointer-events: none;      /* بدونِ پلاکِ مشکی و بدونِ سایهٔ مستطیلی */
+.face { position: absolute; left: 50%; top: 50%; }
+.face.back, .face.right, .face.left, .face.top, .face.bottom {
+  background: linear-gradient(178deg, var(--body1, #f7f2e7), var(--body2, #efe7d6) 45%, var(--body3, #ded3bd));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
 }
-#logo.off { display: none; }
+/* وجهِ جلو = بدنهٔ اصلی */
+.face.front {
+  width: var(--bw); height: var(--bh);
+  margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2);
+  border-radius: var(--rad, 14px);
+  background: linear-gradient(178deg, var(--body1, #f7f2e7) 0%, var(--body2, #efe7d6) 42%, var(--body3, #ded3bd) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -8px 14px rgba(120,104,78,.20),
+    inset 0 8px 12px rgba(255,255,255,.35);
+  transform: translateZ(calc(var(--bd, 34px) / 2));
+}
+/* پشتِ بدنه */
+.face.back {
+  width: var(--bw); height: var(--bh);
+  margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2);
+  border-radius: var(--rad, 14px);
+  transform: rotateY(180deg) translateZ(calc(var(--bd, 34px) / 2));
+  box-shadow: inset 0 0 0 1px rgba(120,104,78,.35), inset 0 -10px 16px rgba(120,104,78,.28);
+}
+/* پهلوِ راست (ولوم اینجاست) و چپ */
+.face.right, .face.left {
+  width: var(--bd, 34px); height: var(--bh);
+  margin: calc(var(--bh) / -2) 0 0 calc(var(--bd, 34px) / -2);
+  box-shadow: inset 0 0 0 1px rgba(120,104,78,.30);
+}
+.face.right { transform: rotateY(90deg) translateZ(calc(var(--bw) / 2));
+  background: linear-gradient(90deg, #d8cbb1, #f4eddc 35%, #e3d8c1 75%, #cbbd9f); }
+.face.left { transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2));
+  background: linear-gradient(270deg, #d8cbb1, #f4eddc 35%, #e3d8c1 75%, #cbbd9f); }
+/* رویه و کف */
+.face.top, .face.bottom {
+  width: var(--bw); height: var(--bd, 34px);
+  margin: calc(var(--bd, 34px) / -2) 0 0 calc(var(--bw) / -2);
+}
+.face.top { transform: rotateX(90deg) translateZ(calc(var(--bh) / 2));
+  background: linear-gradient(180deg, #fbf7ee, #ece3d0 60%, #dcd1b8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9); }
+.face.bottom { transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2));
+  background: linear-gradient(180deg, #c9bb9d, #b3a486); }
 
-/* رویهٔ بالاییِ بدنه (دکمه‌ها روی همین صفحه‌اند) */
-#clock::before {
-  content: ""; position: absolute; left: 4%; right: 4%; top: -7px; height: 16px;
-  border-radius: 12px 12px 6px 6px;
-  background: linear-gradient(180deg, #fbf7ee, #e9e0cd 70%, #d6c9ae);
-  transform: rotateX(74deg); transform-origin: 50% 100%;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
-}
-.buttonRow { position: absolute; left: 16%; right: 16%; top: 2px; height: 8px; display: flex; gap: 5px; align-items: center; z-index: 3; transform: rotateX(74deg); transform-origin: 50% 100%; }
-.btn { flex: 0 0 14px; height: 5px; border-radius: 3px; background: linear-gradient(180deg,#fffaef,#d9cdb4); box-shadow: 0 1px 2px rgba(90,76,50,.45); }
+/* دکمه‌های رویه (روی همان وجهِ بالا، تخت) */
+.buttonRow { position: absolute; left: 14%; right: 14%; top: 40%; height: 8px;
+  display: flex; gap: 6px; align-items: center; transform: none; }
+.btn { flex: 0 0 16px; height: 6px; border-radius: 3px;
+  background: linear-gradient(180deg,#fffaef,#d9cdb4); box-shadow: 0 1px 2px rgba(90,76,50,.45); }
 .btn.wide { flex: 1 1 auto; }
 
-/* ولومِ گردِ کنارِ بدنه */
+/* ولومِ گردِ کنارِ بدنه (روی وجهِ راست) */
 #knob {
-  position: absolute; right: -9px; top: 52%; width: 22px; height: 22px; margin-top: -11px;
-  border-radius: 50%; z-index: 4;
+  position: absolute; left: 50%; top: 52%; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #6b5a49, #3b2f26 60%, #241b16 100%);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.45);
-  transform: rotateY(58deg); transform-origin: 0 50%;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.4);
 }
-#knob span {
-  position: absolute; inset: 3px; border-radius: 50%;
-  background: repeating-conic-gradient(#2b211a 0 6deg, #4b3b2d 6deg 12deg);
-  opacity: .85;
-}
+#knob span { display: none; }
 
-/* ───────── پنلِ مریمی + قابِ کروم ───────── */
 #panel {
   position: absolute; left: 7%; right: 9%; top: 25%; bottom: 15%;
   border-radius: 4px;
@@ -152,9 +173,5 @@ html, body {
   font-style: italic; letter-spacing: .02em; color: rgba(40,48,38,.55);
 }
 #secs { font-style: normal; font-size: .82em; opacity: .7; margin-left: 4px; letter-spacing: .06em; }
-.foot {
-  position: absolute; left: 22%; right: 22%; bottom: -4px; height: 7px; border-radius: 0 0 6px 6px;
-  background: linear-gradient(180deg, #e7dcc6, #cfc2a6);
-  box-shadow: 0 3px 6px rgba(60,48,28,.30);
-}
+.foot { display: none; }   /* بدنه حالا وجهِ کفِ واقعی دارد؛ نوارِ تزئینی لازم نیست */
 @media (prefers-reduced-motion: reduce) { .flap.down { animation-duration: 1ms !important; } }

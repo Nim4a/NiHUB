@@ -58,7 +58,16 @@
     var st = $("stage"), pct = cfg.pct / 100;
     st.style.width = Math.round(p.size * pct) + "px";
     st.style.height = Math.round(p.size * 0.64 * pct) + "px";
-    $("clock").style.margin = "0 auto";
+    /* اندازهٔ جسم سه‌بعدی: عرض، ارتفاع، عمق */
+    /* ۰.۸۷ = جای خالی برای بیرون‌زدگیِ پرسپکتیو (عمق + رویه) تا جسم داخل
+       پنجره بماند و بریده نشود. */
+    var FIT = 0.87;
+    var bw = Math.round(p.size * pct * FIT), bh = Math.round(p.size * 0.64 * pct * FIT), bd = Math.round(p.size * 0.17 * pct);
+    st.style.setProperty("--bw", bw + "px");
+    st.style.setProperty("--bh", bh + "px");
+    st.style.setProperty("--bd", bd + "px");
+    $("box").style.width = bw + "px";
+    $("box").style.height = bh + "px";
     document.documentElement.style.setProperty("--opacity", p.alpha);
     $("clock").style.opacity = "";        /* شفافیت فقط روی پس‌زمینه */
     setBg();

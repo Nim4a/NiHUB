@@ -10,28 +10,30 @@
 </head>
 <body>
   <div id="stage">
-    <div id="clock">
-      <img id="logo" src="img/logo.png" alt="NIM4A" />
-      <div class="buttonRow">
-        <i class="btn"></i><i class="btn"></i><i class="btn wide"></i>
-      </div>
-      <div id="knob"><span></span></div>
-      <div id="panel">
-        <div class="marks">
-          <b id="mkAM">AM</b><b id="mkPM">PM</b>
-          <i class="ic icBell"></i><i class="ic icSun"></i>
+    <div id="box">
+      <div class="face right"><span id="knob"></span></div>
+      <div class="face left"></div>
+      <div class="face top"><div class="buttonRow"><i class="btn"></i><i class="btn"></i><i class="btn wide"></i></div></div>
+      <div class="face bottom"></div>
+      <div class="face back"></div>
+      <div class="face front" id="clock">
+        <div id="panel">
+          <div class="marks">
+            <b id="mkAM">AM</b><b id="mkPM">PM</b>
+            <i class="ic icBell"></i><i class="ic icSun"></i>
+          </div>
+          <div class="wins">
+            <div class="win" id="wH1"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
+            <div class="win" id="wH2"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
+            <div class="colon" id="colon">:</div>
+            <div class="win" id="wM1"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
+            <div class="win" id="wM2"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
+          </div>
+          <div class="brand">mocur<span id="secs"></span></div>
         </div>
-        <div class="wins">
-          <div class="win" id="wH1"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
-          <div class="win" id="wH2"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
-          <div class="colon" id="colon">:</div>
-          <div class="win" id="wM1"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
-          <div class="win" id="wM2"><div class="card"><div class="half top"></div><div class="half bot"></div></div></div>
-        </div>
-        <div class="brand">mocur<span id="secs"></span></div>
+        <img id="logo" src="img/logo.png" alt="NIM4A" />
+        <div class="foot"></div>
       </div>
-      <div class="foot"></div>
     </div>
-  </div>
-</body>
+  </div></body>
 </html>
