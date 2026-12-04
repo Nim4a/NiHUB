@@ -121,6 +121,16 @@
       brd.setAttribute("font-weight", "600");
       brd.setAttribute("pointer-events", "none");
     }
+    /* تاریخِ روز: همان سبک/مرکبِ لوگو، قرینه‌اش بالای عدد ۶ */
+    var dn = $("dateNum");
+    if (dn) {
+      dn.setAttribute("fill", p.dark ? "#f2f4f7" : "#0b0b0b");
+      dn.setAttribute("font-family", "Bahnschrift, 'Segoe UI', Tahoma, sans-serif");
+      dn.setAttribute("font-weight", "600");
+      dn.setAttribute("pointer-events", "none");
+      var txt = "" + new Date().getDate();     /* مثل پنجرهٔ تاریخِ ساعت‌های واقعی: بدونِ صفرِ ابتدایی */
+      if (dn.textContent !== txt) dn.textContent = txt;
+    }
     for (var j = 0; j < nu.length; j++) {
       var cls = nu[j].getAttribute("class");
       nu[j].setAttribute("fill", cls === "num" ? p.num : p.mini);
