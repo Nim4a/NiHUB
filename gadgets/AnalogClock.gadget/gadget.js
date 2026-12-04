@@ -124,10 +124,11 @@
     /* تاریخِ روز: همان سبک/مرکبِ لوگو، قرینه‌اش بالای عدد ۶ */
     var dn = $("dateNum");
     if (dn) {
-      dn.setAttribute("fill", p.dark ? "#f2f4f7" : "#0b0b0b");
+      dn.setAttribute("fill", "#0b0b0b");      /* روی دیسکِ سفید همیشه مشکی */
       dn.setAttribute("font-family", "Bahnschrift, 'Segoe UI', Tahoma, sans-serif");
       dn.setAttribute("font-weight", "600");
       dn.setAttribute("pointer-events", "none");
+      dn.setAttribute("font-weight", "700");
       var txt = "" + new Date().getDate();     /* مثل پنجرهٔ تاریخِ ساعت‌های واقعی: بدونِ صفرِ ابتدایی */
       if (dn.textContent !== txt) dn.textContent = txt;
     }

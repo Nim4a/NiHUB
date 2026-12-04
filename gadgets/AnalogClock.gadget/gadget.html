@@ -34,6 +34,17 @@
           <path id="guilA" d="M1.33 0 V4 M2.66 0 V4 M4 1.33 H8 M4 2.66 H8 M0 5.33 H4 M0 6.66 H4 M5.33 4 V8 M6.66 4 V8"
                 stroke="rgba(20,30,50,.11)" stroke-width="0.6" fill="none"/>
         </pattern>
+        <linearGradient id="dwG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.62" stop-color="#f7f9fc"/>
+          <stop offset="1" stop-color="#dfe5ec"/>
+        </linearGradient>
+        <linearGradient id="dwFrameG" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.34" stop-color="#dfe5ec"/>
+          <stop offset="0.62" stop-color="#aeb7c2"/>
+          <stop offset="1" stop-color="#eef2f7"/>
+        </linearGradient>
         <radialGradient id="glossG" cx="0.3" cy="0.24" r="0.72">
           <stop id="glossS1" offset="0" stop-color="rgba(255,255,255,0.55)"/>
           <stop id="glossS2" offset="0.55" stop-color="rgba(255,255,255,0.06)"/>
@@ -55,9 +66,20 @@
       <text id="brand" x="85" y="47.5" text-anchor="middle" dominant-baseline="central"
             font-size="5.6" letter-spacing="1.05" font-weight="600">NIM4A</text>
 
-      <!-- تاریخِ روز، همان سبک، قرینهٔ لوگو بالای عدد ۶ (مثل پنجرهٔ تاریخِ ساعت‌ها) -->
-      <text id="dateNum" x="85" y="122.5" text-anchor="middle" dominant-baseline="central"
-            font-size="6.4" font-weight="600">1</text>
+      <!-- پنجرهٔ تاریخ: دیسکِ سفیدِ برجسته با عمق، بالای عدد ۶ (مثل ساعت‌های واقعی) -->
+      <!-- پنجرهٔ تاریخِ برجسته با عمق، مثل ساعت‌های واقعی:
+           سایهٔ بیرونی + حلقهٔ فلزی + شکافِ فرورفتگی + قرصِ سفیدِ گرادیانی + هالهٔ شیشه -->
+      <g id="dateWin">
+        <ellipse cx="85" cy="116.6" rx="9.7" ry="9.4" fill="rgba(8,16,28,.30)"/>
+        <circle cx="85" cy="114" r="10.6" fill="url(#dwFrameG)"/>
+        <circle cx="85" cy="114" r="10.6" fill="none" stroke="rgba(30,45,65,.45)" stroke-width="0.5"/>
+        <circle cx="85" cy="114" r="9.9" fill="rgba(14,24,38,.55)"/>
+        <circle id="dwDisc" cx="85" cy="114" r="9.2" fill="url(#dwG)"/>
+        <circle cx="85" cy="114" r="9.2" fill="none" stroke="rgba(12,24,40,.30)" stroke-width="1.3"/>
+        <ellipse cx="81.4" cy="110.6" rx="3.4" ry="2.3" fill="rgba(255,255,255,.55)"/>
+        <text id="dateNum" x="85" y="114.3" text-anchor="middle" dominant-baseline="central"
+              font-size="11.4" font-weight="700">1</text>
+      </g>
 
       <g id="handH" class="hand">
         <path id="pH" class="base"/>
