@@ -90,7 +90,7 @@
 
   /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
   function fitHeight(rows) {
-    var h = 50 + rows * 42;
+    var h = 40 + rows * 21;
     var cap = 340; if (h > cap) h = cap;
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
@@ -126,14 +126,13 @@
       var t = String(shown[i].t || "");
       var ix = (i + 1 < 10 ? "0" : "") + (i + 1);
       var fl = (i === 0 && freshTop) ? " flipA" : "";
-      html += '<div class="row' + (shown[i].pin ? " on" : "") + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
-        '<div class="dw"><div class="dc' + fl + '">' + fa(ix) + '</div></div>' +
-        '<div class="tc"><i class="face"></i>' +
+      html += '<div class="row' + fl + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
+          '<b class="ix">' + fa(ix) + '</b>' +
           '<span class="tx">' + esc(t.replace(/\s+/g, " ")) + '</span>' +
           '<button class="pin' + (shown[i].pin ? " on" : "") + '" data-pin="' + i + '" data-nodrag title="' +
             (shown[i].pin ? "برداشتن پین" : "پین به بالا") + '">' + (shown[i].pin ? PIN_ON : PIN) + '</button>' +
           '<button class="rm" data-rm="' + i + '" data-nodrag title="حذف">✕</button>' +
-        '</div></div>';
+        '</div>';
     }
     wins.innerHTML = html;
     freshTop = 0;
