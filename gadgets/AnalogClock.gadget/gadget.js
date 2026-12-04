@@ -112,6 +112,15 @@
     for (var i = 0; i < tr.length; i++) {
       tr[i].setAttribute("stroke", tr[i].getAttribute("class") === "t5" ? p.tick5 : p.tick);
     }
+    /* لوگوی برند: همان مرکبِ اعداد (روی صفحهٔ روشن مشکی، روی تیره روشن) */
+    var brd = $("brand");
+    if (brd) {
+      /* مشکیِ واقعی روی صفحهٔ روشن؛ روی صفحهٔ تیره روشن می‌شود تا خوانا بماند */
+      brd.setAttribute("fill", p.dark ? "#f2f4f7" : "#0b0b0b");
+      brd.setAttribute("font-family", "Bahnschrift, 'Segoe UI', Tahoma, sans-serif");
+      brd.setAttribute("font-weight", "600");
+      brd.setAttribute("pointer-events", "none");
+    }
     for (var j = 0; j < nu.length; j++) {
       var cls = nu[j].getAttribute("class");
       nu[j].setAttribute("fill", cls === "num" ? p.num : p.mini);
