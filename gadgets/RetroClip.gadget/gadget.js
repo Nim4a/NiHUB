@@ -86,14 +86,23 @@
     return p.concat(o);
   }
   /* ارتفاعِ کارت = هدر + تعداد ردیف‌ها؛ پنجره ثابت است، کارت خودش جمع می‌شود */
+  var lastWinH = 0;
   function fitHeight(rows) {
     var h = 25 + rows * 20;
-    /* سقفِ سخت: پنجره به‌اندازهٔ محتوا بزرگ می‌شود، پس اگر سقف از خودِ ویوپورت
-       گرفته شود حلقهٔ runaway می‌سازد. ۲۵۸px ≈ ۱۱ ردیف؛ بیشتر از آن ⇒ لیست اسکرول می‌دهد. */
-    var cap = Math.min(258, (window.innerHeight || 134) - 2);
-    if (h > cap) h = cap;
+    /* سقفِ سخت: ۲۵۸px ≈ ۱۱ ردیف؛ بیشتر از آن ⇒ لیست اسکرول می‌دهد. */
+    var cap = 258; if (h > cap) h = cap;
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
+    /* ⚠️ خودِ پنجره را هم اندازه بگیر. بدونِ این، میزبان پنجره را با اندازه‌ای که
+       لحظهٔ ساخت (قبل از CSS/JS) خوانده می‌سازد و کارت بریده می‌شود — اندازه‌گیری‌شده:
+       viewport ۵۷px در حالی که کارت باید ۱۴۵ باشد ⇒ یک ردیفِ نصفه وسطِ صفحه. */
+    try {
+      var cur = window.innerHeight || 0;
+      if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc) {
+        lastWinH = h;
+        w.__ghRpc("win.size", [Math.round(window.innerWidth || 176), Math.round(h)]);
+      }
+    } catch (e) {}
     return h;
   }
 
