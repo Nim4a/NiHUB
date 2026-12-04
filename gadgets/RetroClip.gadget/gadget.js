@@ -98,7 +98,7 @@
        viewport ۵۷px در حالی که کارت باید ۱۴۵ باشد ⇒ یک ردیفِ نصفه وسطِ صفحه. */
     try {
       var cur = window.innerHeight || 0;
-      if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc) {
+      if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc && !window.__ghApplyingSize) {
         lastWinH = h;
         /* ⚠️ میزبان اعدادِ win.size را **فیزیکی** می‌گیرد و بر dpr تقسیم می‌کند؛
            فرستادنِ pxِ CSS باعث می‌شد پنجره کوچک شود (اندازه‌گیری: 177×165 ⇒ 109×102 ✗). */
@@ -211,8 +211,8 @@
     w.RC.load(); lastCfg = w.RC.key();
     load(); applyTheme(); render();
     document.body.addEventListener("click", onClick, true);
-    setInterval(tickClip, 900);
-    setInterval(tickCfg, 400);
+    setInterval(tickClip, 1200);
+    setInterval(tickCfg, 1000);
     tickClip();
   };
 })(window);
