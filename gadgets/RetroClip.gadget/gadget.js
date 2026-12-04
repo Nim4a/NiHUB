@@ -100,7 +100,10 @@
       var cur = window.innerHeight || 0;
       if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc) {
         lastWinH = h;
-        w.__ghRpc("win.size", [Math.round(window.innerWidth || 176), Math.round(h)]);
+        /* ⚠️ میزبان اعدادِ win.size را **فیزیکی** می‌گیرد و بر dpr تقسیم می‌کند؛
+           فرستادنِ pxِ CSS باعث می‌شد پنجره کوچک شود (اندازه‌گیری: 177×165 ⇒ 109×102 ✗). */
+        var dpr = window.devicePixelRatio || 1;
+        w.__ghRpc("win.size", [Math.round((window.innerWidth || 176) * dpr), Math.round(h * dpr)]);
       }
     } catch (e) {}
     return h;
