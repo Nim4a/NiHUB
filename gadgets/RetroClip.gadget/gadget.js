@@ -61,7 +61,7 @@
 
   function applyTheme() {
     var p = w.RC.palette(), b = p.bg, r = document.documentElement.style;
-    var dark = (b.n !== "کاغذ" && b.n !== "مهتابی");
+    var dark = w.RC.isDark(b.c);
     r.setProperty("--bgFull", withAlpha(b.c, opAlpha()));
     r.setProperty("--bg2", b.c2);
     r.setProperty("--fg", b.fg);
@@ -85,6 +85,10 @@
   /* ارتفاعِ کارت = هدر + تعداد ردیف‌ها؛ پنجره ثابت است، کارت خودش جمع می‌شود */
   function fitHeight(rows) {
     var h = 25 + rows * 20;
+    /* سقفِ سخت: پنجره به‌اندازهٔ محتوا بزرگ می‌شود، پس اگر سقف از خودِ ویوپورت
+       گرفته شود حلقهٔ runaway می‌سازد. ۲۵۸px ≈ ۱۱ ردیف؛ بیشتر از آن ⇒ لیست اسکرول می‌دهد. */
+    var cap = Math.min(258, (window.innerHeight || 134) - 2);
+    if (h > cap) h = cap;
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
     return h;

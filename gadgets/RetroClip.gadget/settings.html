@@ -11,12 +11,20 @@
 <body onload="init()">
   <div id="wrap">
     <div class="ttl"><span class="dot"></span>تنظیمات کلیپ‌بورد</div>
+
+    <!-- پیش‌نمایشِ زنده: هر کلیک همان لحظه اینجا دیده می‌شود -->
+    <div id="pv">
+      <div class="pvRow"><i class="pvDot"></i><span>کلیپ‌بورد</span><b id="pvCnt">۳</b></div>
+      <div class="pvIt"><i></i><span>نمونهٔ متنِ کپی‌شده…</span></div>
+      <div class="pvIt"><i></i><span>ردهٔ دوم</span></div>
+    </div>
+
     <div class="cap">پس‌زمینه</div>
     <div id="bgGrid" class="bgs"></div>
     <div class="cap">رنگ نئون</div>
     <div id="accGrid" class="accs"></div>
-    <div class="cap">تعداد ردیف</div>
-    <div id="rowsSel" class="rows"><i data-r="2">۲</i><i data-r="3">۳</i><i data-r="4">۴</i><i data-r="5">۵</i></div>
+    <div class="cap">تعداد ردیف <b id="rowsVal">۴</b></div>
+    <div id="rowsSel" class="rows"></div>
     <div id="done">اعمال شد</div>
   </div>
 </body>

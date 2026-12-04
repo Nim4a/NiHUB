@@ -1,7 +1,11 @@
-/* ستینگ RetroClip: هر کلیک همان لحظه ذخیره می‌شود؛ گجت هر ۱٫۵ ثانیه می‌خواند. */
+/* ستینگ RetroClip: هر کلیک همان لحظه از طریق RPCِ میزبان ذخیره می‌شود
+   (پنجرهٔ گجت و پنجرهٔ ستینگ دو ویوویو جدا هستند؛ کشِ درون‌صفحه‌ای هرگز هم‌گام نمی‌شود). */
 (function (w) {
   "use strict";
   var RC = w.RC, $ = function (i) { return document.getElementById(i); };
+  var ROWS = [2, 3, 4, 5, 6, 8, 10, 12, 16, 20];
+  var FA = "۰۱۲۳۴۵۶۷۸۹";
+  function fa(n) { return String(n).replace(/[0-9]/g, function (c) { return FA[+c]; }); }
 
   (function fonts() {
     try {
@@ -14,9 +18,25 @@
     } catch (e) {}
   })();
 
+  function hexA(hex, a) {
+    var h = String(hex || "#000").replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
+  /* پیش‌نمایشِ زنده با پالتِ همین حالا */
+  function preview() {
+    var p = RC.palette(), b = p.bg, dark = RC.isDark(b.c), s = document.documentElement.style;
+    s.setProperty("--pvc", b.c); s.setProperty("--pvc2", b.c2); s.setProperty("--pvf", b.fg);
+    s.setProperty("--pvl", b.line); s.setProperty("--pva", p.acc);
+    s.setProperty("--pvr", dark ? "rgba(255,255,255,.05)" : "rgba(17,24,38,.05)");
+    $("rowsVal").textContent = fa(RC.cfg.rows);
+  }
+
   function build() {
-    var ag = $("accGrid"), bg = $("bgGrid"), i, e;
-    ag.innerHTML = ""; bg.innerHTML = "";
+    var ag = $("accGrid"), bg = $("bgGrid"), rs = $("rowsSel"), i, e;
+    ag.innerHTML = ""; bg.innerHTML = ""; rs.innerHTML = "";
     for (i = 0; i < RC.BG.length; i++) {
       e = document.createElement("div");
       e.className = "chip"; e.setAttribute("data-i", i); e.title = RC.BG[i].n;
@@ -30,33 +50,40 @@
       e.style.background = RC.ACC[i].c;
       ag.appendChild(e);
     }
+    for (i = 0; i < ROWS.length; i++) {
+      e = document.createElement("i");
+      e.setAttribute("data-r", ROWS[i]); e.title = ROWS[i] + " ردیف";
+      e.textContent = fa(ROWS[i]);
+      rs.appendChild(e);
+    }
     bg.onclick = ag.onclick = pick;
-    var rs = $("rowsSel");
-    if (rs) rs.onclick = function (ev) {
-      var i = parseInt(ev.target.getAttribute("data-r"), 10);
-      if (isNaN(i)) return;
-      RC.load(); RC.set("rows", i); RC.load(); mark();
-      var d = $("done"); d.textContent = "تعداد ردیف: " + ev.target.textContent + " ✓"; d.className = "on";
-      clearTimeout(w.__rcD); w.__rcD = setTimeout(function () { d.className = ""; }, 1400);
-    };
+    rs.onclick = pickRows;
   }
+
   function mark() {
-    var i, b = document.querySelectorAll("#bgGrid .chip"), a = document.querySelectorAll("#accGrid .dot2");
+    var i, b = document.querySelectorAll("#bgGrid .chip"), a = document.querySelectorAll("#accGrid .dot2"),
+        r = document.querySelectorAll("#rowsSel i");
     for (i = 0; i < b.length; i++) b[i].className = "chip" + (i === RC.cfg.bg ? " on" : "");
     for (i = 0; i < a.length; i++) a[i].className = "dot2" + (i === RC.cfg.acc ? " on" : "");
-    var r = document.querySelectorAll("#rowsSel i");
     for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "on" : "");
+    preview();
+  }
+  function flash(msg) {
+    var d = $("done"); d.textContent = msg + " ✓"; d.className = "on";
+    clearTimeout(w.__rcD); w.__rcD = setTimeout(function () { d.className = ""; }, 1400);
   }
   function pick(ev) {
-    var t = ev.target;
-    var i = parseInt(t.getAttribute("data-i"), 10);
+    var t = ev.target, i = parseInt(t.getAttribute("data-i"), 10);
     if (isNaN(i)) return;
     var kind = t.classList.contains("chip") ? "bg" : "acc";
     RC.load(); RC.set(kind, i); RC.load(); mark();
-    var d = $("done");
-    d.textContent = (kind === "bg" ? "پس‌زمینه: " : "رنگ: ") + RC[kind === "bg" ? "BG" : "ACC"][i].n + " ✓";
-    d.className = "on";
-    clearTimeout(w.__rcD); w.__rcD = setTimeout(function () { d.className = ""; }, 1400);
+    flash((kind === "bg" ? "پس‌زمینه: " : "رنگ: ") + RC[kind === "bg" ? "BG" : "ACC"][i].n);
+  }
+  function pickRows(ev) {
+    var r = parseInt(ev.target.getAttribute("data-r"), 10);
+    if (isNaN(r)) return;
+    RC.load(); RC.set("rows", r); RC.load(); mark();
+    flash("تعداد ردیف: " + fa(r));
   }
   w.init = function () { RC.load(); build(); mark(); };
 })(window);

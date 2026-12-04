@@ -2,19 +2,26 @@
 (function (w) {
   "use strict";
   var BG = [
-    { n: "CRT",     c: "#0a0d14", c2: "#05070b", fg: "#d7ecf5", fg2: "#7f97a8", line: "#16202b" },
-    { n: "سوخته",   c: "#120c0a", c2: "#080504", fg: "#f0dcc9", fg2: "#a08775", line: "#2a1c15" },
-    { n: "سرمه‌ای",  c: "#0b1320", c2: "#060a12", fg: "#dbe8fa", fg2: "#7d93ad", line: "#16243a" },
-    { n: "بنفشِ شب", c: "#0f0a1a", c2: "#080510", fg: "#e6dcfb", fg2: "#9485b4", line: "#1f1733" },
-    { n: "زیتونی",  c: "#0b100c", c2: "#060a07", fg: "#dcefdc", fg2: "#84a084", line: "#17251a" },
-    { n: "کاغذ",    c: "#f2eee4", c2: "#e4ddcd", fg: "#1d1a14", fg2: "#6d6455", line: "#d2c9b6" },
-    { n: "مهتابی",  c: "#eef3f8", c2: "#dfe7ef", fg: "#16202b", fg2: "#5c6b7b", line: "#c8d4e0" }
+    /* تیره‌ها: عمداً «هیو»‌شان فرق دارد، وگرنه پشتِ پنجرهٔ نیمه‌شفاف همه یک‌شکل دیده می‌شدند */
+    { n: "فیروزه", c: "#0a1620", c2: "#050c12", fg: "#d7ecf5", fg2: "#7f97a8", line: "#13252e" },
+    { n: "کهربا",  c: "#1b1208", c2: "#0e0904", fg: "#f7e6cd", fg2: "#b39472", line: "#2e2010" },
+    { n: "ارغوان", c: "#180d20", c2: "#0d0611", fg: "#eedcf7", fg2: "#a586b8", line: "#2b1838" },
+    { n: "زیتون",  c: "#0d1a10", c2: "#060d08", fg: "#dcefdc", fg2: "#84a084", line: "#1a2b1d" },
+    { n: "زنگار",  c: "#241110", c2: "#120806", fg: "#f6deda", fg2: "#b3908b", line: "#3a1e1c" },
+    { n: "کاغذ",   c: "#f2eee4", c2: "#e4ddcd", fg: "#1d1a14", fg2: "#6d6455", line: "#d2c9b6" },
+    { n: "مهتابی", c: "#eef3f8", c2: "#dfe7ef", fg: "#16202b", fg2: "#5c6b7b", line: "#c8d4e0" }
   ];
   var ACC = [
     { n: "فیروزه", c: "#22e1ff" }, { n: "سرخابی", c: "#ff57dc" }, { n: "کهربا", c: "#ffb547" },
     { n: "لیمویی", c: "#a3e635" }, { n: "سبز CRT", c: "#4ade80" }, { n: "آبی", c: "#4c9aff" },
     { n: "نقره‌ای", c: "#cbd5e1" }, { n: "نارنجی", c: "#fb923c" }
   ];
+  function isDark(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
+    return (r*299 + g*587 + b*114) / 1000 < 128;
+  }
   var cfg = { bg: 0, acc: 0, opacity: 255, rows: 4 };
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   /* مهم: گجت و پنجرهٔ ستینگ دو ویوویو جدا هستند و کشِ درون‌صفحه‌ایِ
@@ -33,7 +40,7 @@
     cfg.bg = clamp(read("bg", "0"), 0, BG.length - 1, 0);
     cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
     cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
-    cfg.rows = clamp(read("rows", "4"), 2, 5, 4);
+    cfg.rows = clamp(read("rows", "4"), 2, 20, 4);
     return cfg;
   }
   function set(k, v) {
@@ -45,5 +52,5 @@
   }
   function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.opacity + "|" + cfg.rows; }
   function palette() { return { bg: BG[cfg.bg] || BG[0], acc: (ACC[cfg.acc] || ACC[0]).c }; }
-  w.RC = { BG: BG, ACC: ACC, cfg: cfg, load: load, set: set, key: key, palette: palette };
+  w.RC = { BG: BG, ACC: ACC, cfg: cfg, load: load, set: set, key: key, palette: palette, isDark: isDark };
 })(window);
