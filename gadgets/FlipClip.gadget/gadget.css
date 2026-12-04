@@ -27,10 +27,11 @@ body { width:212px; height:196px; margin:0; padding:0; background:transparent; o
 #ttl { font-size:10px; font-weight:700; color:#f4f6ee; text-shadow:0 1px 1px rgba(0,0,0,.25); }
 .dot { width:6px; height:6px; border-radius:50%; background:#e0902e; box-shadow:0 0 4px rgba(224,144,46,.55); }
 /* ردیف‌های کرم با ستونِ شماره */
-#wins { position:absolute; left:3px; right:3px; top:21px; bottom:4px; display:flex; flex-direction:column; overflow-y:auto;
-  scrollbar-width:none; background:#e9e4d1; }
+#wins { position:absolute; left:3px; right:3px; top:21px; bottom:4px; display:flex; flex-direction:column;
+  justify-content:flex-start; align-content:flex-start; overflow-y:auto; scrollbar-width:none; background:#e9e4d1; }
+#wins:empty { background:transparent; }
 #wins::-webkit-scrollbar { width:0; height:0; }
-.row { position:relative; flex:1 1 0; min-height:19px; display:flex; align-items:center; cursor:pointer;
+.row { position:relative; flex:0 0 22px; height:22px; display:flex; align-items:center; cursor:pointer;
   background: linear-gradient(180deg, var(--cardT,#f7f1de) 0 48.5%, rgba(146,134,106,.22) 48.5% 51.5%, var(--cardB,#f1ead5) 51.5% 100%);
   border-bottom:1px solid rgba(120,112,88,.22);
   transition: transform 130ms var(--ease,cubic-bezier(.23,1,.32,1)); }

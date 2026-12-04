@@ -90,7 +90,7 @@
 
   /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
   function fitHeight(rows) {
-    var h = 92 + rows * 20;
+    var h = 62 + rows * 22;
     var cap = 340; if (h > cap) h = cap;
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
