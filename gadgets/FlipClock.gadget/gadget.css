@@ -31,7 +31,7 @@ html, body {
 }
 /* لوگوی NIM4A بالای ویجت (تصویرِ خودش، کوچک‌شده) */
 #logo {
-  position: absolute; left: 9%; top: 17px; height: 12px; width: auto;
+  position: absolute; left: 9%; top: 20.6px; height: 8.4px; width: auto;
   z-index: 5; pointer-events: none;      /* بدونِ پلاکِ مشکی و بدونِ سایهٔ مستطیلی */
 }
 #logo.off { display: none; }
