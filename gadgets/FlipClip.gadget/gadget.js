@@ -1,0 +1,222 @@
+/* RetroClip — کلیپ‌بورد فشردهٔ رترو. تاریخچهٔ کلیپ‌بورد از میزبان (RPC: clip.get/set/seq). */
+(function (w) {
+  "use strict";
+  window.onerror = function (m, s, l) {
+    try { if (w.__ghRpc) w.__ghRpc("log", ["RC_ERR " + m + " @" + l]); } catch (e) {}
+  };
+
+  var MAX = 30;
+  var hist = [];                     /* [{t, ts}] — تازه‌ترین اول */
+  var lastSeq = -1, paused = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var FA = "۰۱۲۳۴۵۶۷۸۹";
+  function fa(n) { return String(n).replace(/[0-9]/g, function (c) { return FA[+c]; }); }
+
+  (function fonts() {
+    try {
+      var t = (w.__GH && w.__GH.token) || ""; if (!t) return;
+      var st = document.createElement("style");
+      st.textContent =
+        '@font-face{font-family:Vazirmatn;src:url("/m/font/regular.ttf?t=' + t + '") format("truetype");font-weight:400}' +
+        '@font-face{font-family:Vazirmatn;src:url("/m/font/medium.ttf?t=' + t + '") format("truetype");font-weight:500 600}' +
+        '@font-face{font-family:Vazirmatn;src:url("/m/font/bold.ttf?t=' + t + '") format("truetype");font-weight:700}';
+      document.head.appendChild(st);
+    } catch (e) {}
+  })();
+
+  function rpc(fn, args) { return w.__ghRpc ? w.__ghRpc(fn, args || []) : null; }
+  function sget(k, d) { try { return System.Gadget.Settings.readString(k, d); } catch (e) { return d; } }
+  function sset(k, v) { try { System.Gadget.Settings.writeString(k, v); } catch (e) {} }
+
+  function load() {
+    try { var raw = sget("hist", ""); hist = raw ? JSON.parse(raw) : []; } catch (e) { hist = []; }
+    if (!(hist instanceof Array)) hist = [];
+    for (var i = 0; i < hist.length; i++) if (!hist[i] || typeof hist[i].t !== "string") hist.splice(i--, 1);
+  }
+  function save() { sset("hist", JSON.stringify(hist.slice(0, MAX + 10))); }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* شفافیتِ درست: آلفای *پس‌زمینه* عوض می‌شود نه opacity کلِ صفحه ⇒ متن شارپ می‌ماند. */
+  function opAlpha() {
+    var v = parseInt((w.RC.cfg.opacity == null ? "" : w.RC.cfg.opacity), 10);
+    if (!(v >= 40 && v <= 255)) v = 255;
+    return v / 255;
+  }
+  function withAlpha(hex, a) {
+    var h = String(hex || "#000").replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
+    return "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
+  }
+  function hex2rgbA(hex, a) {
+    var h = String(hex || "#22e1ff").replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
+  function applyTheme() {
+    var p = w.RC.palette(), b = p.bg, r = document.documentElement.style;
+    var dark = w.RC.isDark(b.c);
+    var a = parseInt((w.RC.cfg.opacity == null ? "" : w.RC.cfg.opacity), 10);
+    if (!(a >= 40 && a <= 255)) a = 255;
+    r.setProperty("--alpha", (a / 255).toFixed(3));
+    r.setProperty("--body1", b.c);
+    r.setProperty("--body2", b.c2);
+    r.setProperty("--body3", b.c2);
+    r.setProperty("--pan1", b.pan1 || (dark ? "#3a3f3a" : "#a6b39b"));
+    r.setProperty("--pan2", b.pan2 || (dark ? "#2f342f" : "#93a288"));
+    r.setProperty("--pan3", b.pan3 || (dark ? "#272b27" : "#829174"));
+    r.setProperty("--cardT", dark ? "#2b2c2e" : "#f6f0dd");
+    r.setProperty("--cardB", dark ? "#232426" : "#f2ebd6");
+    r.setProperty("--ink", dark ? "#f0efe9" : "#23231f");
+    r.setProperty("--acc", p.acc);
+    r.setProperty("--accFaint", hex2rgbA(p.acc, .38));
+    /* --fg/--fg2 برای سازگاری با بقیهٔ کد */
+    r.setProperty("--fg", b.fg); r.setProperty("--fg2", b.fg2); r.setProperty("--line", b.line);
+  }
+
+  var pendingClear = 0;
+  var PIN = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>';
+  var PIN_ON = '<svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/><path d="M12 17v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+  var PIN = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>';
+  var PIN_ON = '<svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/><path d="M12 17v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var freshTop = 0;                       /* بُردِ تازه ⇒ کارتِ اول با «ورق خوردن» می‌افتد */
+
+  /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
+  function fitHeight(rows) {
+    var h = 50 + rows * 42;
+    var cap = 340; if (h > cap) h = cap;
+    try { document.body.style.height = h + "px";
+          var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
+    try {
+      var cur = window.innerHeight || 0;
+      if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc) {
+        lastWinH = h;
+        var dpr = window.devicePixelRatio || 1;
+        w.__ghRpc("win.size", [Math.round((window.innerWidth || 212) * dpr), Math.round(h * dpr)]);
+      }
+    } catch (e) {}
+    return h;
+  }
+
+  function ordered() {
+    var p = [], o = [], i;
+    for (i = 0; i < hist.length; i++) (hist[i].pin ? p : o).push(hist[i]);
+    p.sort(function (a, b) { return b.ts - a.ts; });
+    o.sort(function (a, b) { return b.ts - a.ts; });
+    return p.concat(o);
+  }
+
+  function render() {
+    var wins = $("wins"), e = $("empty");
+    var rows = (w.RC.cfg.rows || 4);
+    $("cnt").textContent = fa(hist.length);
+    var shown = ordered().slice(0, rows);
+    fitHeight(rows);
+    if (!shown.length) { wins.innerHTML = ""; e.style.display = "flex"; return; }
+    e.style.display = "none";
+    var html = "";
+    for (var i = 0; i < shown.length; i++) {
+      var t = String(shown[i].t || "");
+      var ix = (i + 1 < 10 ? "0" : "") + (i + 1);
+      var fl = (i === 0 && freshTop) ? " flipA" : "";
+      html += '<div class="row' + (shown[i].pin ? " on" : "") + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
+        '<div class="dw"><div class="dc' + fl + '">' + fa(ix) + '</div></div>' +
+        '<div class="tc"><i class="face"></i>' +
+          '<span class="tx">' + esc(t.replace(/\s+/g, " ")) + '</span>' +
+          '<button class="pin' + (shown[i].pin ? " on" : "") + '" data-pin="' + i + '" data-nodrag title="' +
+            (shown[i].pin ? "برداشتن پین" : "پین به بالا") + '">' + (shown[i].pin ? PIN_ON : PIN) + '</button>' +
+          '<button class="rm" data-rm="' + i + '" data-nodrag title="حذف">✕</button>' +
+        '</div></div>';
+    }
+    wins.innerHTML = html;
+    freshTop = 0;
+  }
+
+  function copyAt(i) {
+    var it = ordered()[i]; if (!it) return;
+    if (rpc("clip.set", [it.t])) {
+      paused = 1;
+      lastSeq = rpc("clip.seq") || lastSeq;
+      var el = document.querySelector('.row[data-i="' + i + '"]');
+      if (el) { el.classList.add("copied"); setTimeout(function () { el.classList.remove("copied"); }, 300); }
+    }
+  }
+  function removeAt(i) {
+    var arr = ordered(), it = arr[i]; if (!it) return;
+    var k = hist.indexOf(it); if (k >= 0) hist.splice(k, 1);
+    save(); render();
+  }
+  function pinAt(i) {
+    var arr = ordered(), it = arr[i]; if (!it) return;
+    it.pin = it.pin ? 0 : 1;
+    save(); render();
+  }
+  function clearAll() {
+    var c = $("clr");
+    if (!pendingClear) {                       /* دو مرحله‌ای تا اشتباهی پاک نشود */
+      pendingClear = 1; c.style.color = "#ff6b6b";
+      clearTimeout(w.__rcClr);
+      w.__rcClr = setTimeout(function () { pendingClear = 0; c.style.color = ""; }, 2000);
+      return;
+    }
+    pendingClear = 0; c.style.color = "";
+    hist = []; save(); render();
+  }
+
+  function add(text) {
+    text = String(text || "");
+    if (!text.trim()) return;
+    if (text.length > 4000) text = text.slice(0, 4000);
+    for (var i = 0; i < hist.length; i++) if (hist[i].t === text) { hist.splice(i, 1); break; }
+    hist.unshift({ t: text, ts: Date.now() });
+    freshTop = 1;
+    if (hist.length > MAX + 10) hist.length = MAX + 10;
+    save(); render();
+  }
+
+  function tickClip() {
+    var seq = rpc("clip.seq");
+    if (seq == null) return;
+    if (lastSeq < 0) { lastSeq = seq; return; }
+    if (seq === lastSeq) return;
+    lastSeq = seq;
+    if (paused) { paused = 0; return; }
+    var txt = rpc("clip.get");
+    if (txt) add(txt);
+  }
+
+  var lastCfg = "";
+  function tickCfg() {
+    w.RC.load();
+    var k = w.RC.key();
+    if (k !== lastCfg) { lastCfg = k; applyTheme(); render(); }
+  }
+
+  /* همهٔ کلیک‌ها اینجا: ردیف = کپی، ✕ = حذف، ✕ هدر = پاک‌کردن (دو مرحله‌ای) */
+  function onClick(ev) {
+    var t = ev.target, up = function (el, sel) { return el && el.closest ? el.closest(sel) : null; };
+    var rm = up(t, ".rm");
+    if (rm) { ev.stopPropagation(); removeAt(parseInt(rm.getAttribute("data-rm"), 10)); return; }
+    var pn = up(t, ".pn");
+    if (pn) { ev.stopPropagation(); pinAt(parseInt(pn.getAttribute("data-pin"), 10)); return; }
+    if (up(t, "#clr")) { ev.stopPropagation(); clearAll(); return; }
+    var it = up(t, ".win");
+    if (it) copyAt(parseInt(it.getAttribute("data-i"), 10));
+  }
+
+  w.init = function () {
+    w.RC.load(); lastCfg = w.RC.key();
+    load(); applyTheme(); render();
+    document.body.addEventListener("click", onClick, true);
+    setInterval(tickClip, 1200);
+    setInterval(tickCfg, 1000);
+    tickClip();
+  };
+})(window);
