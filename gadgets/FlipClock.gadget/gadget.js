@@ -65,6 +65,8 @@
     $("brand") && 0;
     var br = document.querySelector(".brand");
     if (br) br.style.visibility = cfg.brand ? "visible" : "hidden";
+    var lg = document.getElementById("logo");
+    if (lg) { if (cfg.logo) lg.classList.remove("off"); else lg.classList.add("off"); }
   }
 
   function setBg() {

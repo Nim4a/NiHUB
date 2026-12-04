@@ -35,6 +35,7 @@
     opts($("sPersp"), [["2", "زیاد"], ["1", "ملایم"], ["0", "خاموش"]]);
     opts($("sFlap"), [["600", "کند"], ["260", "معمولی"], ["160", "تند"], ["120", "خیلی تند"]]);
     opts($("sBrand"), [["1", "نمایش"], ["0", "مخفی"]]);
+    opts($("sLogo"), [["1", "نمایش"], ["0", "مخفی"]]);
     opts($("sOpacity"), [["255", "۱۰۰٪"], ["235", "۹۲٪"], ["220", "۸۶٪"], ["180", "۷۱٪"], ["120", "۴۷٪"], ["60", "۲۴٪"]]);
     opts($("sRadius"), [["0", "تیز"], ["8", "۸"], ["14", "۱۴"], ["22", "۲۲"], ["30", "گرد"]]);
     $("sH24").value = "" + cfg.h24; $("sSecs").value = "" + cfg.secs; $("sLamp").value = "" + cfg.lamp;
@@ -44,6 +45,7 @@
     if (!ok) { var o = document.createElement("option"); o.value = fl; o.textContent = fl + "ms"; $("sFlap").appendChild(o); }
     $("sFlap").value = fl;
     $("sBrand").value = "" + cfg.brand;
+    $("sLogo").value = "" + cfg.logo;
     $("sOpacity").value = "" + cfg.opacity; $("sRadius").value = "" + cfg.radius;
     preview();
   };
@@ -66,6 +68,7 @@
     C.set("persp", parseInt($("sPersp").value, 10));
     C.set("flap", parseInt($("sFlap").value, 10));
     C.set("brand", parseInt($("sBrand").value, 10));
+    C.set("logo", parseInt($("sLogo").value, 10));
     C.set("opacity", parseInt($("sOpacity").value, 10));
     C.set("radius", parseInt($("sRadius").value, 10));
     preview();

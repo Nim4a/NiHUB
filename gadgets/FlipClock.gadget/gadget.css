@@ -29,6 +29,13 @@ html, body {
   transform: var(--tilt, rotateY(-15deg) rotateX(6deg));
   transition: transform 220ms cubic-bezier(.23,1,.32,1);
 }
+/* لوگوی NIM4A بالای ویجت (تصویرِ خودش، کوچک‌شده) */
+#logo {
+  position: absolute; left: 9%; top: 17px; height: 12px; width: auto;
+  z-index: 5; pointer-events: none;      /* بدونِ پلاکِ مشکی و بدونِ سایهٔ مستطیلی */
+}
+#logo.off { display: none; }
+
 /* رویهٔ بالاییِ بدنه (دکمه‌ها روی همین صفحه‌اند) */
 #clock::before {
   content: ""; position: absolute; left: 4%; right: 4%; top: -7px; height: 16px;
@@ -57,7 +64,7 @@ html, body {
 
 /* ───────── پنلِ مریمی + قابِ کروم ───────── */
 #panel {
-  position: absolute; left: 7%; right: 9%; top: 24%; bottom: 15%;
+  position: absolute; left: 7%; right: 9%; top: 25%; bottom: 15%;
   border-radius: 4px;
   background: linear-gradient(168deg, var(--pan1, #a6b39b) 0%, var(--pan2, #93a288) 55%, var(--pan3, #82917400) 100%),
               linear-gradient(168deg, #a6b39b, #8e9d84);

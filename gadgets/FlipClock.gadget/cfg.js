@@ -22,7 +22,7 @@
   var PANEL_NAMES = ["مریمی", "زیتونی", "سنگی", "زغالی", "آبی‌سبز"];
 
   var cfg = { pct: PCT_DEF, body: "cream", panel: "sage", h24: 1, secs: 0,
-              lamp: 1, persp: 1, opacity: 235, radius: 14, flap: 260, brand: 1 };
+              lamp: 1, persp: 1, opacity: 235, radius: 14, flap: 260, brand: 1, logo: 1 };
   var FLAP_MS = 260;
 
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
@@ -43,6 +43,7 @@
     cfg.lamp = clampInt(read("lamp", "" + cfg.lamp), 0, 1, 1);
     cfg.persp = clampInt(read("persp", "" + cfg.persp), 0, 2, 1);
     cfg.brand = clampInt(read("brand", "" + cfg.brand), 0, 1, 1);
+    cfg.logo = clampInt(read("logo", "" + cfg.logo), 0, 1, 1);
     cfg.flap = clampInt(read("flap", "" + cfg.flap), 120, 600, 260);
     cfg.body = pick(BODY, read("body", cfg.body), "cream");
     cfg.panel = pick(PANEL, read("panel", cfg.panel), "sage");
@@ -52,7 +53,7 @@
   }
   function set(k, v) { cfg[k] = v; var s = st(); if (s) { try { s.writeString(k, "" + v); } catch (e) { } } }
   function key() {
-    return [cfg.pct, cfg.radius, cfg.opacity, cfg.h24, cfg.secs, cfg.lamp, cfg.persp, cfg.brand, cfg.flap, cfg.body, cfg.panel].join("|");
+    return [cfg.pct, cfg.radius, cfg.opacity, cfg.h24, cfg.secs, cfg.lamp, cfg.persp, cfg.brand, cfg.flap, cfg.body, cfg.panel, cfg.logo].join("|");
   }
   function opAlpha() { return clampInt(cfg.opacity, 60, 255, 235) / 255; }
   /* عکسِ لحظه‌ای از استور تا تغییرِ ستینگ هنگامِ باز بودنِ گجت هم اعمال شود */
