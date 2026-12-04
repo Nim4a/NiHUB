@@ -37,35 +37,44 @@
   function build() {
     var ag = $("accGrid"), bg = $("bgGrid"), rs = $("rowsSel"), i, e;
     ag.innerHTML = ""; bg.innerHTML = ""; rs.innerHTML = "";
+    /* همهٔ کنترل‌ها <button> واقعی‌اند: در پنجرهٔ ستینگِ میزبان، دکمه‌های خودِ میزبان
+       (اسلایدر/تأیید) کلیک می‌گیرند ولی divها نه — پس همان عنصرِ اثبات‌شده را می‌سازیم. */
+    function mk(cls, title, txt) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = cls; if (title) b.title = title;
+      if (txt != null) b.textContent = txt;
+      b.setAttribute("data-nodrag", "");
+      return b;
+    }
     for (i = 0; i < RC.BG.length; i++) {
-      e = document.createElement("div");
-      e.className = "chip"; e.setAttribute("data-i", i); e.title = RC.BG[i].n;
+      e = mk("chip", RC.BG[i].n, RC.BG[i].n);
+      e.setAttribute("data-i", i);
       e.style.background = "linear-gradient(180deg," + RC.BG[i].c + "," + RC.BG[i].c2 + ")";
-      e.style.color = RC.BG[i].fg; e.textContent = RC.BG[i].n;
+      e.style.color = RC.BG[i].fg;
+      e.onclick = pick;                       /* مستقیم روی خودِ دکمه */
       bg.appendChild(e);
     }
     for (i = 0; i < RC.ACC.length; i++) {
-      e = document.createElement("div");
-      e.className = "dot2"; e.setAttribute("data-i", i); e.title = RC.ACC[i].n;
+      e = mk("dot2", RC.ACC[i].n);
+      e.setAttribute("data-i", i);
       e.style.background = RC.ACC[i].c;
+      e.onclick = pick;
       ag.appendChild(e);
     }
     for (i = 0; i < ROWS.length; i++) {
-      e = document.createElement("i");
-      e.setAttribute("data-r", ROWS[i]); e.title = ROWS[i] + " ردیف";
-      e.textContent = fa(ROWS[i]);
+      e = mk("r", ROWS[i] + " ردیف", fa(ROWS[i]));
+      e.setAttribute("data-r", ROWS[i]);
+      e.onclick = pickRows;
       rs.appendChild(e);
     }
-    bg.onclick = ag.onclick = pick;
-    rs.onclick = pickRows;
   }
 
   function mark() {
     var i, b = document.querySelectorAll("#bgGrid .chip"), a = document.querySelectorAll("#accGrid .dot2"),
-        r = document.querySelectorAll("#rowsSel i");
+        r = document.querySelectorAll("#rowsSel .r");
     for (i = 0; i < b.length; i++) b[i].className = "chip" + (i === RC.cfg.bg ? " on" : "");
     for (i = 0; i < a.length; i++) a[i].className = "dot2" + (i === RC.cfg.acc ? " on" : "");
-    for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "on" : "");
+    for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "r on" : "r");
     preview();
   }
   function flash(msg) {
