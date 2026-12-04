@@ -96,10 +96,10 @@
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
     try {
       var cur = window.innerHeight || 0;
-      if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc) {
+      if (w.__ghRpc && (h !== lastWinH || Math.abs(cur - h) > 2)) {
         lastWinH = h;
         var dpr = window.devicePixelRatio || 1;
-        w.__ghRpc("win.size", [Math.round((window.innerWidth || 212) * dpr), Math.round(h * dpr)]);
+        w.__ghRpc("win.size", [Math.round(212 * dpr), Math.round(h * dpr)]);
       }
     } catch (e) {}
     return h;
@@ -158,7 +158,7 @@
     save(); render();
   }
   function clearAll() {
-    var c = $("clr");
+    var c = $("trash");
     if (!pendingClear) {                       /* دو مرحله‌ای تا اشتباهی پاک نشود */
       pendingClear = 1; c.style.color = "#ff6b6b";
       clearTimeout(w.__rcClr);
@@ -205,7 +205,7 @@
     if (rm) { ev.stopPropagation(); removeAt(parseInt(rm.getAttribute("data-rm"), 10)); return; }
     var pn = up(t, ".pn");
     if (pn) { ev.stopPropagation(); pinAt(parseInt(pn.getAttribute("data-pin"), 10)); return; }
-    if (up(t, "#clr")) { ev.stopPropagation(); clearAll(); return; }
+    if (up(t, "#trash")) { ev.stopPropagation(); clearAll(); return; }
     var it = up(t, ".win");
     if (it) copyAt(parseInt(it.getAttribute("data-i"), 10));
   }

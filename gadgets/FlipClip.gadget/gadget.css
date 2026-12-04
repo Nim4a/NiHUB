@@ -2,26 +2,22 @@
    هدرِ سبزِ تیره (سبد چپ / شمارنده+عنوان+نقطه راست)، ردیف‌های کرم با ستونِ شمارهٔ جدا با خطِ عمودی،
    پیچِ قهوه‌ایِ «!» روی لبهٔ راست و برندِ «flip clip». بدونِ هیچ قابِ لایم/زرد. */
 * { box-sizing: border-box; }
-html { background: transparent; overflow: hidden; }
-body { width:212px; height:196px; margin:0; padding:0; background:transparent; overflow:hidden;
+html { background:#c6c9b6; overflow: hidden; }
+body { width:212px; height:172px; margin:0; padding:0; background:transparent; overflow:hidden;
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
 #bgwrap { position:absolute; inset:0; border-radius:10px; pointer-events:none; background:#c9ccb8; opacity:var(--alpha,1); }
 #stage { position:absolute; inset:0; }
 /* تخته: سِیجِ روشن با گرادیان، گوشه‌های گرد، بدونِ بُردِر */
-#board { position:relative; width:100%; height:100%; border-radius:10px; border:0; outline:0;
+#board { position:absolute; inset:0; width:auto; height:auto; border-radius:10px; border:0; outline:0;
   background: linear-gradient(170deg, #d3d6c4 0%, var(--body2,#c6c9b6) 45%, var(--body3,#b7bba5) 100%);
   box-shadow: 0 5px 14px rgba(30,34,22,.32); }
 /* پنلِ زیتونیِ تودرتو */
-#panel { position:absolute; left:11px; right:17px; top:12px; bottom:26px; border-radius:4px; overflow:hidden;
+#panel { position:absolute; inset:9px; border-radius:4px; overflow:hidden;
   background: linear-gradient(170deg, var(--pan1,#95a184) 0%, var(--pan2,#8b9679) 60%, var(--pan3,#7f8a6e) 100%);
   box-shadow: 0 1px 3px rgba(0,0,0,.22); }
 /* هدرِ سبزِ تیره */
 .hd { position:relative; height:20px; display:flex; align-items:center; padding:0 6px; color:#f2f4ec;
   background: linear-gradient(180deg, #6f7b62, #5f6b53 70%, #57634b); }
-#clr { position:absolute; left:4px; top:50%; transform:translateY(-50%); width:16px; height:16px; padding:0; border:0;
-  border-radius:3px; cursor:pointer; background:transparent; color:#eef1e7; display:grid; place-items:center;
-  transition: transform 140ms var(--ease,cubic-bezier(.23,1,.32,1)); }
-#clr:hover { background:rgba(255,255,255,.16); } #clr:active { transform:translateY(-50%) scale(.9); }
 .hdEnd { position:absolute; right:5px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:4px; }
 #cnt { font-family:Consolas,monospace; font-size:9px; font-weight:700; color:#f4f6ee; opacity:.92; }
 #ttl { font-size:10px; font-weight:700; color:#f4f6ee; text-shadow:0 1px 1px rgba(0,0,0,.25); }
@@ -53,14 +49,16 @@ body { width:212px; height:196px; margin:0; padding:0; background:transparent; o
 #empty { position:absolute; inset:26px 10px 8px; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#3a4230; }
 #empty b { font-size:10.5px; } #empty span { font-size:8.5px; opacity:.75; }
 /* برندِ پایینِ راست: flip ایتالیکِ خاکستری + clip نارنجیِ بولد */
-.brand { position:absolute; right:6px; bottom:3px; font-family:"Segoe UI",Tahoma,sans-serif; font-size:9px; letter-spacing:.02em; }
-.brand i { font-style:italic; color:#8d9078; }
+.brand { position:absolute; left:7px; bottom:1px; font-family:"Segoe UI",Tahoma,sans-serif; font-size:8px; letter-spacing:.02em; }
+.brand i { font-style:italic; color:#81856e; }
 .brand b { color:#d9822b; font-weight:700; }
 /* پیچِ قهوه‌ای با «!» روی لبهٔ راست */
-#knob { position:absolute; right:-8px; top:46%; width:19px; height:19px; margin-top:-9.5px; border-radius:50%; z-index:6;
-  background: radial-gradient(circle at 36% 30%, #7a6650, #55432f 62%, #3a2c1e 100%);
-  box-shadow: 0 2px 4px rgba(0,0,0,.35); display:grid; place-items:center; }
-#knob b { font: 700 11px/1 "Segoe UI",Tahoma,sans-serif; color:#fff; }
+#trash { position:absolute; right:2px; top:50%; width:16px; height:16px; margin-top:-8px; border:0; padding:0; border-radius:50%; z-index:6;
+  cursor:pointer; background: radial-gradient(circle at 36% 30%, #7a6650, #55432f 62%, #3a2c1e 100%);
+  box-shadow: 0 2px 4px rgba(0,0,0,.35); display:grid; place-items:center;
+  transition: transform 140ms var(--ease,cubic-bezier(.23,1,.32,1)); }
+#trash:hover { transform: scale(1.08); } #trash:active { transform: scale(.9); }
+#trash.arm { background: radial-gradient(circle at 36% 30%, #b4342c, #8d2119 65%, #6d150f 100%); }
 /* گیرهٔ فلزیِ پایینِ تخته */
 #clip { position:absolute; left:50%; bottom:-7px; width:74px; height:15px; margin-left:-37px; border-radius:3px 3px 5px 5px; z-index:5;
   background: linear-gradient(180deg,#d7dbd5 0%,#a9b0ad 42%,#7d8481 60%,#c3c9c5 100%); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
