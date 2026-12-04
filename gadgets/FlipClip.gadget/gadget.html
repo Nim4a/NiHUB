@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <title>کلیپ‌بورد ورقی</title>
-<link rel="stylesheet" href="gadget.css?v=16">
-<script src="cfg.js?v=16"></script>
-<script src="gadget.js?v=16"></script>
+<link rel="stylesheet" href="gadget.css?v=19">
+<script src="cfg.js?v=19"></script>
+<script src="gadget.js?v=19"></script>
 </head>
 <body onload="init()">
   <div id="bgwrap"></div>
@@ -19,12 +19,23 @@
         <div id="wins"></div>
         <div id="empty"><b>ورقی نیست</b><span>هر متنی را کپی کن تا بیفتد</span></div>
       </div>
-      <button id="trash" data-nodrag title="پاک کردن تاریخچه (دو مرحله‌ای)">
-        <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
-      </button>
-      <div id="clip"></div>
       <div class="brand"><i>flip</i> <b>clip</b></div>
     </div>
+    <!-- دکمهٔ سه‌بعدیِ سطلِ آشغال: استوانهٔ برنجی با پرسپکتیوِ ملایم، بیرون‌زده از حاشیه -->
+    <button id="trash" data-nodrag title="پاک کردن تاریخچه (دو مرحله‌ای)">
+      <span class="d3">
+        <span class="side"></span>
+        <span class="face">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f8f4ea" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 7h14"/><path d="M10 4.6h4"/>
+            <path d="M6.6 7l1 12.3a1.6 1.6 0 0 0 1.6 1.5h5.6a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/>
+            <path d="M10.4 11v6M13.6 11v6"/>
+          </svg>
+        </span>
+        <span class="rim"></span>
+      </span>
+    </button>
+    <div id="clip"></div>
   </div>
 </body>
 </html>
