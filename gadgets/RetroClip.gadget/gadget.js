@@ -197,7 +197,7 @@
     load(); applyTheme(); render();
     document.body.addEventListener("click", onClick, true);
     setInterval(tickClip, 900);
-    setInterval(tickCfg, 1500);
+    setInterval(tickCfg, 400);
     tickClip();
   };
 })(window);

@@ -37,10 +37,16 @@
   }
   function clamp(v, lo, hi, d) { var n = parseInt(v, 10); return (isNaN(n) || n < lo || n > hi) ? d : n; }
   function load() {
-    cfg.bg = clamp(read("bg", "0"), 0, BG.length - 1, 0);
-    cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
-    cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
-    cfg.rows = clamp(read("rows", "4"), 2, 20, 4);
+    var all = null;
+    try { if (w.__ghRpc) all = w.__ghRpc("settings.all", []); } catch (e) { all = null; }
+    function pick(k, d) {
+      try { if (all && all[k] !== undefined && all[k] !== null && all[k] !== "") return String(all[k]); } catch (e) {}
+      return read(k, d);
+    }
+    cfg.bg = clamp(pick("bg", "0"), 0, BG.length - 1, 0);
+    cfg.acc = clamp(pick("acc", "0"), 0, ACC.length - 1, 0);
+    cfg.opacity = clamp(pick("opacity", "255"), 40, 255, 255);
+    cfg.rows = clamp(pick("rows", "4"), 2, 20, 4);
     return cfg;
   }
   function set(k, v) {
