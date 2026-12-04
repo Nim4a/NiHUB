@@ -2067,6 +2067,36 @@
       document.body.appendChild(bar);
       try { if (window.__ghPinBars) { __ghPinBars(); setTimeout(__ghPinBars, 60); } } catch (eC) { }
 
+      /* ── چسبیدنِ نوارِ کنترل به *خودِ کادر*، نه به لبهٔ پنجره ──────────────
+         تا وقتی پنجره دقیقاً اندازهٔ کارت باشد `right:1px` کافی است، ولی گجت‌هایی
+         که کارتشان تمامِ پنجره را پر نمی‌کند (ساعت سایبرپانک/ورقی: کارت ۲۰۰px و
+         پنجره ۳۴۳px) دکمه‌ها ۱۴۰px دورتر روی خالیِ شفاف می‌افتادند — «دکمه‌ها
+         به ویجت نچسبیده». گجت می‌تواند جعبهٔ دیداری‌اش را با
+         window.__ghVisualBox() اعلام کند؛ نوار روی همان جعبه می‌نشیند. */
+      var placeBar = function () {
+        try {
+          var box = (typeof window.__ghVisualBox === "function") ? window.__ghVisualBox() : null;
+          if (!box || typeof box.right !== "number") return;
+          var vw = document.documentElement.clientWidth || window.innerWidth || 0;
+          var rtl = false;
+          try { rtl = (getComputedStyle(document.documentElement).direction === "rtl"); } catch (eR) { }
+          if (rtl) {
+            bar.style.setProperty("right", "auto", "important");
+            bar.style.setProperty("left", Math.max(0, Math.round(box.left)) + "px", "important");
+          } else {
+            bar.style.setProperty("left", "auto", "important");
+            bar.style.setProperty("right", Math.max(0, Math.round(vw - box.right)) + "px", "important");
+          }
+          bar.style.setProperty("top", Math.max(0, Math.round(box.top)) + "px", "important");
+          bar.style.setProperty("height", Math.max(28, Math.round(box.bottom - box.top)) + "px", "important");
+        } catch (eP) { }
+      };
+      window.__ghPlaceBar = placeBar;
+      placeBar();
+      setTimeout(placeBar, 80);
+      setTimeout(placeBar, 400);
+      window.addEventListener("resize", placeBar);
+
       /* دسته‌های کشیدن لبه حذف شدند: کاربر اندازه را درصدی از ستینگ
          می‌خواهد (۱۱۰ تا ۱۵۰٪)، نه کشیدن لبه. کشیدن لبه با زوم‌شدن
          WebView وسط درگ هم‌خوان نبود و «ریسایز نمی‌شن» می‌داد. */
@@ -2081,8 +2111,10 @@
         if (window.__ghHover === v) return;
         window.__ghHover = v;
         try {
-          if (v) { document.documentElement.classList.add("gh-hover"); }
-          else { document.documentElement.classList.remove("gh-hover"); }
+          if (v) {
+            document.documentElement.classList.add("gh-hover");
+            try { if (window.__ghPlaceBar) window.__ghPlaceBar(); } catch (ePl) { }
+          } else { document.documentElement.classList.remove("gh-hover"); }
         } catch (e) {}
         /* قانون یکپارچه: hover فقط کلاس/visibility را عوض میکند.
            هیچ resize، هیچ گاتر، هیچ اندازهگیری دوباره — چون هر تغییری

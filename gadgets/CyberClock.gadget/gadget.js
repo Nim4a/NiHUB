@@ -2,6 +2,14 @@
 (function () {
   "use strict";
   window.__ghOwnOpacity = true;
+  /* جعبهٔ دیداریِ *خودِ کارت* (نه کلِ پنجره) تا نوارِ کنترلِ میزبان روی کارت
+     بنشیند، نه روی خالیِ شفافِ اطرافش. */
+  window.__ghVisualBox = function () {
+    try {
+      var b = document.getElementById("frame").getBoundingClientRect();
+      return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    } catch (e) { return null; }
+  };
   var C = window.CY, cfg = C.cfg;
   var $ = function (id) { return document.getElementById(id); };
   (function fonts() {
@@ -65,6 +73,7 @@
     $("ss").style.fontSize = Math.round(18 * pct) + "px";
     applyFx();
     paint();
+    try { if (window.__ghPlaceBar) window.__ghPlaceBar(); } catch (e) { }
   }
   function tick() {
     try { if (C.key() !== lastKey) { lastKey = C.key(); C.load(); render(); } } catch (e) { }
@@ -78,8 +87,21 @@
       scheduleGlitch();
     }, wait);
   }
+  /* صفحه دقیقاً به اندازهٔ کارتِ پایه قفل می‌شود؛ وگرنه گزارشِ اندازه به
+     «همان اندازه‌ای که میزبان داده» برمی‌گردد و پنجره مرحله‌به‌مرحله باد می‌کند
+     (ساعت ۲۰۰px شد پنجرهٔ ۳۴۳px و دکمه‌ها ۱۴۰px دور افتادند). */
+  function sizePageToCard() {
+    try {
+      var b = C.sizePx();
+      var hh = Math.round(b * 0.56);
+      var de = document.documentElement, bd = document.body;
+      de.style.width = b + "px"; de.style.height = hh + "px";
+      if (bd) { bd.style.width = b + "px"; bd.style.height = hh + "px"; }
+    } catch (e) { }
+  }
+
   function boot() {
-    C.load(); lastKey = C.key();
+    C.load(); sizePageToCard(); lastKey = C.key();
     try { lastSnap = C.snapshot(); } catch (e) { }
     try { GrungeBg.init($("bgc")); } catch (e) { }
     render();

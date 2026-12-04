@@ -1,7 +1,15 @@
 /* ساعت ورقی — NiHUB web gadget. */
 (function () {
   "use strict";
-  window.__ghOwnOpacity = true;      /* شفافیت را خودمان روی لایهٔ بدنه می‌دهیم */
+  window.__ghOwnOpacity = true;
+  /* جعبهٔ دیداریِ *خودِ کارت* (نه کلِ پنجره) تا نوارِ کنترلِ میزبان روی کارت
+     بنشیند، نه روی خالیِ شفافِ اطرافش. */
+  window.__ghVisualBox = function () {
+    try {
+      var b = document.getElementById("clock").getBoundingClientRect();
+      return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    } catch (e) { return null; }
+  };      /* شفافیت را خودمان روی لایهٔ بدنه می‌دهیم */
   var C = window.FC, cfg = C.cfg;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -89,10 +97,25 @@
   function render() {
     applySkin();
     last = ""; tick();
+    try { if (window.__ghPlaceBar) window.__ghPlaceBar(); } catch (e) { }
+  }
+
+  /* صفحه دقیقاً به اندازهٔ کارتِ پایه قفل می‌شود؛ وگرنه گزارشِ اندازه به
+     «همان اندازه‌ای که میزبان داده» برمی‌گردد و پنجره مرحله‌به‌مرحله باد می‌کند
+     (ساعت ۲۰۰px شد پنجرهٔ ۳۴۳px و دکمه‌ها ۱۴۰px دور افتادند). */
+  function sizePageToCard() {
+    try {
+      var b = C.sizePx();
+      var hh = Math.round(b * 0.64);
+      var de = document.documentElement, bd = document.body;
+      de.style.width = b + "px"; de.style.height = hh + "px";
+      if (bd) { bd.style.width = b + "px"; bd.style.height = hh + "px"; }
+    } catch (e) { }
   }
 
   function boot() {
     C.load();
+    sizePageToCard();
     collect();
     try { lastSnap = C.snapshot(); } catch (e) { }
     render();
