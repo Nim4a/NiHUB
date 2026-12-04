@@ -1919,6 +1919,22 @@
            نوارِ کنترلِ hover بیرون از کادر جا شود. نقشهای settings/flyout/
            manager نوار ندارند؛ اگر گاتر بگیرند، ۲۲px فضای مرده در سمت راستِ
            پنجره میماند (و با سطحِ رنگی، یک نوار تیرهٔ اضافه). */
+        /* ── گجت‌هایی که جعبهٔ خودشان را اعلام می‌کنند ──────────────────────
+           تا اینجا اندازه از «سقفِ تاریخی» (__ghMaxH) و اندازه‌گیریِ صفحه
+           ساخته می‌شد؛ اگر پنجره یک‌بار بلند شده باشد، سقف هم بلند می‌ماند و
+           دیگر پایین نمی‌آید (ساعت سایبرپانک: کارت ۱۱۲px، پنجره ۱۷۶px). گجت
+           می‌تواند با window.__ghSizeBox() جعبهٔ واقعی‌اش را بدهد؛ در این حالت
+           هیچ حدس و سقفی به کار نمی‌رود. */
+        try {
+          var sb = (typeof window.__ghSizeBox === "function") ? window.__ghSizeBox() : null;
+          if (sb && sb.w > 40 && sb.h > 30) {
+            var bwx = Math.ceil(sb.w), bhy = Math.ceil(sb.h);
+            window.__ghMaxW = bwx; window.__ghMaxH = bhy;
+            send("size", [bwx, bhy, (window.devicePixelRatio || 1), CFG.role || "main"]);
+            return;
+          }
+        } catch (eSb) { }
+
         var tw = (pinW > 40 ? Math.ceil(pinW) : window.__ghMaxW) + pen + gut;
         /* ارتفاع: جعبهٔ قفل‌شده کف است، نه سقف. Agenda بدنهٔ ۱۶۰px دارد ولی
            محتوایش تا ۱۷۶ می‌رود؛ قبلاً pinH پنجره را روی ۱۶۰ قفل می‌کرد و

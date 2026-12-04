@@ -4,6 +4,12 @@
   window.__ghOwnOpacity = true;
   /* جعبهٔ دیداریِ *خودِ کارت* (نه کلِ پنجره) تا نوارِ کنترلِ میزبان روی کارت
      بنشیند، نه روی خالیِ شفافِ اطرافش. */
+  /* اندازهٔ واقعیِ کارت (نه کلِ پنجره) — میزبان پنجره را دقیقاً همین می‌کند. */
+  window.__ghSizeBox = function () {
+    try { var b = C.sizePx(); return { w: b, h: Math.round(b * 0.56) }; }
+    catch (e) { return null; }
+  };
+
   window.__ghVisualBox = function () {
     try {
       var b = document.getElementById("frame").getBoundingClientRect();
