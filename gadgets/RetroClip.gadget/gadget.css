@@ -23,9 +23,16 @@ body { width:176px; height:100px; margin:0; padding:0; background:transparent; o
 #dust i { position:absolute; width:2px; height:2px; background:rgba(235,245,255,.5); }
 #dust i:nth-child(1) { left:19%; top:27%; } #dust i:nth-child(2) { left:72%; top:71%; opacity:.55; } #dust i:nth-child(3) { left:49%; top:16%; opacity:.4; }
 #card { position:absolute; inset:0; padding:5px 7px 4px; display:flex; flex-direction:column; gap:3px; }
+/* هالهٔ نئون: رنگِ انتخابی روی کلِ کارت حس شود، نه فقط یک نوارِ ۲px */
+#card::before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; z-index:0;
+  background: radial-gradient(140% 95% at 88% -12%, var(--accWash, rgba(34,225,255,.18)), transparent 62%),
+              linear-gradient(180deg, var(--accWash, rgba(34,225,255,.10)), transparent 38%); }
+#card > * { position:relative; z-index:1; }
 #hd { display:flex; align-items:center; gap:5px; font-family:Consolas,monospace; font-size:8px;
-  letter-spacing:.16em; color:var(--fg2); flex:none; height:13px; }
-#ttl { font-family:"Vazirmatn",sans-serif; font-size:9.5px; letter-spacing:0; color:var(--fg); }
+  letter-spacing:.16em; color:var(--fg2); flex:none; height:13px;
+  border-bottom:1px solid var(--accLine, rgba(34,225,255,.32)); padding-bottom:3px; margin-bottom:1px; }
+#ttl { font-family:"Vazirmatn",sans-serif; font-size:9.5px; letter-spacing:0; color:var(--acc, #22e1ff);
+  text-shadow:0 0 8px var(--accFaint, rgba(34,225,255,.3)); }
 #cnt { font-family:Consolas,monospace; font-size:8.5px; color:var(--acc); opacity:.9; }
 #hd .sp, #hd .f { flex:1; }
 .dot { width:5px; height:5px; border-radius:50%; background:var(--acc); box-shadow:0 0 7px var(--acc); animation: pulse 2.6s ease-in-out infinite; }
@@ -42,10 +49,10 @@ body { width:176px; height:100px; margin:0; padding:0; background:transparent; o
 .it:hover { background:var(--rowh); border-color:var(--rowb); }
 .it:active { transform: scale(.985); }
 /* نوارِ نئون سمتِ راستِ ردیف (RTL) */
-.it::before { content:""; position:absolute; inset-inline-end:0; top:2px; bottom:2px; width:2px; border-radius:2px;
+.it::before { content:""; position:absolute; inset-inline-end:0; top:1px; bottom:1px; width:3px; border-radius:2px;
   background:var(--acc); opacity:.32; transition: opacity 130ms ease; }
 .it:hover::before, .it.on::before { opacity:1; box-shadow:0 0 7px var(--acc); }
-.ix { flex:none; font-family:Consolas,monospace; font-size:8px; color:var(--acc); opacity:.72;
+.ix { flex:none; font-family:Consolas,monospace; font-size:8px; color:var(--acc); opacity:.92;
   text-shadow: -1px 0 rgba(255,0,90,.22), 1px 0 rgba(0,190,255,.22); }
 .tx { flex:1; min-width:0; font-size:9.5px; line-height:1.1; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pn { flex:none; width:13px; height:13px; padding:0; border:0; border-radius:3px; background:transparent; color:var(--fg2);

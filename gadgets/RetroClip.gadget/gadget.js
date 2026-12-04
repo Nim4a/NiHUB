@@ -69,7 +69,10 @@
     r.setProperty("--line", b.line);
     r.setProperty("--acc", p.acc);
     r.setProperty("--accFaint", hex2rgbA(p.acc, dark ? .13 : .10));
-    r.setProperty("--edge", dark ? hex2rgbA(p.acc, .34) : "rgba(20,26,36,.22)");
+    r.setProperty("--accWash", hex2rgbA(p.acc, dark ? .20 : .16));   /* هالهٔ نئون روی کلِ کارت */
+    r.setProperty("--accLine", hex2rgbA(p.acc, dark ? .34 : .26));   /* خطِ زیرِ هدر */
+    r.setProperty("--accEdge", hex2rgbA(p.acc, dark ? .55 : .38));   /* لبهٔ کادر */
+    r.setProperty("--edge", dark ? hex2rgbA(p.acc, .55) : "rgba(20,26,36,.22)");
     r.setProperty("--row", dark ? "rgba(255,255,255,.035)" : "rgba(17,24,38,.045)");
     r.setProperty("--rowh", dark ? hex2rgbA(p.acc, .10) : "rgba(17,24,38,.07)");
     r.setProperty("--rowb", dark ? hex2rgbA(p.acc, .34) : "rgba(17,24,38,.16)");
