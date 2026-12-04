@@ -15,18 +15,35 @@
     { n: "لیمویی", c: "#a3e635" }, { n: "سبز CRT", c: "#4ade80" }, { n: "آبی", c: "#4c9aff" },
     { n: "نقره‌ای", c: "#cbd5e1" }, { n: "نارنجی", c: "#fb923c" }
   ];
-  var cfg = { bg: 0, acc: 0, opacity: 255 };
+  var cfg = { bg: 0, acc: 0, opacity: 255, rows: 4 };
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
-  function read(k, d) { var s = st(); if (!s) return d; try { return s.readString(k, d); } catch (e) { return d; } }
+  /* مهم: گجت و پنجرهٔ ستینگ دو ویوویو جدا هستند و کشِ درون‌صفحه‌ایِ
+     System.Gadget.Settings بین‌شان هم‌گام نمی‌شود ⇒ از RPCِ میزبان می‌خوانیم
+     (settings.get/set روی فروشگاهِ زنده کار می‌کند). */
+  function read(k, d) {
+    try {
+      var rpc = w.__ghRpc;
+      if (rpc) { var v = rpc("settings.get", [k]); if (v !== null && v !== undefined && v !== "") return String(v); }
+    } catch (e) {}
+    var s = st(); if (!s) return d;
+    try { return s.readString(k, d); } catch (e) { return d; }
+  }
   function clamp(v, lo, hi, d) { var n = parseInt(v, 10); return (isNaN(n) || n < lo || n > hi) ? d : n; }
   function load() {
     cfg.bg = clamp(read("bg", "0"), 0, BG.length - 1, 0);
     cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
     cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
+    cfg.rows = clamp(read("rows", "4"), 2, 5, 4);
     return cfg;
   }
-  function set(k, v) { var s = st(); if (s) { try { s.writeString(k, "" + v); } catch (e) {} } }
-  function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.opacity; }
+  function set(k, v) {
+    var done = 0;
+    try { if (w.__ghRpc) { w.__ghRpc("settings.set", [k, "" + v]); done = 1; } } catch (e) {}
+    var s = st(); if (s) { try { s.writeString(k, "" + v); } catch (e) {} }
+    if (!done) { /* فقط کشِ محلی */ }
+    cfg[k] = (k === "bg" || k === "acc" || k === "rows") ? parseInt(v, 10) : v;
+  }
+  function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.opacity + "|" + cfg.rows; }
   function palette() { return { bg: BG[cfg.bg] || BG[0], acc: (ACC[cfg.acc] || ACC[0]).c }; }
   w.RC = { BG: BG, ACC: ACC, cfg: cfg, load: load, set: set, key: key, palette: palette };
 })(window);

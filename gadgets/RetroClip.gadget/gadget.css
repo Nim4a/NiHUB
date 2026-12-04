@@ -48,6 +48,11 @@ body { width:176px; height:100px; margin:0; padding:0; background:transparent; o
 .ix { flex:none; font-family:Consolas,monospace; font-size:8px; color:var(--acc); opacity:.72;
   text-shadow: -1px 0 rgba(255,0,90,.22), 1px 0 rgba(0,190,255,.22); }
 .tx { flex:1; min-width:0; font-size:9.5px; line-height:1.1; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pn { flex:none; width:13px; height:13px; padding:0; border:0; border-radius:3px; background:transparent; color:var(--fg2);
+  line-height:0; cursor:pointer; opacity:0; transition: opacity 120ms ease, transform 130ms var(--ease, cubic-bezier(.23,1,.32,1)); }
+.it:hover .pn { opacity:.6; }
+.pn.on { opacity:1; color:var(--acc); }
+.pn:hover { opacity:1; color:var(--acc); background:var(--rowh); } .pn:active { transform: scale(.88); }
 .rm { flex:none; width:13px; height:13px; padding:0; border:0; border-radius:3px; background:transparent; color:var(--fg2);
   font-size:9px; line-height:1; cursor:pointer; opacity:0; transition: opacity 120ms ease, transform 130ms var(--ease, cubic-bezier(.23,1,.32,1)); }
 .it:hover .rm { opacity:.75; }

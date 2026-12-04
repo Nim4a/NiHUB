@@ -31,11 +31,21 @@
       ag.appendChild(e);
     }
     bg.onclick = ag.onclick = pick;
+    var rs = $("rowsSel");
+    if (rs) rs.onclick = function (ev) {
+      var i = parseInt(ev.target.getAttribute("data-r"), 10);
+      if (isNaN(i)) return;
+      RC.load(); RC.set("rows", i); RC.load(); mark();
+      var d = $("done"); d.textContent = "تعداد ردیف: " + ev.target.textContent + " ✓"; d.className = "on";
+      clearTimeout(w.__rcD); w.__rcD = setTimeout(function () { d.className = ""; }, 1400);
+    };
   }
   function mark() {
     var i, b = document.querySelectorAll("#bgGrid .chip"), a = document.querySelectorAll("#accGrid .dot2");
     for (i = 0; i < b.length; i++) b[i].className = "chip" + (i === RC.cfg.bg ? " on" : "");
     for (i = 0; i < a.length; i++) a[i].className = "dot2" + (i === RC.cfg.acc ? " on" : "");
+    var r = document.querySelectorAll("#rowsSel i");
+    for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "on" : "");
   }
   function pick(ev) {
     var t = ev.target;

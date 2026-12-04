@@ -75,19 +75,42 @@
     r.setProperty("--rowb", dark ? hex2rgbA(p.acc, .34) : "rgba(17,24,38,.16)");
   }
 
+  function ordered() {
+    var p = [], o = [], i;
+    for (i = 0; i < hist.length; i++) (hist[i].pin ? p : o).push(hist[i]);
+    p.sort(function (a, b) { return b.ts - a.ts; });
+    o.sort(function (a, b) { return b.ts - a.ts; });
+    return p.concat(o);
+  }
+  /* ارتفاعِ کارت = هدر + تعداد ردیف‌ها؛ پنجره ثابت است، کارت خودش جمع می‌شود */
+  function fitHeight(rows) {
+    var h = 25 + rows * 20;
+    try { document.body.style.height = h + "px";
+          var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
+    return h;
+  }
+
   var pendingClear = 0;
+  var PIN = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>';
+  var PIN_ON = '<svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/><path d="M12 17v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
   function render() {
     var list = $("list"), e = $("empty");
+    var rows = (w.RC.cfg.rows || 4);
     $("cnt").textContent = fa(hist.length);
-    if (!hist.length) { list.innerHTML = ""; e.style.display = "flex"; return; }
+    var shown = ordered().slice(0, rows);
+    fitHeight(rows);
+    if (!shown.length) { list.innerHTML = ""; e.style.display = "flex"; return; }
     e.style.display = "none";
-    var html = "", n = Math.min(hist.length, MAX);
-    for (var i = 0; i < n; i++) {
-      var t = String(hist[i].t || "");
+    var html = "";
+    for (var i = 0; i < shown.length; i++) {
+      var t = String(shown[i].t || "");
       var ix = (i + 1 < 10 ? "0" : "") + (i + 1);
-      html += '<div class="it" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
+      html += '<div class="it' + (shown[i].pin ? " on" : "") + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
         '<b class="ix">' + fa(ix) + '</b>' +
         '<span class="tx">' + esc(t.replace(/\s+/g, " ")) + '</span>' +
+        '<button class="pn' + (shown[i].pin ? " on" : "") + '" data-pin="' + i + '" data-nodrag title="' +
+          (shown[i].pin ? "برداشتن پین" : "پین به بالا") + '">' + (shown[i].pin ? PIN_ON : PIN) + '</button>' +
         '<button class="rm" data-rm="' + i + '" data-nodrag title="حذف">✕</button>' +
         '</div>';
     }
@@ -95,7 +118,7 @@
   }
 
   function copyAt(i) {
-    var it = hist[i]; if (!it) return;
+    var it = ordered()[i]; if (!it) return;
     if (rpc("clip.set", [it.t])) {
       paused = 1;
       lastSeq = rpc("clip.seq") || lastSeq;
@@ -104,8 +127,14 @@
     }
   }
   function removeAt(i) {
-    if (i < 0 || i >= hist.length) return;
-    hist.splice(i, 1); save(); render();
+    var arr = ordered(), it = arr[i]; if (!it) return;
+    var k = hist.indexOf(it); if (k >= 0) hist.splice(k, 1);
+    save(); render();
+  }
+  function pinAt(i) {
+    var arr = ordered(), it = arr[i]; if (!it) return;
+    it.pin = it.pin ? 0 : 1;
+    save(); render();
   }
   function clearAll() {
     var c = $("clr");
@@ -144,7 +173,7 @@
   function tickCfg() {
     w.RC.load();
     var k = w.RC.key();
-    if (k !== lastCfg) { lastCfg = k; applyTheme(); }
+    if (k !== lastCfg) { lastCfg = k; applyTheme(); render(); }
   }
 
   /* همهٔ کلیک‌ها اینجا: ردیف = کپی، ✕ = حذف، ✕ هدر = پاک‌کردن (دو مرحله‌ای) */
@@ -152,6 +181,8 @@
     var t = ev.target, up = function (el, sel) { return el && el.closest ? el.closest(sel) : null; };
     var rm = up(t, ".rm");
     if (rm) { ev.stopPropagation(); removeAt(parseInt(rm.getAttribute("data-rm"), 10)); return; }
+    var pn = up(t, ".pn");
+    if (pn) { ev.stopPropagation(); pinAt(parseInt(pn.getAttribute("data-pin"), 10)); return; }
     if (up(t, "#clr")) { ev.stopPropagation(); clearAll(); return; }
     var it = up(t, ".it");
     if (it) copyAt(parseInt(it.getAttribute("data-i"), 10));
