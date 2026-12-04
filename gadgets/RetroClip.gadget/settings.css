@@ -1,0 +1,19 @@
+/* تنظیمات RetroClip — همان پالت گجت، فشرده. */
+* { box-sizing: border-box; }
+html, body { width:100%; height:100%; margin:0; background:#0a0d14; color:#d7ecf5; overflow:hidden;
+  font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; }
+#wrap { padding:10px 12px 12px; display:flex; flex-direction:column; gap:7px; height:100%; }
+.ttl { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:500; letter-spacing:.02em; }
+.dot { width:6px; height:6px; border-radius:50%; background:#22e1ff; box-shadow:0 0 8px #22e1ff; }
+.cap { font-family:Consolas,monospace; font-size:8.5px; letter-spacing:.17em; color:#7f97a8; margin-top:2px; }
+.bgs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.bgs .chip { height:26px; border-radius:6px; font-size:9.5px; display:grid; place-items:center; cursor:pointer;
+  border:1px solid rgba(255,255,255,.10); transition: transform 140ms cubic-bezier(.23,1,.32,1), box-shadow 140ms ease; }
+.accs { display:grid; grid-template-columns:repeat(8,1fr); gap:5px; }
+.accs .dot2 { height:19px; border-radius:5px; cursor:pointer; border:1px solid rgba(255,255,255,.12);
+  transition: transform 140ms cubic-bezier(.23,1,.32,1); }
+.bgs .chip:hover, .accs .dot2:hover { transform: translateY(-1px); }
+.bgs .chip:active, .accs .dot2:active { transform: scale(.94); }
+.bgs .chip.on, .accs .dot2.on { box-shadow:0 0 0 2px #22e1ff inset, 0 0 10px rgba(34,225,255,.35); }
+#done { margin-top:auto; font-size:10px; color:#22e1ff; opacity:0; transition: opacity 180ms ease; }
+#done.on { opacity:1; }

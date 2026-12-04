@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>کلیپ‌بورد رترو</title>
+<link rel="stylesheet" href="gadget.css">
+<script src="cfg.js"></script>
+<script src="gadget.js"></script>
+</head>
+<body onload="init()">
+  <div id="frame">
+    <!-- لایهٔ پس‌زمینه: هر افکت CRT این‌جاست تا شفافیت درست بماند و متن شارپ -->
+    <div id="bgwrap">
+      <div id="grid"></div>
+      <div id="scan"></div>
+      <div id="vig"></div>
+      <div id="scr"><i></i><i></i></div>
+      <div id="dust"><i></i><i></i><i></i></div>
+    </div>
+    <div id="card">
+      <div id="hd">
+        <span class="dot"></span>
+        <span id="ttl">کلیپ‌بورد</span>
+        <span id="cnt">۰</span>
+        <button id="clr" data-nodrag title="پاک کردن تاریخچه">
+          <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>
+      <div id="list"></div>
+      <div id="empty"><b>خالی است</b><span>هر متنی را کپی کن</span></div>
+    </div>
+  </div>
+</body>
+</html>
