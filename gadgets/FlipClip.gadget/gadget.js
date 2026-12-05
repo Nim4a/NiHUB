@@ -211,7 +211,10 @@
     }
     pendingClear = 0;
     if (c) { c.classList.remove("arm"); c.style.color = ""; }
-    hist = []; save(); render();
+    var kept = 0;                              /* پین‌شده‌ها می‌مانند */
+    hist = hist.filter(function (x) { if (x.pin) { kept++; return true; } return false; });
+    save(); render();
+    if (kept && c) { c.title = "پاک شد؛ " + kept + " موردِ پین‌شده ماند"; }
   }
 
   function add(text) {
@@ -221,7 +224,12 @@
     for (var i = 0; i < hist.length; i++) if (hist[i].t === text) { hist.splice(i, 1); break; }
     hist.unshift({ t: text, ts: Date.now() });
     freshTop = 1;
-    if (hist.length > MAX + 10) hist.length = MAX + 10;
+    if (hist.length > MAX + 10) {              /* سقف، ولی پین‌ها هرگز بیرون نمی‌افتند */
+      var keep = [], rest = [], k;
+      for (k = 0; k < hist.length; k++) (hist[k].pin ? keep : rest).push(hist[k]);
+      hist = keep.concat(rest.slice(0, Math.max(0, MAX + 10 - keep.length)));
+      hist.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    }
     save(); render();
   }
 
