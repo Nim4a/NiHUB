@@ -32,3 +32,14 @@ html, body { width:100%; height:100%; margin:0; background:#0a0d14 url("img/patt
 .bgs .chip.on, .accs .dot2.on, .rows .r.on { box-shadow:0 0 0 2px #22e1ff inset, 0 0 10px rgba(34,225,255,.35); color:#eafcff; }
 #done { margin-top:auto; font-size:10px; color:#22e1ff; opacity:0; transition: opacity 180ms ease; }
 #done.on { opacity:1; }
+
+/* ── گوشه‌های گرد + خواناییِ اعداد روی بافتِ پس‌زمینه ───────────────── */
+#wrap, #sBox { border-radius:11px; overflow:hidden; }
+.bgs, .accs, .rows, #pv, #done, #sPreview { border-radius:9px; }
+.ttl { border-radius:0 0 9px 9px; }
+.cap { color:#cfe4f0; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 7px rgba(4,7,11,.95); }
+.cap b, #rowsVal, #pvCnt, #accName, #bgName, .val {
+  color:#8bf3ff; background:rgba(5,8,12,.82); border:1px solid rgba(34,225,255,.34);
+  border-radius:7px; padding:0 6px; font-size:9.5px; text-shadow:0 0 7px rgba(34,225,255,.45);
+}
+.r { background:rgba(5,8,12,.6) !important; }

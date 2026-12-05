@@ -1041,6 +1041,11 @@ impl App {
             }
         };
         crate::rpc::rlog(&format!("build:window_ok id={}", s.id));
+        /* گوشه‌های گردِ ویندوز ۱۱ برای دیالوگِ تنظیمات و منیجر (همهٔ گجت‌ها) */
+        if s.role == "settings" || s.role == "manager" {
+            crate::win::round_corners(crate::embed::hwnd_of(&window));
+        }
+
         /* آیکون نوار عنوان/Alt-Tab: tao خودش آیکون پیش‌فرض ویندوز می‌گذارد. */
         let ip = ICON_PATH.lock().ok().and_then(|g| g.clone());
         win::apply_window_icon(crate::embed::hwnd_of(&window), ip.as_deref());

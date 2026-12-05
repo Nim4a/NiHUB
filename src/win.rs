@@ -760,6 +760,29 @@ pub fn clip_stats() -> (u32, u64) {
     (n, total)
 }
 
+
+/// گردکردنِ گوشه‌های پنجرهٔ ویندوز ۱۱ (DWM). روی نسخه‌های قدیمی‌تر بی‌اثر است.
+pub fn round_corners(hwnd: isize) {
+    if hwnd == 0 {
+        return;
+    }
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmSetWindowAttribute(hwnd: isize, attr: u32, value: *const core::ffi::c_void, size: u32) -> i32;
+    }
+    const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
+    const DWMWCP_ROUND: i32 = 2;
+    unsafe {
+        let v: i32 = DWMWCP_ROUND;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            &v as *const i32 as *const core::ffi::c_void,
+            4,
+        );
+    }
+}
+
 pub fn tray_tooltip(tooltip: &str) {
     let h = TRAY_HWND.load(Ordering::SeqCst);
     if h == 0 {

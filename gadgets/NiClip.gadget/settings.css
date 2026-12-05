@@ -21,3 +21,14 @@ body{margin:0;width:236px;background:#0a0d14 url("img/pattern.png?v=2") 0 0 / 64
   transition:transform .12s cubic-bezier(.23,1,.32,1),border-color .12s}
 .chip:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.4)}
 .chip.on{border-color:#4ade80;box-shadow:0 0 0 2px #4ade80}
+
+/* ── گوشه‌های گرد + خواناییِ اعداد روی بافتِ پس‌زمینه ───────────────── */
+#wrap, #sBox { border-radius:11px; overflow:hidden; }
+.bgs, .accs, .rows, #pv, #done, #sPreview { border-radius:9px; }
+.ttl { border-radius:0 0 9px 9px; }
+.cap { color:#cfe4f0; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 7px rgba(4,7,11,.95); }
+.cap b, #rowsVal, #pvCnt, #accName, #bgName, .val {
+  color:#8bf3ff; background:rgba(5,8,12,.82); border:1px solid rgba(34,225,255,.34);
+  border-radius:7px; padding:0 6px; font-size:9.5px; text-shadow:0 0 7px rgba(34,225,255,.45);
+}
+.r { background:rgba(5,8,12,.6) !important; }
