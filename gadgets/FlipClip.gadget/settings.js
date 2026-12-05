@@ -54,6 +54,18 @@
       e.onclick = pick;                       /* مستقیم روی خودِ دکمه */
       bg.appendChild(e);
     }
+    var ig = $("imgGrid");
+    if (ig) {
+      ig.innerHTML = "";
+      ["روشن", "خاموش"].forEach(function (n, i) {
+        var e = mk("chip", n, n);
+        e.setAttribute("data-i", i);
+        e.style.background = i === 0 ? "linear-gradient(180deg,#8fa07c,#6d7f5c)" : "linear-gradient(180deg,#b9b2a2,#8e8778)";
+        e.style.color = "#f6f4ea";
+        e.onclick = pick;
+        ig.appendChild(e);
+      });
+    }
     var pg = $("pnGrid");
     if (pg) {
       pg.innerHTML = "";
@@ -91,6 +103,8 @@
     for (i = 0; i < a.length; i++) a[i].className = "dot2" + (i === RC.cfg.acc ? " on" : "");
     var p = document.querySelectorAll("#pnGrid .chip");
     for (i = 0; i < p.length; i++) p[i].className = "chip" + (i === RC.cfg.pn ? " on" : "");
+    var g = document.querySelectorAll("#imgGrid .chip");
+    for (i = 0; i < g.length; i++) g[i].className = "chip" + (i === RC.cfg.img ? " on" : "");
     for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "r on" : "r");
     preview();
   }
@@ -101,8 +115,9 @@
   function pick(ev) {
     var t = ev.target, i = parseInt(t.getAttribute("data-i"), 10);
     if (isNaN(i)) return;
-    var kind = t.closest("#pnGrid") ? "pn" : (t.classList.contains("chip") ? "bg" : "acc");
+    var kind = t.closest("#imgGrid") ? "img" : t.closest("#pnGrid") ? "pn" : (t.classList.contains("chip") ? "bg" : "acc");
     RC.load(); RC.set(kind, i); RC.load(); mark();
+    if (kind === "img") { flash("ثبتِ عکس: " + (i === 0 ? "روشن" : "خاموش")); return; }
     flash((kind === "bg" ? "پس‌زمینه: " : kind === "pn" ? "سبزها: " : "رنگ: ") +
           RC[kind === "bg" ? "BG" : kind === "pn" ? "PN" : "ACC"][i].n);
   }

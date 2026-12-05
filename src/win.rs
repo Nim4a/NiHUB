@@ -172,6 +172,7 @@ unsafe extern "system" {
     fn SetClipboardData(fmt: u32, mem: isize) -> isize;
     fn IsClipboardFormatAvailable(fmt: u32) -> i32;
     fn GetClipboardSequenceNumber() -> u32;
+    fn RegisterClipboardFormatW(name: *const u16) -> u32;
 }
 
 #[link(name = "shell32")]
@@ -214,6 +215,7 @@ unsafe extern "system" {
     fn GlobalLock(h: isize) -> *mut u8;
     fn GlobalUnlock(h: isize) -> i32;
     fn GlobalFree(h: isize) -> isize;
+    fn GlobalSize(h: isize) -> usize;
 }
 
 pub const HKEY_CURRENT_USER: isize = 0x80000001u32 as i32 as isize;
@@ -457,6 +459,305 @@ pub fn clip_set_text(text: &str) -> bool {
         CloseClipboard();
         ok
     }
+}
+
+
+/* ---------------------------- clipboard: images ---------------------------
+   عکس‌ها برای گجتِ کلیپ‌بورد: خواندنِ PNG یا DIB از کلیپ‌بورد (base64)، ذخیرهٔ
+   PNGِ کوچک‌شده روی دیسک، و برگرداندنش روی کلیپ‌بورد. بدون crate: base64 دستی. */
+const CF_DIB: u32 = 8;
+
+fn b64enc(b: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::with_capacity(b.len() / 3 * 4 + 4);
+    let mut i = 0usize;
+    while i + 3 <= b.len() {
+        let n = ((b[i] as u32) << 16) | ((b[i + 1] as u32) << 8) | (b[i + 2] as u32);
+        s.push(T[(n >> 18) as usize & 63] as char);
+        s.push(T[(n >> 12) as usize & 63] as char);
+        s.push(T[(n >> 6) as usize & 63] as char);
+        s.push(T[n as usize & 63] as char);
+        i += 3;
+    }
+    match b.len() - i {
+        1 => {
+            let n = (b[i] as u32) << 16;
+            s.push(T[(n >> 18) as usize & 63] as char);
+            s.push(T[(n >> 12) as usize & 63] as char);
+            s.push('=');
+            s.push('=');
+        }
+        2 => {
+            let n = ((b[i] as u32) << 16) | ((b[i + 1] as u32) << 8);
+            s.push(T[(n >> 18) as usize & 63] as char);
+            s.push(T[(n >> 12) as usize & 63] as char);
+            s.push(T[(n >> 6) as usize & 63] as char);
+            s.push('=');
+        }
+        _ => {}
+    }
+    s
+}
+
+fn b64dec(s: &str) -> Option<Vec<u8>> {
+    let mut out: Vec<u8> = Vec::with_capacity(s.len() / 4 * 3 + 3);
+    let mut acc: u32 = 0;
+    let mut bits: u32 = 0;
+    for c in s.bytes() {
+        let v = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' | b'-' => 62,
+            b'/' | b'_' => 63,
+            b'=' | b'\n' | b'\r' | b' ' | b'\t' => continue,
+            _ => return None,
+        } as u32;
+        acc = (acc << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+        }
+    }
+    Some(out)
+}
+
+/// پوشهٔ عکس‌های کلیپ‌بورد: هرگز روی C: — اول Z:\hermes\clip، بعد پوشهٔ خودِ برنامه.
+pub fn clip_dir() -> std::path::PathBuf {
+    if let Ok(d) = std::env::var("NIHUB_CLIP_DIR") {
+        if !d.is_empty() {
+            return std::path::PathBuf::from(d);
+        }
+    }
+    let z = std::path::PathBuf::from("Z:\\hermes\\clip");
+    if z.is_dir() || std::fs::create_dir_all(&z).is_ok() {
+        return z;
+    }
+    let base = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|q| q.to_path_buf()))
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    let d = base.join("clip");
+    let _ = std::fs::create_dir_all(&d);
+    d
+}
+
+fn clip_safe_name(name: &str) -> String {
+    name.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '_' || *c == '-')
+        .collect::<String>()
+        .trim_start_matches('.')
+        .to_string()
+}
+
+fn hglobal_bytes(h: isize) -> Option<Vec<u8>> {
+    if h == 0 {
+        return None;
+    }
+    unsafe {
+        let sz = GlobalSize(h);
+        if sz == 0 || sz > 96 * 1024 * 1024 {
+            return None;
+        }
+        let p = GlobalLock(h);
+        if p.is_null() {
+            return None;
+        }
+        let v = std::slice::from_raw_parts(p, sz).to_vec();
+        GlobalUnlock(h);
+        Some(v)
+    }
+}
+
+/// عکسِ روی کلیپ‌بورد. ترتیب: PNG (فرمتِ ثبت‌شده) → CF_DIBV5 → CF_DIB.
+/// خروجی: (نوع، base64، عرض، ارتفاع) — برای PNG ابعاد ۰ می‌ماند و از خودِ تصویر خوانده می‌شود.
+pub fn clip_image() -> Option<(String, String, u32, u32)> {
+    unsafe {
+        if OpenClipboard(0) == 0 {
+            return None;
+        }
+        let mut out: Option<(String, String, u32, u32)> = None;
+        let png_name = wide("PNG");
+        let png_fmt = RegisterClipboardFormatW(png_name.as_ptr());
+        if png_fmt != 0 && IsClipboardFormatAvailable(png_fmt) != 0 {
+            if let Some(b) = hglobal_bytes(GetClipboardData(png_fmt)) {
+                if b.len() > 8 && &b[0..8] == b"\x89PNG\r\n\x1a\n" {
+                    out = Some(("png".to_string(), b64enc(&b), 0, 0));
+                }
+            }
+        }
+        if out.is_none() {
+            for fmt in [17u32, CF_DIB] {
+                if IsClipboardFormatAvailable(fmt) == 0 {
+                    continue;
+                }
+                if let Some(b) = hglobal_bytes(GetClipboardData(fmt)) {
+                    if b.len() > 40 {
+                        let cw = i32::from_le_bytes([b[4], b[5], b[6], b[7]]).unsigned_abs();
+                        let ch = i32::from_le_bytes([b[8], b[9], b[10], b[11]]).unsigned_abs();
+                        if cw > 0 && ch > 0 && cw < 20000 && ch < 20000 {
+                            out = Some(("dib".to_string(), b64enc(&b), cw, ch));
+                        }
+                    }
+                }
+                if out.is_some() {
+                    break;
+                }
+            }
+        }
+        CloseClipboard();
+        out
+    }
+}
+
+/// نگه‌داشتنِ ۵۰ تازه و سقفِ ۱۵۰ مگابایت؛ بقیه خودکار پاک می‌شوند.
+fn clip_prune() {
+    let dir = clip_dir();
+    let mut items: Vec<(u64, u64, std::path::PathBuf)> = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            let n = p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            if !n.starts_with("i_") || !n.ends_with(".png") {
+                continue;
+            }
+            if let Ok(m) = e.metadata() {
+                let t = m
+                    .modified()
+                    .ok()
+                    .and_then(|x| x.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|x| x.as_secs())
+                    .unwrap_or(0);
+                items.push((t, m.len(), p));
+            }
+        }
+    }
+    items.sort_by(|a, b| b.0.cmp(&a.0));
+    let mut total: u64 = 0;
+    for (i, (_t, sz, p)) in items.iter().enumerate() {
+        total += *sz;
+        if i >= 50 || total > 150 * 1024 * 1024 {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
+pub fn clip_save_png(name: &str, b64: &str) -> bool {
+    let safe = clip_safe_name(name);
+    if safe.is_empty() {
+        return false;
+    }
+    let data = match b64dec(b64) {
+        Some(d) => d,
+        None => return false,
+    };
+    if data.len() < 8 || &data[0..8] != b"\x89PNG\r\n\x1a\n" || data.len() > 32 * 1024 * 1024 {
+        return false;
+    }
+    let dir = clip_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    if std::fs::write(dir.join(&safe), &data).is_err() {
+        return false;
+    }
+    clip_prune();
+    true
+}
+
+pub fn clip_rm_image(name: &str) -> bool {
+    let safe = clip_safe_name(name);
+    if safe.is_empty() || !safe.starts_with("i_") {
+        return false;
+    }
+    std::fs::remove_file(clip_dir().join(&safe)).is_ok()
+}
+
+/// برگرداندنِ عکس روی کلیپ‌بورد: فرمتِ PNG + فایل (CF_HDROP) تا هم اپ‌های تصویری
+/// و هم Explorer/Office درست بگیرند.
+pub fn clip_set_image(name: &str) -> bool {
+    let safe = clip_safe_name(name);
+    if safe.is_empty() {
+        return false;
+    }
+    let path = clip_dir().join(&safe);
+    let data = match std::fs::read(&path) {
+        Ok(d) => d,
+        Err(_) => return false,
+    };
+    unsafe {
+        if OpenClipboard(0) == 0 {
+            return false;
+        }
+        EmptyClipboard();
+        let mut ok = false;
+        let png_name = wide("PNG");
+        let fmt = RegisterClipboardFormatW(png_name.as_ptr());
+        if fmt != 0 {
+            let mem = GlobalAlloc(0x0002, data.len());
+            if mem != 0 {
+                let ptr = GlobalLock(mem);
+                if !ptr.is_null() {
+                    std::ptr::copy_nonoverlapping(data.as_ptr(), ptr, data.len());
+                    GlobalUnlock(mem);
+                    if SetClipboardData(fmt, mem) != 0 {
+                        ok = true;
+                    } else {
+                        GlobalFree(mem);
+                    }
+                } else {
+                    GlobalFree(mem);
+                }
+            }
+        }
+        /* CF_HDROP */
+        let full = path.to_string_lossy().to_string();
+        let mut drop: Vec<u8> = Vec::new();
+        drop.extend_from_slice(&20u32.to_le_bytes()); /* pFiles */
+        drop.extend_from_slice(&[0u8; 8]); /* pt */
+        drop.extend_from_slice(&[0u8; 4]); /* fNC */
+        drop.extend_from_slice(&1u32.to_le_bytes()); /* fWide */
+        for u in full.encode_utf16() {
+            drop.extend_from_slice(&u.to_le_bytes());
+        }
+        drop.extend_from_slice(&[0u8, 0u8, 0u8, 0u8]);
+        let mem = GlobalAlloc(0x0002, drop.len());
+        if mem != 0 {
+            let ptr = GlobalLock(mem);
+            if !ptr.is_null() {
+                std::ptr::copy_nonoverlapping(drop.as_ptr(), ptr, drop.len());
+                GlobalUnlock(mem);
+                if SetClipboardData(15 /*CF_HDROP*/, mem) != 0 {
+                    ok = true;
+                } else {
+                    GlobalFree(mem);
+                }
+            } else {
+                GlobalFree(mem);
+            }
+        }
+        CloseClipboard();
+        ok
+    }
+}
+
+/// (تعداد، بایت) عکس‌های ذخیره‌شده — برای نمایش در تنظیمات.
+pub fn clip_stats() -> (u32, u64) {
+    let dir = clip_dir();
+    let mut n = 0u32;
+    let mut total = 0u64;
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            if name.starts_with("i_") && name.ends_with(".png") {
+                if let Ok(m) = e.metadata() {
+                    n += 1;
+                    total += m.len();
+                }
+            }
+        }
+    }
+    (n, total)
 }
 
 pub fn tray_tooltip(tooltip: &str) {

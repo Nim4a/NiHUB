@@ -79,3 +79,8 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
 .flipA { animation: flapUp 280ms cubic-bezier(.23,1,.32,1); transform-origin:50% 50%; }
 @keyframes flapUp { 0% { transform: rotateX(90deg); filter:brightness(.55); } 100% { transform: rotateX(0); filter:brightness(1); } }
 @media (prefers-reduced-motion: reduce) { .flipA { animation:none !important; } }
+
+/* ردیفِ عکس: بندانگشتی کوچک کنارِ متن */
+.row.img .th { height: 14px; width: auto; max-width: 46px; object-fit: cover; border-radius: 2px;
+  margin-inline-end: 4px; box-shadow: 0 1px 1px rgba(40,32,18,.28); flex: 0 0 auto; }
+.row.img .tx { font-size: 10px; opacity: .82; }

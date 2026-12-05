@@ -585,6 +585,14 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
         "clip.get" => Value::String(win::clip_get_text()),
         "clip.set" => Value::Bool(win::clip_set_text(&a_str(&args, 0))),
         "clip.seq" => json!(win::clip_seq()),
+        "clip.img" => match win::clip_image() {
+            Some((k, b, w, h)) => json!({ "kind": k, "data": b, "w": w, "h": h }),
+            None => Value::Null,
+        },
+        "clip.savepng" => Value::Bool(win::clip_save_png(&a_str(&args, 0), &a_str(&args, 1))),
+        "clip.setimg" => Value::Bool(win::clip_set_image(&a_str(&args, 0))),
+        "clip.rmimg" => Value::Bool(win::clip_rm_image(&a_str(&args, 0))),
+        "clip.stats" => { let (n, b) = win::clip_stats(); json!({ "n": n, "bytes": b }) }
 
         "shell.open" => { win::shell_open(&a_str(&args, 0), a_int(&args, 1) != 0); Value::Bool(true) }
         "shell.run" => {
