@@ -104,7 +104,7 @@
     var p = document.querySelectorAll("#pnGrid .chip");
     for (i = 0; i < p.length; i++) p[i].className = "chip" + (i === RC.cfg.pn ? " on" : "");
     var g = document.querySelectorAll("#imgGrid .chip");
-    for (i = 0; i < g.length; i++) g[i].className = "chip" + (i === RC.cfg.img ? " on" : "");
+    for (i = 0; i < g.length; i++) g[i].className = "chip" + (i === (RC.cfg.img ? 0 : 1) ? " on" : "");
     for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "r on" : "r");
     preview();
   }
@@ -116,7 +116,7 @@
     var t = ev.target, i = parseInt(t.getAttribute("data-i"), 10);
     if (isNaN(i)) return;
     var kind = t.closest("#imgGrid") ? "img" : t.closest("#pnGrid") ? "pn" : (t.classList.contains("chip") ? "bg" : "acc");
-    RC.load(); RC.set(kind, i); RC.load(); mark();
+    RC.load(); RC.set(kind, kind === "img" ? (i === 0 ? 1 : 0) : i); RC.load(); mark();
     if (kind === "img") { flash("ثبتِ عکس: " + (i === 0 ? "روشن" : "خاموش")); return; }
     flash((kind === "bg" ? "پس‌زمینه: " : kind === "pn" ? "سبزها: " : "رنگ: ") +
           RC[kind === "bg" ? "BG" : kind === "pn" ? "PN" : "ACC"][i].n);
