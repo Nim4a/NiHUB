@@ -1,0 +1,27 @@
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <link rel="stylesheet" href="gadget.css?v=4" />
+  <script src="gadget.js" language="javascript"></script>
+</head>
+<body onload="init()">
+  <div id="root">
+    <div id="top">
+      <div id="devIconWrap"><img id="devIcon" src="images/ic_speaker.png" alt="" /></div>
+      <div id="names">
+        <div id="devName">SoundDeck</div>
+        <div id="devSub">starting&hellip;</div>
+      </div>
+      <img id="micBtn" class="btn" src="images/a_mic_white.png" alt="microphone" title="Microphone mute" />
+      <img id="muteBtn" class="btn" src="images/a_volhi_white.png" alt="mute" title="Mute" />
+    </div>
+    <div id="bottom">
+      <div id="bar" title="Drag to set volume">
+        <div id="barFill"></div>
+        <div id="knob"></div>
+      </div>
+      <div id="pct">0%</div>
+    </div>
+  </div>
+</body>
+</html>

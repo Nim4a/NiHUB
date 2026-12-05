@@ -166,15 +166,23 @@ function applySkin() {
   document.documentElement.style.height = d.h + "px";
   document.body.style.width = d.w + "px";
   document.body.style.height = d.h + "px";
-  if (cfg.theme === "grain") {
+  var grain = (cfg.theme === "grain" || cfg.theme === "grainblack");
+  if (grain) {
     /* بافتِ دانهای: همان پترنِ ستینگ‌ها، بدونِ PNGِ ازپیش‌رندرشده */
     document.body.style.backgroundImage = "url(images/pattern.png)";
     document.body.style.backgroundRepeat = "repeat";
-    document.body.style.backgroundSize = "480px auto";
+    document.body.style.backgroundSize = (cfg.theme === "grainblack" ? "640px auto" : "480px auto");
+    document.body.style.backgroundColor = (cfg.theme === "grainblack" ? "#0d1016" : "#151b24");
+    document.body.style.borderRadius = (cfg.radius | 0) + "px";
+    document.body.style.overflow = "hidden";
+    document.body.style.boxShadow = (cfg.theme === "grainblack" ? "0 2px 6px rgba(0,0,0,.45)" : "0 1px 4px rgba(0,0,0,.3)");
   } else {
     document.body.style.backgroundImage = "url(" + bg + ")";
     document.body.style.backgroundRepeat = "no-repeat";
     document.body.style.backgroundSize = "";
+    document.body.style.backgroundColor = "";
+    document.body.style.borderRadius = "";
+    document.body.style.boxShadow = "";
   }
   /* پنجرهٔ هاب باید هم‌اندازهٔ همین پریست شود، وگرنه حاشیهٔ خالی/برش می‌ماند */
   try {
