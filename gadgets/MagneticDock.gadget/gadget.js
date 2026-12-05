@@ -1,6 +1,7 @@
 (function (w) {
   "use strict";
   var cfg = { size: 56, n: 6, theme: "glass", labels: 1 };
+  var MARGIN = 20;   /* حاشیهٔ پنجره دورِ نوار (وگرنه دو سرِ گردِ داک کات می‌شود) */
   var items = [];
   var slotEls = [], cur = [], tgt = [], centres = [];
   var raf = null, lastKey = "";
@@ -29,8 +30,8 @@
     var gap = Math.round(cfg.size * 0.16);
     var pad = Math.round(cfg.size * 0.22);
     var barH = cfg.size + Math.round(cfg.size * 0.30);
-    var W = pad * 2 + cfg.n * (cfg.size + gap) - gap - 8;   /* کمی کوچک‌تر از پنجره تا بریده نشود */
-    var H = Math.round(cfg.size * 1.42) + pad + 10;
+    var W = pad * 2 + cfg.n * (cfg.size + gap) - gap + MARGIN;
+    var H = Math.round(cfg.size * 1.42) + pad + 16;   /* چند پیکسل حاشیه تا سایه/بزرگ‌نمایی بریده نشود */
     return { gap: gap, pad: pad, barH: barH, w: W, h: H };
   }
 
@@ -40,6 +41,8 @@
     document.body.className = (cfg.theme === "dark" ? "dark " : cfg.theme === "solid" ? "solid " : "") + (cfg.labels ? "labels" : "");
     var dock = $("dock"), bar = $("bar"), slots = $("slots");
     dock.style.width = g.w + "px"; dock.style.height = g.h + "px";
+    bar.style.left = bar.style.right = (MARGIN/2) + "px";
+    slots.style.left = slots.style.right = (MARGIN/2) + "px";
     bar.style.height = g.barH + "px";
     slots.style.height = g.barH + "px";   /* وسط‌چین داخلِ خودِ نوار، نه کلِ پنجره */
     slots.style.gap = g.gap + "px";
