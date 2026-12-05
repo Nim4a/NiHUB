@@ -357,7 +357,18 @@ function render() {
 
 // ---------------------------------------------------------------- polling
 
+/* هر تغییری در تنظیمات (تم/سایز/گردی/رنگ) باید زنده روی ویجت بنشیند؛
+   قبلاً فقط با بسته‌شدنِ دیالوگ اعمال می‌شد و کاربر فکر می‌کرد «کار نمی‌کند». */
+var lastSkinKey = "";
+function skinKey() {
+  return cfg.theme + "|" + cfg.size + "|" + cfg.radius + "|" + cfg.accent + "|" + cfg.showMic;
+}
 function poll() {
+  try {
+    loadSettings();
+    var k = skinKey();
+    if (k !== lastSkinKey) { lastSkinKey = k; applySkin(); }
+  } catch (e) {}
   readStateInto();
   render();
   diagState();
