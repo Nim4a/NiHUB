@@ -51,7 +51,7 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
 
 /* ── دکمهٔ سطلِ آشغال: فقط تصویرِ فلزیِ کاربر، بدونِ هیچ افکتِ دوروبر
    (سایهٔ تماس، حلقهٔ لبه و دیوارهٔ سه‌بعدی حذف شدند). حالاتِ تعامل باقی است. ── */
-#trash { position:absolute; right:12.5px; top:50%; width:17.6px; height:17.6px; margin-top:-5.3px;
+#trash { position:absolute; right:24px; top:87%; width:17.6px; height:17.6px; margin-top:-8.8px;
   border:0; padding:0; background:transparent; cursor:pointer; z-index:9;
   transition: transform 150ms cubic-bezier(.23,1,.32,1); }
 #trash .face { position:absolute; inset:8%; display:grid; place-items:center;
