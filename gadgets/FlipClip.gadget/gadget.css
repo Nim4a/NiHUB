@@ -54,10 +54,9 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
 #trash { position:absolute; right:12.5px; top:50%; width:17.6px; height:17.6px; margin-top:-5.3px;
   border:0; padding:0; background:transparent; cursor:pointer; z-index:9;
   transition: transform 150ms cubic-bezier(.23,1,.32,1); }
-#trash .face { position:absolute; inset:0; border-radius:7px; overflow:hidden;
-  background: #2c2e30 url("img/trash.png") center / 100% 100% no-repeat;
-  filter: brightness(1.26) contrast(1.03) saturate(.92); }
-#trash:hover .face { filter: brightness(1.38) contrast(1.04); }
+#trash .face { position:absolute; inset:0;
+  background: transparent url("img/trash.png?v=2") center / 100% 100% no-repeat;
+  filter: brightness(1.40); }   /* +۴۰٪ روشنایی به درخواستِ کاربر */
 #trash:active { transform: scale(.93); }
 #trash.arm .face { box-shadow: inset 0 0 0 99px rgba(196,42,32,.55); }
 
