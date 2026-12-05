@@ -5,7 +5,7 @@
     try { if (w.__ghRpc) w.__ghRpc("log", ["RC_ERR " + m + " @" + l]); } catch (e) {}
   };
 
-  var MAX = 30;
+  var MAX = 200;
   var hist = [];                     /* [{t, ts}] — تازه‌ترین اول */
   var lastSeq = -1, paused = 0;
 
@@ -159,7 +159,8 @@
     var wins = $("wins"), e = $("empty");
     var rows = (w.RC.cfg.rows || 4);
     $("cnt").textContent = fa(hist.length);
-    var shown = ordered().slice(0, rows);
+    var shown = ordered();                 /* همهٔ موارد رندر می‌شوند و لیست اسکرول می‌خورد؛
+                                              «تعداد ردیف» فقط ارتفاعِ پنجره را تعیین می‌کند */
     fitHeight(rows);
     if (!shown.length) { wins.innerHTML = ""; e.style.display = "flex"; return; }
     e.style.display = "none";
