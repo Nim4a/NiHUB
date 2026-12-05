@@ -125,8 +125,10 @@
     for (var i = 0; i < shown.length; i++) {
       var t = String(shown[i].t || "");
       var ix = (i + 1 < 10 ? "0" : "") + (i + 1);
-      html += '<div class="it' + (shown[i].pin ? " on" : "") + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
+      var isImg = !!shown[i].img;
+      html += '<div class="it' + (shown[i].pin ? " on" : "") + (isImg ? " img" : "") + '" data-i="' + i + '" data-nodrag title="' + esc(t).slice(0, 240) + '">' +
         '<b class="ix">' + fa(ix) + '</b>' +
+        (isImg ? '<img class="th" alt="" src="' + String(shown[i].th || "") + '">' : '') +
         '<span class="tx">' + esc(t.replace(/\s+/g, " ")) + '</span>' +
         '<button class="pn' + (shown[i].pin ? " on" : "") + '" data-pin="' + i + '" data-nodrag title="' +
           (shown[i].pin ? "برداشتن پین" : "پین به بالا") + '">' + (shown[i].pin ? PIN_ON : PIN) + '</button>' +
@@ -138,7 +140,7 @@
 
   function copyAt(i) {
     var it = ordered()[i]; if (!it) return;
-    if (rpc("clip.set", [it.t])) {
+    if (rpc(it.img ? "clip.setimg" : "clip.set", [it.img || it.t])) {
       paused = 1;
       lastSeq = rpc("clip.seq") || lastSeq;
       var el = document.querySelector('.it[data-i="' + i + '"]');
@@ -148,6 +150,7 @@
   function removeAt(i) {
     var arr = ordered(), it = arr[i]; if (!it) return;
     var k = hist.indexOf(it); if (k >= 0) hist.splice(k, 1);
+    if (it.img) rpc("clip.rmimg", [it.img]);
     save(); render();
   }
   function pinAt(i) {
@@ -177,6 +180,84 @@
     save(); render();
   }
 
+  /* ── عکس‌های کلیپ‌بورد (غیرمتنی) ─────────────────────────────────────── */
+  var IMG_MAX = 1600, IMG_KEEP = 50;
+  function imgOn() { return String(sget("img", "1")) !== "0"; }
+
+  function dibToCanvas(b64, w, h) {
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n), i;
+    for (i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    if (n < 40) return null;
+    var dv = new DataView(u8.buffer);
+    var biSize = dv.getUint32(0, true);
+    var bw = dv.getInt32(4, true), bh = dv.getInt32(8, true);
+    var bits = dv.getUint16(14, true), comp = dv.getUint32(16, true);
+    var clr = dv.getUint32(32, true);
+    var W = w || Math.abs(bw), H = h || Math.abs(bh);
+    if (!W || !H || (bits !== 32 && bits !== 24)) return null;
+    var off = biSize;
+    if (comp === 3 && biSize === 40) off += 12;
+    if (clr) off += clr * 4;
+    var stride = (((W * bits / 8) + 3) >> 2) << 2;
+    if (off + stride * H > n + 4) return null;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d"), imgd = ctx.createImageData(W, H), d = imgd.data;
+    var px = bits === 32 ? 4 : 3;
+    for (var y = 0; y < H; y++) {
+      var sy = bh < 0 ? y : (H - 1 - y), row = off + sy * stride;
+      for (var x = 0; x < W; x++) {
+        var p = row + x * px, q = (y * W + x) * 4;
+        d[q] = u8[p + 2]; d[q + 1] = u8[p + 1]; d[q + 2] = u8[p];
+        d[q + 3] = px === 4 ? u8[p + 3] : 255;
+      }
+    }
+    ctx.putImageData(imgd, 0, 0);
+    return cv;
+  }
+
+  function imgSave(src, W0, H0) {
+    var sc = Math.min(1, IMG_MAX / Math.max(W0, H0));
+    var W = Math.max(1, Math.round(W0 * sc)), H = Math.max(1, Math.round(H0 * sc));
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    cv.getContext("2d").drawImage(src, 0, 0, W, H);
+    var t = document.createElement("canvas");
+    t.width = 40; t.height = Math.max(1, Math.round(40 * H / Math.max(1, W)));
+    t.getContext("2d").drawImage(cv, 0, 0, t.width, t.height);
+    var thumb = t.toDataURL("image/jpeg", 0.5);
+    var full = cv.toDataURL("image/png").split(",")[1];
+    var name = "i_" + Date.now() + ".png";
+    if (!rpc("clip.savepng", [name, full])) return;
+    imgAdd({ t: "تصویر " + W0 + "×" + H0, ts: Date.now(), pin: 0, img: name, th: thumb, iw: W0, ih: H0 });
+  }
+
+  function imgAdd(it) {
+    var i;
+    for (i = 0; i < hist.length; i++) if (hist[i].img && hist[i].th === it.th) return;
+    hist.unshift(it);
+    var imgs = [];
+    for (i = 0; i < hist.length; i++) if (hist[i].img) imgs.push(hist[i]);
+    while (imgs.length > IMG_KEEP) {
+      var old = imgs.pop(), p = hist.indexOf(old);
+      if (p >= 0) hist.splice(p, 1);
+      rpc("clip.rmimg", [old.img]);
+    }
+    save(); render();
+  }
+
+  function imgTick() {
+    if (!imgOn()) return;
+    var r = rpc("clip.img", []);
+    if (!r || !r.data) return;
+    if (r.kind === "png") {
+      var im = new Image();
+      im.onload = function () { imgSave(im, im.naturalWidth, im.naturalHeight); };
+      im.src = "data:image/png;base64," + r.data;
+      return;
+    }
+    var cv = dibToCanvas(r.data, r.w, r.h);
+    if (cv) imgSave(cv, r.w || cv.width, r.h || cv.height);
+  }
+
   function tickClip() {
     var seq = rpc("clip.seq");
     if (seq == null) return;
@@ -185,7 +266,8 @@
     lastSeq = seq;
     if (paused) { paused = 0; return; }
     var txt = rpc("clip.get");
-    if (txt) add(txt);
+    if (txt) { add(txt); return; }
+    imgTick();
   }
 
   var lastCfg = "";

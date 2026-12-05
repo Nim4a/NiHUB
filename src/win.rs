@@ -611,7 +611,7 @@ pub fn clip_image() -> Option<(String, String, u32, u32)> {
     }
 }
 
-/// نگه‌داشتنِ ۵۰ تازه و سقفِ ۱۵۰ مگابایت؛ بقیه خودکار پاک می‌شوند.
+/// نگه‌داشتنِ ۲۰۰ فایلِ تازه و سقفِ ۲۰۰ مگابایت (سه گجتِ کلیپ‌بورد × ۵۰)؛ بقیه خودکار پاک می‌شوند.
 fn clip_prune() {
     let dir = clip_dir();
     let mut items: Vec<(u64, u64, std::path::PathBuf)> = Vec::new();
@@ -637,7 +637,7 @@ fn clip_prune() {
     let mut total: u64 = 0;
     for (i, (_t, sz, p)) in items.iter().enumerate() {
         total += *sz;
-        if i >= 50 || total > 150 * 1024 * 1024 {
+        if i >= 200 || total > 200 * 1024 * 1024 {
             let _ = std::fs::remove_file(p);
         }
     }

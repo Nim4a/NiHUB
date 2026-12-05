@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>کلیپ‌بورد</title>
+<link rel="stylesheet" href="gadget.css">
+<script src="cfg.js"></script>
+<script src="gadget.js"></script>
+</head>
+<body onload="init()">
+  <div id="card">
+    <div id="hd">
+      <span class="dot"></span>
+      <span id="ttl">کلیپ‌بورد</span>
+      <span id="cnt">۰</span>
+      <button id="clr" title="پاک کردن همهٔ تاریخچه — پین‌ها می‌مانند">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+    </div>
+    <div id="list"></div>
+    <div id="empty">
+      <div class="et">تاریخچه خالی است</div>
+      <div class="es">هر متنی را کپی کن تا اینجا بیاید</div>
+    </div>
+    <div id="toast"></div>
+
+    <div id="setP" data-nodrag>
+      <div class="spHd"><button id="spBack" title="بازگشت">›</button><span>تنظیمات</span></div>
+      <div class="spBody">
+        <div class="spPrev">
+          <div class="pr1"><span class="pd"></span><b>پیش‌نمایش</b><span class="pc">۵</span></div>
+          <div class="pr2">متن نمونه برای دیدن رنگ‌ها</div>
+        </div>
+        <div class="spCap">رنگ <b id="accN"></b></div>
+        <div id="spAcc" class="spAcc"></div>
+        <div class="spCap">پس&zwnj;زمینه <b id="bgN"></b></div>
+        <div id="spBg" class="spBg"></div>
+      </div>
+      <div class="spRow" data-nodrag>
+        <button id="spSize" data-nodrag title="اسلایدر اندازه در پنجرهٔ تنظیمات">اندازه با اسلایدر…</button>
+      </div>
+      <div id="spDone">رنگ اعمال شد</div>
+    </div>
+  </div>
+</body>
+</html>
