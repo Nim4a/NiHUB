@@ -160,30 +160,36 @@ function saveSettings() {
 
 function applySkin() {
   var d = DIM[cfg.size];
-  var bg = "images/bg_" + cfg.theme + "_" + cfg.size + "_" + cfg.radius + ".png";
+  /* ── کارتِ تم + لایهٔ بافت روی آن ─────────────────────────────────────
+     تم‌های grain/grainblack کارتِ خودشان را از PNGِ تمِ «black» می‌گیرند
+     (پس گوشه‌های گرد و گرادیانِ کارت سرِ جایشان است) و بافت فقط یک لایهٔ
+     رویی است — همان «ترکیبِ اولیه». هیچ‌وقت جای PNG را نمی‌گیرد. */
+  var base = (cfg.theme === "grain" || cfg.theme === "grainblack") ? "black" : cfg.theme;
+  var bg = "images/bg_" + base + "_" + cfg.size + "_" + cfg.radius + ".png";
 
   document.documentElement.style.width = d.w + "px";
   document.documentElement.style.height = d.h + "px";
   document.body.style.width = d.w + "px";
   document.body.style.height = d.h + "px";
-  var grain = (cfg.theme === "grain" || cfg.theme === "grainblack");
-  if (grain) {
-    /* بافتِ دانهای: همان پترنِ ستینگ‌ها، بدونِ PNGِ ازپیش‌رندرشده */
-    document.body.style.backgroundImage = "url(images/pattern.png)";
-    document.body.style.backgroundRepeat = "repeat";
-    document.body.style.backgroundSize = (cfg.theme === "grainblack" ? "640px auto" : "480px auto");
-    document.body.style.backgroundColor = (cfg.theme === "grainblack" ? "#0d1016" : "#151b24");
-    document.body.style.borderRadius = (cfg.radius | 0) + "px";
-    document.body.style.overflow = "hidden";
-    document.body.style.boxShadow = (cfg.theme === "grainblack" ? "0 2px 6px rgba(0,0,0,.45)" : "0 1px 4px rgba(0,0,0,.3)");
-  } else {
-    document.body.style.backgroundImage = "url(" + bg + ")";
-    document.body.style.backgroundRepeat = "no-repeat";
-    document.body.style.backgroundSize = "";
-    document.body.style.backgroundColor = "";
-    document.body.style.borderRadius = "";
-    document.body.style.boxShadow = "";
+  document.body.style.backgroundImage = "url(" + bg + ")";
+  document.body.style.backgroundRepeat = "no-repeat";
+  document.body.style.backgroundColor = "";
+  document.body.style.boxShadow = "";
+
+  /* لایهٔ بافت */
+  var gl = document.getElementById("grain");
+  if (!gl) {
+    gl = document.createElement("div");
+    gl.id = "grain";
+    document.body.insertBefore(gl, document.body.firstChild);
   }
+  var on = (cfg.theme === "grain" || cfg.theme === "grainblack");
+  var blk = (cfg.theme === "grainblack");
+  gl.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:0;" +
+    "border-radius:" + (cfg.radius | 0) + "px;" +
+    "background:url(images/pattern.png) " + (blk ? "14px 6px" : "6px 3px") + " / " + (blk ? "640px auto" : "480px auto") + " repeat;" +
+    "opacity:" + (on ? (blk ? "0.92" : "0.6") : "0") + ";";
+
   /* پنجرهٔ هاب باید هم‌اندازهٔ همین پریست شود، وگرنه حاشیهٔ خالی/برش می‌ماند */
   try {
     var dpr0 = window.devicePixelRatio || 1;
