@@ -9,20 +9,15 @@ html, body {
 #dock { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; }
 
 /* نوارِ شیشه‌ای */
+/* نوار کاملاً شفاف است: فقط آیکون‌ها شناورند (به‌خواستِ کاربر) */
 #bar {
   position: absolute; left: 0; right: 0; bottom: 4px; height: 100%;
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(232,238,246,.09) 55%, rgba(255,255,255,.05));
-  box-shadow: 0 10px 26px rgba(0,0,0,.42);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-body.dark #bar {
-  background: linear-gradient(180deg, rgba(22,26,34,.72), rgba(12,15,20,.62));
-  border-color: rgba(255,255,255,.12);
-}
-body.solid #bar { backdrop-filter: none; -webkit-backdrop-filter: none;
-  background: linear-gradient(180deg, #2a3140, #1a1f29); border-color: rgba(255,255,255,.08); }
 
 /* جایگاه‌ها */
 #slots { direction: ltr; position: absolute; left: 0; right: 0; bottom: 4px; height: 100%;
@@ -34,10 +29,8 @@ body.solid #bar { backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 .tile {
   position: relative; border-radius: 23%; display: grid; place-items: center; overflow: hidden;
-  background: rgba(255,255,255,.16);
-  box-shadow: 0 2px 6px rgba(0,0,0,.30);
+  background: transparent; box-shadow: none;
   color: #f4f7fb; font-weight: 700;
-  transition: box-shadow 160ms cubic-bezier(.23,1,.32,1);
 }
 /* آیکونِ واقعیِ برنامه: خودش گوشه‌های گرد و شفافیت دارد ⇒ هیچ قاب/ماسک/سایهٔ داخلی */
 .tile.app { border-radius: 0; overflow: visible; background: transparent; box-shadow: none; }
@@ -46,8 +39,7 @@ body.solid #bar { backdrop-filter: none; -webkit-backdrop-filter: none;
 body.dark .tile { background: rgba(255,255,255,.10); }
 .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tile .em { line-height: 1; }
-.slot.hot .tile { box-shadow: 0 8px 20px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.42); }
-.slot.empty .tile { background: rgba(255,255,255,.08); color: rgba(255,255,255,.45); }
+.slot.empty .tile { background: transparent; color: rgba(255,255,255,.22); }
 
 /* برچسب */
 #tip {

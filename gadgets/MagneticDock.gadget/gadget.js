@@ -69,7 +69,8 @@
       } else {
         var tx = document.createElement("span");
         tx.className = "em";
-        tx.textContent = it ? (String(it.label || "?").trim().charAt(0) || "?") : "+";
+        var has = !!(it && it.target);
+        tx.textContent = has ? (String(it.label || "?").trim().charAt(0) || "?") : "+";
         tx.style.fontSize = Math.round(cfg.size * 0.42) + "px";
         t.appendChild(tx);
       }
