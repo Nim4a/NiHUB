@@ -1,11 +1,11 @@
 /* FlipClip — تختهٔ سِیج با حاشیهٔ خیلی نازک، دکمهٔ سه‌بعدیِ بیرون‌زده، پنلِ زیتونی و ردیف‌های کرم.
    قانون‌ها: حاشیهٔ سبز ۳px (پایین ۱۳px برای برند)، دکمه با perspective واقعاً سه‌بعدی. */
 * { box-sizing: border-box; }
-html { background:#c6c9b6; overflow: hidden; }
+html { background: transparent; overflow: hidden; }
 body { width:212px; height:172px; margin:0; padding:0; background:transparent; overflow:hidden;
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
 /* گاترِ راست/پایین: جای بیرون‌زدگیِ دکمه و گیره — بدونِ رنگ */
-#bgwrap, #board { position:absolute; left:0; top:0; right:9px; bottom:8px; border-radius:9px; }
+#bgwrap, #board { position:absolute; left:0; top:0; right:11px; bottom:7px; border-radius:9px; }
 #bgwrap { background:#c9ccb8; opacity:var(--alpha,1); pointer-events:none; }
 #board { border:0; outline:0;
   background: linear-gradient(170deg, #d3d6c4 0%, var(--body2,#c6c9b6) 45%, var(--body3,#b7bba5) 100%);
@@ -52,7 +52,7 @@ body { width:212px; height:172px; margin:0; padding:0; background:transparent; o
 /* ── دکمهٔ سه‌بعدی: استوانهٔ برنجیِ صاف با دیوارهٔ کناری و حلقهٔ فلزی، پرسپکتیوِ ملایم ──
    درسِ نسخهٔ قبل: چرخشِ زیاد + گرادیانِ کروی ⇒ «گویِ کجِ تار». اینجا رویه صاف است و
    عمق از دیوارهٔ عقب‌رفته و سایه می‌آید، نه از گرادیان. */
-#trash { position:absolute; right:1px; top:50%; width:26px; height:26px; margin-top:-13px;
+#trash { position:absolute; right:4px; top:50%; width:22px; height:22px; margin-top:-11px;
   border:0; padding:0; background:transparent; cursor:pointer; z-index:9;
   perspective: 150px; perspective-origin: 50% 45%;
   filter: drop-shadow(0 3px 3px rgba(18,14,8,.42));
@@ -60,17 +60,17 @@ body { width:212px; height:172px; margin:0; padding:0; background:transparent; o
 #trash .d3 { position:absolute; inset:0; transform-style:preserve-3d;
   transform: rotateX(8deg) rotateY(-12deg); transition: transform 150ms cubic-bezier(.23,1,.32,1); }
 /* دیوارهٔ استوانه: دیسکِ عقب‌رفته که لبهٔ ضخامت را می‌سازد */
-#trash .side { position:absolute; inset:0; border-radius:50%; transform: translateZ(-4px);
+#trash .side { position:absolute; inset:0; border-radius:7px; transform: translateZ(-4px);
   background: linear-gradient(180deg,#3d2f21 0%,#271c12 55%,#1b120b 100%); }
 /* رویه: برنزِ صاف با یک درخششِ کوچکِ بالا-چپ (نه گرادیانِ کروی) */
-#trash .face { position:absolute; inset:0; border-radius:50%; transform: translateZ(1.5px);
+#trash .face { position:absolute; inset:0; border-radius:7px; transform: translateZ(1.5px);
   display:grid; place-items:center; color:#f8f4ea;
   background:
     radial-gradient(42% 36% at 34% 26%, rgba(255,241,216,.50), rgba(255,241,216,0) 72%),
     linear-gradient(158deg, #8e7350 0%, #74593b 42%, #543f29 78%, #42311f 100%);
   box-shadow: inset 0 0 0 1px rgba(255,238,214,.30), inset 0 -2px 3px rgba(0,0,0,.45), inset 0 2px 2px rgba(255,242,218,.22); }
 /* حلقهٔ فلزیِ لبه: روشنِ بالا-چپ، تیره‌ی پایین-راست */
-#trash .rim { position:absolute; inset:-0.5px; border-radius:50%; transform: translateZ(2px);
+#trash .rim { position:absolute; inset:-0.5px; border-radius:7.5px; transform: translateZ(2px);
   border:1.2px solid rgba(255,240,220,.34);
   border-top-color: rgba(255,246,232,.62); border-left-color: rgba(255,246,232,.5);
   border-bottom-color: rgba(0,0,0,.42); border-right-color: rgba(0,0,0,.32); }
