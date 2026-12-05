@@ -1,0 +1,182 @@
+/* SoundDeck gadget styles.
+   The Sidebar host is a legacy IE document: no flexbox, no rgba(), no border-radius.
+   Panels are pre-rendered PNGs; rounding/accent therefore comes from images. */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 312px;
+  height: 108px;
+  overflow: hidden;
+  background: transparent;
+  -ms-user-select: none;
+  cursor: default;
+}
+
+#root {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 312px;
+  height: 108px;
+}
+
+#top {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  width: 284px;
+  height: 46px;
+}
+
+#devIconWrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 42px;
+  height: 42px;
+}
+
+#devIcon {
+  width: 42px;
+  height: 42px;
+  border: 0;
+}
+
+#names {
+  position: absolute;
+  left: 52px;
+  top: 1px;
+  width: 168px;
+  height: 42px;
+  overflow: hidden;
+}
+
+#devName {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 168px;
+  height: 22px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+  color: #E6EDF7;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#devSub {
+  position: absolute;
+  left: 0;
+  top: 23px;
+  width: 168px;
+  height: 17px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #8FA3BE;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.btn {
+  position: absolute;
+  top: 7px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#micBtn { left: 194px; }
+#muteBtn { left: 228px; }
+
+#bottom {
+  position: absolute;
+  left: 14px;
+  top: 70px;
+  width: 284px;
+  height: 22px;
+}
+
+#bar {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 232px;
+  height: 9px;
+  background-image: url(images/track.png);
+  background-repeat: no-repeat;
+  cursor: pointer;
+  overflow: visible;
+}
+
+#barFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 9px;
+  background-image: url(images/fill_white.png);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+#knob {
+  position: absolute;
+  left: 0;
+  top: -5px;
+  width: 18px;
+  height: 18px;
+  background-image: url(images/knob_white.png);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+#pct {
+  position: absolute;
+  left: 242px;
+  top: 0;
+  width: 42px;
+  height: 22px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 21px;
+  color: #C6D3E6;
+  text-align: right;
+}
+
+/* click feedback on the buttons */
+.btnPressed { filter: alpha(opacity=55); }
+#barDragging { cursor: move; }
+
+/* ---- light theme overrides (JS toggles .light on <body>) ---- */
+body.light #devName { color: #16202E; }
+body.light #devSub  { color: #5A6B85; }
+body.light #pct     { color: #3C4A61; }
+
+/* smoothbar: حرکتِ نرمِ نوار بین دو مقدار (چرخ/تغییرِ بیرونی). هنگام کشیدن
+   خاموش است تا نوار دقیقاً زیر موس بماند و «لگ» حس نشود. */
+#barFill, #knob {
+  transition: width 130ms cubic-bezier(.23,1,.32,1), left 130ms cubic-bezier(.23,1,.32,1);
+}
+.barDragging #barFill, .barDragging #knob { transition: none; }
+
+/* ── بافتِ پس‌زمینهٔ خودِ ویجت (همان پترنِ ستینگ‌ها) ────────────────── */
+html, body { background: transparent; }
+#root {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d1016 url("images/pattern.png") 0 0 / 640px auto repeat;
+  box-shadow: 0 2px 6px rgba(0,0,0,.45);
+}
+#devName { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.8); }
+#devSub  { text-shadow: 0 1px 3px rgba(0,0,0,.95); }
+#pct     { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 7px rgba(0,0,0,.75); }
+body.light #devName, body.light #devSub, body.light #pct { text-shadow: 0 1px 2px rgba(255,255,255,.75); }
+#bar { box-shadow: 0 1px 3px rgba(0,0,0,.6); }

@@ -53,3 +53,13 @@ html, body {
    می‌کنیم تا ردیف در جریان عادی جا بگیرد و پنجره هم به آن اندازه بلند شود. */
 body { height: auto; min-height: 210px; overflow: visible; }
 #sBox { height: auto; }
+
+/* ── پس‌زمینهٔ خودِ دیالوگ (پترنِ ستینگ‌های هاب) ─────────────────── */
+html { background: #0d1016; }
+body {
+  background: #0d1016 url("images/pattern.png") 0 0 / 480px auto repeat;
+  border-radius: 10px;
+}
+#sBox { border-radius: 10px; background: rgba(8,11,16,.55); padding: 6px; width: 284px; height: auto; }
+.sLab { color: #d6e6f2; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+.sSel { border-radius: 5px; }

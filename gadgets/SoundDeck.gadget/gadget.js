@@ -166,8 +166,23 @@ function applySkin() {
   document.documentElement.style.height = d.h + "px";
   document.body.style.width = d.w + "px";
   document.body.style.height = d.h + "px";
-  document.body.style.backgroundImage = "url(" + bg + ")";
-  document.body.style.backgroundRepeat = "no-repeat";
+  if (cfg.theme === "grain") {
+    /* بافتِ دانهای: همان پترنِ ستینگ‌ها، بدونِ PNGِ ازپیش‌رندرشده */
+    document.body.style.backgroundImage = "url(images/pattern.png)";
+    document.body.style.backgroundRepeat = "repeat";
+    document.body.style.backgroundSize = "480px auto";
+  } else {
+    document.body.style.backgroundImage = "url(" + bg + ")";
+    document.body.style.backgroundRepeat = "no-repeat";
+    document.body.style.backgroundSize = "";
+  }
+  /* پنجرهٔ هاب باید هم‌اندازهٔ همین پریست شود، وگرنه حاشیهٔ خالی/برش می‌ماند */
+  try {
+    var dpr0 = window.devicePixelRatio || 1;
+    if (window.__ghRpc) {
+      window.__ghRpc("win.size", [Math.round(d.w * dpr0), Math.round(d.h * dpr0)]);
+    }
+  } catch (e) {}
 
   var isLight = (cfg.theme === "light");
   document.body.className = isLight ? "light" : "";
@@ -305,7 +320,10 @@ function render() {
   }
 
   var vol = dev.vol < 0 ? 0 : dev.vol;
-  name.innerHTML = shorten(dev.name, Math.floor(nameW / 6.4));
+  /* سه‌نقطه را مرورگر بگذارد (text-overflow)، نه تخمینِ تعدادِ کاراکتر:
+     تخمینِ ۶٫۴px با فونتِ ۱۵pxِ بولد کم می‌آمد و نام زیر دکمهٔ میکروفن می‌رفت. */
+  name.textContent = dev.name;
+  name.title = dev.name;
   var count = state.devices.length;
   sub.innerHTML = dev.pinned ? "pinned · " + count + " device" + (count > 1 ? "s" : "")
                              : count + " device" + (count > 1 ? "s" : "") + " · click to switch";
