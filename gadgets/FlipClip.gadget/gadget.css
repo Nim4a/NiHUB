@@ -49,28 +49,18 @@ body { width:212px; height:172px; margin:0; padding:0; background:transparent; o
 .brand i { font-style:italic; color:#81856e; }
 .brand b { color:#d9822b; font-weight:700; }
 
-/* ── دکمهٔ فلزیِ سه‌بعدی، آیکونِ حکاکی‌شده (Skeuomorphism: گرادیانِ ۱۰ایستگاهی، ۶ لایه سایه،
-   براشِ فلزی، درخششِ خرطومی، سایهٔ تماس؛ حجاری = لبِ روشنِ پایین + دیوارهٔ تیرهٔ بالا). ── */
+/* ── دکمهٔ سطلِ آشغال: فقط تصویرِ فلزیِ کاربر، بدونِ هیچ افکتِ دوروبر
+   (سایهٔ تماس، حلقهٔ لبه و دیوارهٔ سه‌بعدی حذف شدند). حالاتِ تعامل باقی است. ── */
 #trash { position:absolute; right:12.5px; top:50%; width:17.6px; height:17.6px; margin-top:-5.3px;
   border:0; padding:0; background:transparent; cursor:pointer; z-index:9;
-  perspective: 170px; perspective-origin: 50% 42%;
   transition: transform 150ms cubic-bezier(.23,1,.32,1); }
-#trash .cast { position:absolute; left:-1.5px; right:-1.5px; bottom:-4px; height:7px; border-radius:50%;
-  background: radial-gradient(50% 60% at 50% 40%, rgba(20,14,6,.45), rgba(20,14,6,0) 72%); filter: blur(1.1px); z-index:0; }
-#trash .d3 { position:absolute; inset:0; transform-style:preserve-3d;
-  transform: rotateX(8deg) rotateY(-12deg); transition: transform 150ms cubic-bezier(.23,1,.32,1); }
-/* دیوارهٔ ضخامت (استوانهٔ عقب‌رفته) */
-#trash .side { position:absolute; inset:0; border-radius:7px; transform: translateZ(-4px);
-  background: linear-gradient(180deg,#7c8288 0%,#4c5155 55%,#25292c 100%); }
-/* رویهٔ فلزی: براش + گرادیانِ ۱۰ایستگاهی + بِوِلِ ۶لایه */
-#trash .face { position:absolute; inset:0; border-radius:7px; transform: translateZ(1.6px);
-  overflow:hidden; background: #2c2e30 url("img/trash.png") center / 100% 100% no-repeat;
-  box-shadow:
-    inset 0 1.2px 0 rgba(255,255,255,.60),
-    inset 0 -2px 2.5px rgba(0,0,0,.62),
-    inset 1.2px 0 1.5px rgba(255,255,255,.28),
-    inset -1.2px 0 1.5px rgba(0,0,0,.52);
+#trash .face { position:absolute; inset:0; border-radius:7px; overflow:hidden;
+  background: #2c2e30 url("img/trash.png") center / 100% 100% no-repeat;
   filter: brightness(1.26) contrast(1.03) saturate(.92); }
+#trash:hover .face { filter: brightness(1.38) contrast(1.04); }
+#trash:active { transform: scale(.93); }
+#trash.arm .face { box-shadow: inset 0 0 0 99px rgba(196,42,32,.55); }
+
 /* گیرهٔ فلزیِ پایین که کمی بیرون می‌زند */
 #clip { position:absolute; left:50%; bottom:2px; width:70px; height:14px; margin-left:-35px; border-radius:3px 3px 5px 5px; z-index:5;
   background: linear-gradient(180deg,#d7dbd5 0%,#a9b0ad 42%,#7d8481 60%,#c3c9c5 100%); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
