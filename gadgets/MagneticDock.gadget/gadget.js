@@ -41,7 +41,7 @@
     var dock = $("dock"), bar = $("bar"), slots = $("slots");
     dock.style.width = g.w + "px"; dock.style.height = g.h + "px";
     bar.style.height = g.barH + "px";
-    slots.style.height = g.h + "px";
+    slots.style.height = g.barH + "px";   /* وسط‌چین داخلِ خودِ نوار، نه کلِ پنجره */
     slots.style.gap = g.gap + "px";
     slots.innerHTML = "";
     slotEls = []; cur = []; tgt = []; centres = [];
@@ -49,11 +49,13 @@
       var it = items[i] || null;
       var s = document.createElement("div");
       s.className = "slot" + (it && it.target ? "" : " empty");
+      s.setAttribute("data-nodrag", "1");   /* وگرنه هندلرِ کشیدنِ میزبان کلیک را می‌خورد */
       s.setAttribute("data-i", i);
       var t = document.createElement("div");
-      t.className = "tile";
+      t.className = "tile" + (it && it.icon ? " app" : "");
       t.style.width = g.size0 + "px";
       if (it && it.icon) {
+        t.setAttribute("data-nodrag", "1");
         var im = document.createElement("img");
         im.src = "icons/" + it.icon;
         im.alt = it.label || "";

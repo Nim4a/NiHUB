@@ -99,13 +99,10 @@
     var name = "ic_" + idx + "_" + (new Date().getTime() % 1000000) + ".png";
     var out = base + "\\icons\\" + name;
     var t = it.target.replace(/'/g, "''");
-    /* آیکونِ ۳۲pxِ ویندوز با درون‌یابیِ نرم به ۱۲۸px بزرگ می‌شود تا در کاشیِ ۵۶px تار نباشد */
-    var cmd = 'powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing; ' +
-      '$i=[System.Drawing.Icon]::ExtractAssociatedIcon(\'' + t + '\'); if($i){' +
-      '$b=$i.ToBitmap(); $g2=New-Object System.Drawing.Bitmap 128,128; ' +
-      '$gr=[System.Drawing.Graphics]::FromImage($g2); $gr.InterpolationMode=\'HighQualityBicubic\'; ' +
-      '$gr.DrawImage($b,0,0,128,128); $gr.Dispose(); ' +
-      '$g2.Save(\'' + out + '\',[System.Drawing.Imaging.ImageFormat]::Png)}"';
+    /* آیکونِ ۲۵۶px از ImageListِ شِل با اسکریپتِ کنارِ گجت (باکیفیت، بدونِ تاری) */
+    var script = base + "\\icons.ps1";
+    var cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '" "' +
+      it.target + '" "' + out + '"';
     rpc("shell.run", [cmd, 1, 1]);
     it.icon = name;
     save();
