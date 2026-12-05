@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <title>کلیپ‌بورد ورقی</title>
-<link rel="stylesheet" href="gadget.css?v=20">
-<script src="cfg.js?v=20"></script>
-<script src="gadget.js?v=20"></script>
+<link rel="stylesheet" href="gadget.css?v=24">
+<script src="cfg.js?v=24"></script>
+<script src="gadget.js?v=24"></script>
 </head>
 <body onload="init()">
   <div id="bgwrap"></div>
@@ -21,19 +21,33 @@
       </div>
       <div class="brand"><i>flip</i> <b>clip</b></div>
     </div>
-    <!-- دکمهٔ سه‌بعدیِ سطلِ آشغال: استوانهٔ برنجی با پرسپکتیوِ ملایم، بیرون‌زده از حاشیه -->
+    <!-- دکمهٔ فلزیِ سه‌بعدی با آیکونِ حکاکی‌شده (سه لایه: لبِ روشنِ پایین، دیوارهٔ تیرهٔ بالا، کفِ شیار) -->
     <button id="trash" data-nodrag title="پاک کردن تاریخچه (دو مرحله‌ای)">
       <span class="d3">
         <span class="side"></span>
         <span class="face">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f8f4ea" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 7h14"/><path d="M10 4.6h4"/>
-            <path d="M6.6 7l1 12.3a1.6 1.6 0 0 0 1.6 1.5h5.6a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/>
-            <path d="M10.4 11v6M13.6 11v6"/>
-          </svg>
+          <span class="sheen"></span>
+          <span class="eng">
+            <i class="lo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 7h14"/><path d="M10 4.6h4"/>
+              <path d="M6.6 7l1 12.3a1.6 1.6 0 0 0 1.6 1.5h5.6a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/>
+              <path d="M10.4 11v6M13.6 11v6"/>
+            </svg></i>
+            <i class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 7h14"/><path d="M10 4.6h4"/>
+              <path d="M6.6 7l1 12.3a1.6 1.6 0 0 0 1.6 1.5h5.6a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/>
+              <path d="M10.4 11v6M13.6 11v6"/>
+            </svg></i>
+            <i class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 7h14"/><path d="M10 4.6h4"/>
+              <path d="M6.6 7l1 12.3a1.6 1.6 0 0 0 1.6 1.5h5.6a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/>
+              <path d="M10.4 11v6M13.6 11v6"/>
+            </svg></i>
+          </span>
         </span>
         <span class="rim"></span>
       </span>
+      <span class="cast"></span>
     </button>
     <div id="clip"></div>
   </div>
