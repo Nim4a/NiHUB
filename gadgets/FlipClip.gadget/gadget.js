@@ -96,8 +96,11 @@
     r.setProperty("--pan2", b.pan2 || (dark ? "#2f342f" : "#93a288"));
     r.setProperty("--pan3", b.pan3 || (dark ? "#272b27" : "#829174"));
     /* ردیف‌ها از رنگِ انتخابیِ کاربر ساخته می‌شوند تا تغییرِ پس‌زمینه همه‌جا دیده شود */
-    r.setProperty("--cardT", dark ? shade(b.c, .10) : shade(b.c, .34));
-    r.setProperty("--cardB", dark ? shade(b.c2, .06) : shade(b.c2, .16));
+    /* دو نیمهٔ کارت تقریباً هم‌رنگ (تفاوتِ کم) تا شبیهِ جدول نشود */
+    r.setProperty("--cardT",  dark ? shade(b.c,  .10) : shade(b.c, .34));
+    r.setProperty("--cardT2", dark ? shade(b.c,  .08) : shade(b.c, .30));
+    r.setProperty("--cardB",  dark ? shade(b.c2, .07) : shade(b.c, .28));
+    r.setProperty("--cardB2", dark ? shade(b.c2, .05) : shade(b.c, .25));
     r.setProperty("--ink", dark ? "#f0efe9" : "#23231f");
     r.setProperty("--acc", p.acc);
     r.setProperty("--accFaint", hex2rgbA(p.acc, .38));

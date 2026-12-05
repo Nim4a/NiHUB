@@ -22,19 +22,29 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
 #cnt { font-family:Consolas,monospace; font-size:8.5px; font-weight:700; color:#f4f6ee; opacity:.92; }
 #ttl { font-size:9.5px; font-weight:700; color:#f4f6ee; text-shadow:0 1px 1px rgba(0,0,0,.25); }
 .dot { width:5px; height:5px; border-radius:50%; background:#e0902e; box-shadow:0 0 4px rgba(224,144,46,.55); }
-#wins { position:absolute; left:2px; right:2px; top:19px; bottom:2px; box-shadow: inset 0 1.5px 0 var(--acc,#e0902e); display:flex; flex-direction:column;
-  justify-content:flex-start; overflow-y:auto; scrollbar-width:none; background:#e9e4d1; }
+#wins { position:absolute; left:3px; right:3px; top:19px; bottom:3px; display:flex; flex-direction:column; gap:2px;
+  justify-content:flex-start; overflow-y:auto; scrollbar-width:none; background:transparent; padding:1px 0 2px; }
 #wins::-webkit-scrollbar { width:0; height:0; }
+/* کارتِ ورقی: مثلِ ورقِ ساعت — درآمدگیِ نرم، لولای نازک، دو نیمهٔ تقریباً هم‌رنگ */
 .row { position:relative; flex:0 0 22px; height:22px; display:flex; align-items:center; cursor:pointer;
-  background: linear-gradient(180deg, var(--cardT,#f7f1de) 0 48.5%, rgba(146,134,106,.22) 48.5% 51.5%, var(--cardB,#f1ead5) 51.5% 100%);
-  border-bottom:1px solid rgba(120,112,88,.22);
-  transition: transform 130ms var(--ease,cubic-bezier(.23,1,.32,1)); }
-.row:hover { box-shadow: inset 2.5px 0 0 var(--acc,#e0902e); background: linear-gradient(180deg,#fff9e8 0 48.5%, rgba(146,134,106,.25) 48.5% 51.5%, #f8f2de 51.5% 100%); }
+  border-radius:4px; overflow:hidden;
+  background: linear-gradient(180deg,
+    var(--cardT,#faf6ef) 0%, var(--cardT2,#f7f2e9) 48.5%,
+    var(--cardB,#f5f0e6) 51.5%, var(--cardB2,#f1ece1) 100%);
+  box-shadow: 0 1px 1.5px rgba(40,32,18,.13), 0 0 0 .5px rgba(60,52,34,.10),
+              inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.05);
+  transition: transform 130ms var(--ease,cubic-bezier(.23,1,.32,1)), box-shadow 130ms ease; }
+/* لولای ملایم (بدونِ خطِ پررنگِ قبلی) */
+.row::after { content:""; position:absolute; left:3px; right:3px; top:50%; height:1px; pointer-events:none;
+  background: rgba(92,86,66,.13); box-shadow: 0 .5px 0 rgba(255,255,255,.32); }
+.row:hover { transform: translateY(-.5px);
+  box-shadow: 0 2.5px 4px rgba(40,32,18,.20), 0 0 0 .5px rgba(60,52,34,.12),
+              inset 0 1px 0 rgba(255,255,255,.6); }
 .row:active { transform: scale(.995); }
 .tx { flex:1; min-width:0; padding:0 5px; font-size:9.5px; line-height:1.15; color:var(--ink,#2b2a22);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:rtl; }
 .nm { flex:none; order:-1; width:20px; align-self:stretch; display:grid; place-items:center;
-  border-left:1px solid rgba(120,112,88,.28); }
+  border-left:1px solid rgba(120,112,88,.18); }
 .ix { font-family:Consolas,monospace; font-size:8.5px; font-weight:700; color:var(--acc,#4a4736);
   text-shadow:0 1px 0 rgba(255,255,255,.45); opacity:.95; }
 .pin, .rm { flex:none; width:13px; height:13px; margin-left:2px; padding:0; border:0; border-radius:3px;
