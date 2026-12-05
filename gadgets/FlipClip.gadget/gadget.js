@@ -99,7 +99,7 @@
       if (w.__ghRpc && (h !== lastWinH || Math.abs(cur - h) > 2)) {
         lastWinH = h;
         var dpr = window.devicePixelRatio || 1;
-        w.__ghRpc("win.size", [Math.round(212 * dpr), Math.round(h * dpr)]);
+        w.__ghRpc("win.size", [Math.round(148 * dpr), Math.round(h * dpr)]);
       }
     } catch (e) {}
     return h;

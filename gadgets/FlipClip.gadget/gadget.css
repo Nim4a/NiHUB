@@ -2,7 +2,7 @@
    قانون‌ها: حاشیهٔ سبز ۳px (پایین ۱۳px برای برند)، دکمه با perspective واقعاً سه‌بعدی. */
 * { box-sizing: border-box; }
 html { background: transparent; overflow: hidden; }
-body { width:212px; height:172px; margin:0; padding:0; background:transparent; overflow:hidden;
+body { width:148px; height:172px; margin:0; padding:0; background:transparent; overflow:hidden;
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
 /* گاترِ راست/پایین: جای بیرون‌زدگیِ دکمه و گیره — بدونِ رنگ */
 #bgwrap, #board { position:absolute; left:0; top:0; right:16px; bottom:7px; border-radius:9px; }
@@ -62,7 +62,7 @@ body { width:212px; height:172px; margin:0; padding:0; background:transparent; o
 #trash.arm .face { box-shadow: inset 0 0 0 99px rgba(196,42,32,.55); }
 
 /* گیرهٔ فلزیِ پایین که کمی بیرون می‌زند */
-#clip { position:absolute; left:50%; bottom:2px; width:70px; height:14px; margin-left:-35px; border-radius:3px 3px 5px 5px; z-index:5;
+#clip { position:absolute; left:50%; bottom:2px; width:50px; height:13px; margin-left:-25px; border-radius:3px 3px 5px 5px; z-index:5;
   background: linear-gradient(180deg,#d7dbd5 0%,#a9b0ad 42%,#7d8481 60%,#c3c9c5 100%); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
 .flipA { animation: flapUp 280ms cubic-bezier(.23,1,.32,1); transform-origin:50% 50%; }
 @keyframes flapUp { 0% { transform: rotateX(90deg); filter:brightness(.55); } 100% { transform: rotateX(0); filter:brightness(1); } }
