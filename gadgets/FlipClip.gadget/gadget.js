@@ -59,6 +59,18 @@
     return "rgba(" + r + "," + g + "," + b + "," + a + ")";
   }
 
+  function shade(h, amt) {                        /* روشن/تیره‌کردنِ سادهٔ هگز */
+    var s = String(h || "").replace("#", "");
+    if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    function c2(i) {
+      var v = parseInt(s.substr(i,2),16)||0;
+      v = amt >= 0 ? v + (255-v)*amt : v*(1+amt);
+      return Math.max(0, Math.min(255, Math.round(v)));
+    }
+    function hx(v){ return ("0"+v.toString(16)).slice(-2); }
+    return "#" + hx(c2(0)) + hx(c2(2)) + hx(c2(4));
+  }
+
   function hex2rgba(h, a) {                      /* #rrggbb + آلفا ⇒ rgba() */
     var s = String(h || "").replace("#", "");
     if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
@@ -83,8 +95,9 @@
     r.setProperty("--pan1", b.pan1 || (dark ? "#3a3f3a" : "#a6b39b"));
     r.setProperty("--pan2", b.pan2 || (dark ? "#2f342f" : "#93a288"));
     r.setProperty("--pan3", b.pan3 || (dark ? "#272b27" : "#829174"));
-    r.setProperty("--cardT", dark ? "#2b2c2e" : "#f6f0dd");
-    r.setProperty("--cardB", dark ? "#232426" : "#f2ebd6");
+    /* ردیف‌ها از رنگِ انتخابیِ کاربر ساخته می‌شوند تا تغییرِ پس‌زمینه همه‌جا دیده شود */
+    r.setProperty("--cardT", dark ? shade(b.c, .10) : shade(b.c, .34));
+    r.setProperty("--cardB", dark ? shade(b.c2, .06) : shade(b.c2, .16));
     r.setProperty("--ink", dark ? "#f0efe9" : "#23231f");
     r.setProperty("--acc", p.acc);
     r.setProperty("--accFaint", hex2rgbA(p.acc, .38));
@@ -176,7 +189,7 @@
       if (c) { c.classList.add("arm"); c.style.color = "#ff6b6b"; }
       clearTimeout(w.__rcClr);
       w.__rcClr = setTimeout(function () { pendingClear = 0;
-        if (c) { c.classList.remove("arm"); c.style.color = ""; } }, 2000);
+        if (c) { c.classList.remove("arm"); c.style.color = ""; } }, 3000);
       return;
     }
     pendingClear = 0;
