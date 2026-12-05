@@ -103,7 +103,13 @@
     r.setProperty("--cardB2", dark ? shade(b.c2, .05) : shade(b.c, .25));
     r.setProperty("--ink", dark ? "#f0efe9" : "#23231f");
     r.setProperty("--acc", p.acc);
-    r.setProperty("--accFaint", hex2rgbA(p.acc, .38));
+    /* اگر لهجه روشن است (سفید/کرم) سایهٔ شماره‌ها تیره شود تا خوانا بماند */
+    var accLum = (function (h) {
+      var s = String(h||"").replace("#",""); if (s.length===3) s=s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+      var R=parseInt(s.substr(0,2),16)||0, G=parseInt(s.substr(2,2),16)||0, B=parseInt(s.substr(4,2),16)||0;
+      return (R*299+G*587+B*114)/1000;
+    })(p.acc);
+    r.setProperty("--accShadow", accLum > 150 ? "0 1px 0 rgba(0,0,0,.45)" : "0 1px 0 rgba(255,255,255,.55)");
     /* --fg/--fg2 برای سازگاری با بقیهٔ کد */
     r.setProperty("--fg", b.fg); r.setProperty("--fg2", b.fg2); r.setProperty("--line", b.line);
   }

@@ -46,7 +46,7 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
 .nm { flex:none; order:-1; width:20px; align-self:stretch; display:grid; place-items:center;
   border-left:1px solid rgba(120,112,88,.18); }
 .ix { font-family:Consolas,monospace; font-size:8.5px; font-weight:700; color:var(--acc,#4a4736);
-  text-shadow:0 1px 0 rgba(255,255,255,.45); opacity:.95; }
+  text-shadow: var(--accShadow, 0 1px 0 rgba(255,255,255,.45)); opacity:.95; }
 .pin, .rm { flex:none; width:13px; height:13px; margin-left:2px; padding:0; border:0; border-radius:3px;
   background:transparent; color:rgba(50,48,36,.5); line-height:0; cursor:pointer; opacity:0;
   transition:opacity 120ms ease, transform 130ms var(--ease,cubic-bezier(.23,1,.32,1)); }
