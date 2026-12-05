@@ -54,6 +54,21 @@
       e.onclick = pick;                       /* مستقیم روی خودِ دکمه */
       bg.appendChild(e);
     }
+    var pg = $("pnGrid");
+    if (pg) {
+      pg.innerHTML = "";
+      for (i = 0; i < RC.PN.length; i++) {
+        var p = RC.PN[i];
+        e = mk("chip", p.n, p.n);
+        e.setAttribute("data-i", i);
+        e.style.background = p.pan2
+          ? "linear-gradient(180deg," + p.pan1 + "," + p.pan3 + ")"
+          : "linear-gradient(180deg,#d3d6c4,#9aa288)";   /* گزینهٔ «هم‌رنگِ پس‌زمینه» */
+        e.style.color = "#f4f6ee";
+        e.onclick = pick;
+        pg.appendChild(e);
+      }
+    }
     for (i = 0; i < RC.ACC.length; i++) {
       e = mk("dot2", RC.ACC[i].n);
       e.setAttribute("data-i", i);
@@ -74,6 +89,8 @@
         r = document.querySelectorAll("#rowsSel .r");
     for (i = 0; i < b.length; i++) b[i].className = "chip" + (i === RC.cfg.bg ? " on" : "");
     for (i = 0; i < a.length; i++) a[i].className = "dot2" + (i === RC.cfg.acc ? " on" : "");
+    var p = document.querySelectorAll("#pnGrid .chip");
+    for (i = 0; i < p.length; i++) p[i].className = "chip" + (i === RC.cfg.pn ? " on" : "");
     for (i = 0; i < r.length; i++) r[i].className = (parseInt(r[i].getAttribute("data-r"), 10) === RC.cfg.rows ? "r on" : "r");
     preview();
   }
@@ -84,9 +101,10 @@
   function pick(ev) {
     var t = ev.target, i = parseInt(t.getAttribute("data-i"), 10);
     if (isNaN(i)) return;
-    var kind = t.classList.contains("chip") ? "bg" : "acc";
+    var kind = t.closest("#pnGrid") ? "pn" : (t.classList.contains("chip") ? "bg" : "acc");
     RC.load(); RC.set(kind, i); RC.load(); mark();
-    flash((kind === "bg" ? "پس‌زمینه: " : "رنگ: ") + RC[kind === "bg" ? "BG" : "ACC"][i].n);
+    flash((kind === "bg" ? "پس‌زمینه: " : kind === "pn" ? "سبزها: " : "رنگ: ") +
+          RC[kind === "bg" ? "BG" : kind === "pn" ? "PN" : "ACC"][i].n);
   }
   function pickRows(ev) {
     var r = parseInt(ev.target.getAttribute("data-r"), 10);

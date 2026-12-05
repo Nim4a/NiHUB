@@ -17,7 +17,7 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
 #stage { position:absolute; inset:0; opacity: var(--alpha, 1); }
 .hd { position:relative; height:18px; display:flex; align-items:center; padding:0 5px; color:#f2f4ec;
   border-bottom:1.5px solid var(--acc,#e0902e);
-  background: linear-gradient(180deg, #6f7b62, #5f6b53 70%, #57634b); }
+  background: linear-gradient(180deg, var(--hd1,#6f7b62), var(--hd2,#5f6b53) 70%, var(--hd3,#57634b)); }
 .hdEnd { position:absolute; right:4px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:3px; }
 #cnt { font-family:Consolas,monospace; font-size:8.5px; font-weight:700; color:#f4f6ee; opacity:.92; }
 #ttl { font-size:9.5px; font-weight:700; color:#f4f6ee; text-shadow:0 1px 1px rgba(0,0,0,.25); }

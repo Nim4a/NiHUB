@@ -21,13 +21,26 @@
     { n: "مسیِ سوخته",   c: "#a8622f" },
     { n: "بادمجانیِ خاکستری", c: "#5b4a5e" }
   ];
+  /* پالتِ «سبزها» (پنل + هدر): جدا از پس‌زمینه انتخاب می‌شود.
+     گزینهٔ ۰ = هم‌رنگِ پس‌زمینهٔ انتخابی (رفتارِ قبلی). */
+  var PN = [
+    { n: "هم‌رنگِ پس‌زمینه", pan1: null, pan2: null, pan3: null },
+    { n: "زیتونیِ روشن", pan1: "#a6b39b", pan2: "#93a288", pan3: "#829174" },
+    { n: "سبزِ خاکستری", pan1: "#9aa79b", pan2: "#88948a", pan3: "#75817a" },
+    { n: "زیتونیِ گرم",  pan1: "#a8a678", pan2: "#95935f", pan3: "#807e4e" },
+    { n: "سبزِ کاجی",    pan1: "#4f6b57", pan2: "#425a48", pan3: "#364c3b" },
+    { n: "لجنیِ تیره",   pan1: "#5a6b4e", pan2: "#4c5a41", pan3: "#3f4b36" },
+    { n: "دودیِ آبی",    pan1: "#6b7a80", pan2: "#5b6a70", pan3: "#4c5a60" },
+    { n: "بادمجانی",     pan1: "#7d6a80", pan2: "#6b5a6e", pan3: "#5a4b5d" },
+    { n: "قهوه‌ایِ سوخته", pan1: "#8a6a52", pan2: "#775a44", pan3: "#644a37" }
+  ];
   function isDark(hex) {
     var h = String(hex || "").replace("#", "");
     if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
     var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
     return (r*299 + g*587 + b*114) / 1000 < 128;
   }
-  var cfg = { bg: 0, acc: 0, opacity: 255, rows: 4 };
+  var cfg = { bg: 0, acc: 0, pn: 0, opacity: 255, rows: 4 };
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   /* مهم: گجت و پنجرهٔ ستینگ دو ویوویو جدا هستند و کشِ درون‌صفحه‌ایِ
      System.Gadget.Settings بین‌شان هم‌گام نمی‌شود ⇒ از RPCِ میزبان می‌خوانیم
@@ -50,6 +63,7 @@
     cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
     cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
     cfg.rows = clamp(read("rows", "4"), 2, 20, 4);
+    cfg.pn = clamp(read("pn", "0"), 0, PN.length - 1, 0);
     return cfg;
   }
   function set(k, v) {
@@ -57,9 +71,9 @@
     try { if (w.__ghRpc) { w.__ghRpc("settings.set", [k, "" + v]); done = 1; } } catch (e) {}
     var s = st(); if (s) { try { s.writeString(k, "" + v); } catch (e) {} }
     if (!done) { /* فقط کشِ محلی */ }
-    cfg[k] = (k === "bg" || k === "acc" || k === "rows") ? parseInt(v, 10) : v;
+    cfg[k] = (k === "bg" || k === "acc" || k === "rows" || k === "pn") ? parseInt(v, 10) : v;
   }
-  function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.opacity + "|" + cfg.rows; }
-  function palette() { return { bg: BG[cfg.bg] || BG[0], acc: (ACC[cfg.acc] || ACC[0]).c }; }
-  w.RC = { BG: BG, ACC: ACC, cfg: cfg, load: load, set: set, key: key, palette: palette, isDark: isDark };
+  function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.pn + "|" + cfg.opacity + "|" + cfg.rows; }
+  function palette() { return { bg: BG[cfg.bg] || BG[0], acc: (ACC[cfg.acc] || ACC[0]).c, pn: PN[cfg.pn] || PN[0] }; }
+  w.RC = { BG: BG, ACC: ACC, PN: PN, cfg: cfg, load: load, set: set, key: key, palette: palette, isDark: isDark };
 })(window);

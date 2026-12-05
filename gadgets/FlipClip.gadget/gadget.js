@@ -92,9 +92,17 @@
     r.setProperty("--body1a", hex2rgba(b.c, af));
     r.setProperty("--body2a", hex2rgba(b.c2, af));
     r.setProperty("--body3a", hex2rgba(b.c2, af));
-    r.setProperty("--pan1", b.pan1 || (dark ? "#3a3f3a" : "#a6b39b"));
-    r.setProperty("--pan2", b.pan2 || (dark ? "#2f342f" : "#93a288"));
-    r.setProperty("--pan3", b.pan3 || (dark ? "#272b27" : "#829174"));
+    /* سبزهای پنل/هدر: اگر کاربر گزینهٔ مستقل انتخاب کرده باشد، از آن؛ وگرنه هم‌رنگِ پس‌زمینه */
+    var pn = (w.RC.palette().pn) || {};
+    var p1 = pn.pan1 || b.pan1 || (dark ? "#3a3f3a" : "#a6b39b");
+    var p2 = pn.pan2 || b.pan2 || (dark ? "#2f342f" : "#93a288");
+    var p3 = pn.pan3 || b.pan3 || (dark ? "#272b27" : "#829174");
+    r.setProperty("--pan1", p1);
+    r.setProperty("--pan2", p2);
+    r.setProperty("--pan3", p3);
+    r.setProperty("--hd1", shade(p3, -.30));
+    r.setProperty("--hd2", shade(p3, -.38));
+    r.setProperty("--hd3", shade(p3, -.45));
     /* ردیف‌ها از رنگِ انتخابیِ کاربر ساخته می‌شوند تا تغییرِ پس‌زمینه همه‌جا دیده شود */
     /* دو نیمهٔ کارت تقریباً هم‌رنگ (تفاوتِ کم) تا شبیهِ جدول نشود */
     r.setProperty("--cardT",  dark ? shade(b.c,  .10) : shade(b.c, .34));
