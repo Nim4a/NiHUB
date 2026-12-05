@@ -6,9 +6,9 @@ body { width:148px; height:172px; margin:0; padding:0; background:transparent; o
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
 /* گاترِ راست/پایین: جای بیرون‌زدگیِ دکمه و گیره — بدونِ رنگ */
 #bgwrap, #board { position:absolute; left:0; top:0; right:16px; bottom:7px; border-radius:9px; }
-#bgwrap { background:#c9ccb8; opacity:var(--alpha,1); pointer-events:none; }
+#bgwrap { position:absolute; inset:0; border-radius:9px; pointer-events:none; background:transparent; }
 #board { border:0; outline:0;
-  background: linear-gradient(170deg, #d3d6c4 0%, var(--body2,#c6c9b6) 45%, var(--body3,#b7bba5) 100%);
+  background: linear-gradient(170deg, var(--body1a,#d3d6c4) 0%, var(--body2a,#c6c9b6) 45%, var(--body3a,#b7bba5) 100%);
   box-shadow: 0 4px 11px rgba(30,34,22,.30); }
 /* پنلِ زیتونی با حاشیهٔ سبزِ خیلی نازک (۳px) و نوارِ پایین برای برند */
 #panel { position:absolute; inset:3px 3px 13px 3px; border-radius:4px; overflow:hidden;

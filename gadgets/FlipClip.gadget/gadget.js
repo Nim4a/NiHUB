@@ -59,6 +59,13 @@
     return "rgba(" + r + "," + g + "," + b + "," + a + ")";
   }
 
+  function hex2rgba(h, a) {                      /* #rrggbb + آلفا ⇒ rgba() */
+    var s = String(h || "").replace("#", "");
+    if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    var r = parseInt(s.substr(0,2),16)||0, g = parseInt(s.substr(2,2),16)||0, b = parseInt(s.substr(4,2),16)||0;
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
   function applyTheme() {
     var p = w.RC.palette(), b = p.bg, r = document.documentElement.style;
     var dark = w.RC.isDark(b.c);
@@ -68,6 +75,11 @@
     r.setProperty("--body1", b.c);
     r.setProperty("--body2", b.c2);
     r.setProperty("--body3", b.c2);
+    /* شفافیت روی «بدنه» می‌نشیند، نه روی محتوا: کارت‌ها و متن شارپ می‌مانند */
+    var af = (a / 255);
+    r.setProperty("--body1a", hex2rgba(b.c, af));
+    r.setProperty("--body2a", hex2rgba(b.c2, af));
+    r.setProperty("--body3a", hex2rgba(b.c2, af));
     r.setProperty("--pan1", b.pan1 || (dark ? "#3a3f3a" : "#a6b39b"));
     r.setProperty("--pan2", b.pan2 || (dark ? "#2f342f" : "#93a288"));
     r.setProperty("--pan3", b.pan3 || (dark ? "#272b27" : "#829174"));
@@ -159,13 +171,16 @@
   }
   function clearAll() {
     var c = $("trash");
-    if (!pendingClear) {                       /* دو مرحله‌ای تا اشتباهی پاک نشود */
-      pendingClear = 1; c.style.color = "#ff6b6b";
+    if (!pendingClear) {                       /* دو مرحله‌ای؛ حالتِ تأیید باید دیده شود */
+      pendingClear = 1;
+      if (c) { c.classList.add("arm"); c.style.color = "#ff6b6b"; }
       clearTimeout(w.__rcClr);
-      w.__rcClr = setTimeout(function () { pendingClear = 0; c.style.color = ""; }, 2000);
+      w.__rcClr = setTimeout(function () { pendingClear = 0;
+        if (c) { c.classList.remove("arm"); c.style.color = ""; } }, 2000);
       return;
     }
-    pendingClear = 0; c.style.color = "";
+    pendingClear = 0;
+    if (c) { c.classList.remove("arm"); c.style.color = ""; }
     hist = []; save(); render();
   }
 
@@ -203,17 +218,17 @@
     var t = ev.target, up = function (el, sel) { return el && el.closest ? el.closest(sel) : null; };
     var rm = up(t, ".rm");
     if (rm) { ev.stopPropagation(); removeAt(parseInt(rm.getAttribute("data-rm"), 10)); return; }
-    var pn = up(t, ".pn");
+    var pn = up(t, ".pin");
     if (pn) { ev.stopPropagation(); pinAt(parseInt(pn.getAttribute("data-pin"), 10)); return; }
     if (up(t, "#trash")) { ev.stopPropagation(); clearAll(); return; }
-    var it = up(t, ".win");
+    var it = up(t, ".row");
     if (it) copyAt(parseInt(it.getAttribute("data-i"), 10));
   }
 
   w.init = function () {
     w.RC.load(); lastCfg = w.RC.key();
     load(); applyTheme(); render();
-    document.body.addEventListener("click", onClick, true);
+    document.addEventListener("click", onClick, true);   /* روی document تا از هندلرِ میزبان (data-nodrag) رد نشود */
     setInterval(tickClip, 1200);
     setInterval(tickCfg, 1000);
     tickClip();
