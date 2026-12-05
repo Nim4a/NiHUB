@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gadget>
+  <name>داک آیکون‌ها</name>
+  <namespace>dock</namespace>
+  <version>1.0</version>
+  <author name="NiHUB"></author>
+  <copyright>2026</copyright>
+  <description>داکِ مغناطیسی: شورتکات‌های دلخواه با بزرگ‌نماییِ نرم زیر نشانگر، تغییرِ اندازهٔ کلی و تعدادِ آیتم‌ها.</description>
+  <icons>
+    <icon height="48" width="48" src="icon.png" />
+  </icons>
+  <hosts>
+    <host name="sidebar">
+      <base type="HTML" apiVersion="1.0.0.0" src="gadget.html" />
+      <permissions>Full</permissions>
+      <platform minPlatformVersion="1.0" />
+      <defaultImage src="icon.png" />
+      <autoscaleDPI>true</autoscaleDPI>
+    </host>
+  </hosts>
+</gadget>

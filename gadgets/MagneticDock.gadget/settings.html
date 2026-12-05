@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="settings.css?v=2">
+<script src="settings.js?v=2"></script>
+</head>
+<body onload="settingsInit()">
+  <div id="box">
+    <div class="hd"><span class="dot"></span>تنظیماتِ داک</div>
+
+    <div class="cap">ظاهر</div>
+    <div id="thGrid" class="chips"></div>
+
+    <div class="cap">اندازهٔ کلی <b id="szVal">۵۶</b></div>
+    <input id="szRange" class="rng" type="range" min="32" max="104" step="2" value="56">
+
+    <div class="cap">تعدادِ آیتم‌ها <b id="nVal">۶</b></div>
+    <div id="nGrid" class="chips"></div>
+
+    <div class="cap">برچسب روی آیکون</div>
+    <div id="lbGrid" class="chips"></div>
+
+    <div class="cap">شورتکات‌ها</div>
+    <div id="rows"></div>
+
+    <div class="bar"><button id="reset">پیش‌فرض</button><span id="msg"></span></div>
+  </div>
+</body>
+</html>

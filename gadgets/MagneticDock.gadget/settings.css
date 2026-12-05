@@ -1,0 +1,32 @@
+html, body {
+  margin: 0; padding: 0; width: 360px; overflow-x: hidden;
+  background: #0d1016 url("img/pattern.png") 0 0 / 480px auto repeat;
+  color: #dbe7f2; font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+#box { padding: 10px 12px 14px; }
+.hd { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
+  color: #eaf3fb; text-shadow: 0 1px 3px rgba(0,0,0,.9); margin-bottom: 8px; }
+.hd .dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee7ff; box-shadow: 0 0 8px #6ee7ff; }
+.cap { font-size: 10px; letter-spacing: .06em; color: #b9cede; margin: 9px 0 4px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+.cap b { color: #8bf3ff; background: rgba(5,8,12,.8); border: 1px solid rgba(110,231,255,.32);
+  border-radius: 6px; padding: 0 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { appearance: none; border: 1px solid rgba(255,255,255,.16); cursor: pointer;
+  height: 24px; padding: 0 9px; border-radius: 7px; font-size: 10.5px; color: #e7f1fa;
+  background: rgba(255,255,255,.09); }
+.chip.on { border-color: #6ee7ff; box-shadow: 0 0 0 1px rgba(110,231,255,.5), 0 0 10px rgba(110,231,255,.25); }
+.rng { width: 100%; accent-color: #6ee7ff; }
+.row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+.row .ix { width: 20px; text-align: center; font-size: 10px; color: #9fb6c8; }
+.row input[type=text] { flex: 1 1 0; min-width: 0; height: 23px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(8,11,16,.65); color: #eaf2fa;
+  font-family: inherit; font-size: 10.5px; padding: 0 6px; }
+.row button { height: 23px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.10); color: #e8f2fb; font-family: inherit; font-size: 10px; cursor: pointer; padding: 0 7px; }
+.row button.emo { width: 26px; padding: 0; font-size: 13px; }
+.bar { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+#reset { height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.12); color: #eaf2fa; font-family: inherit; font-size: 11px; cursor: pointer; padding: 0 12px; }
+#msg { font-size: 10.5px; color: #8bf3ff; }

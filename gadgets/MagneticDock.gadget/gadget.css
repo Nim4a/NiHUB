@@ -1,0 +1,57 @@
+/* داکِ مغناطیسی — شیشه‌ای، با بزرگ‌نماییِ نرمِ زیرِ نشانگر.
+   پیکربندیِ هندسه از JS می‌آید (اندازهٔ آیکون و تعداد)، پس اینجا فقط ظاهر است. */
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: transparent; overflow: hidden;
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  -webkit-user-select: none; user-select: none; cursor: default;
+}
+#dock { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; }
+
+/* نوارِ شیشه‌ای */
+#bar {
+  position: absolute; left: 0; right: 0; bottom: 4px; height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(232,238,246,.09) 55%, rgba(255,255,255,.05));
+  border: 1px solid rgba(255,255,255,.30);
+  box-shadow: 0 8px 22px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.40);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+body.dark #bar {
+  background: linear-gradient(180deg, rgba(22,26,34,.72), rgba(12,15,20,.62));
+  border-color: rgba(255,255,255,.12);
+}
+body.solid #bar { backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(180deg, #2a3140, #1a1f29); border-color: rgba(255,255,255,.08); }
+
+/* جایگاه‌ها */
+#slots { direction: ltr; position: absolute; left: 0; right: 0; bottom: 4px; height: 100%;
+  display: flex; align-items: flex-end; justify-content: center; }
+
+.slot {
+  position: relative; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: center;
+  transform-origin: bottom center; will-change: transform;
+}
+.tile {
+  position: relative; border-radius: 14px; display: grid; place-items: center; overflow: hidden;
+  background: rgba(255,255,255,.16);
+  box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.30);
+  color: #f4f7fb; font-weight: 700;
+  transition: box-shadow 160ms cubic-bezier(.23,1,.32,1);
+}
+body.dark .tile { background: rgba(255,255,255,.10); }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .em { line-height: 1; }
+.slot.hot .tile { box-shadow: 0 8px 20px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.42); }
+.slot.empty .tile { background: rgba(255,255,255,.08); color: rgba(255,255,255,.45); }
+
+/* برچسب */
+#tip {
+  position: absolute; bottom: 100%; margin-bottom: 8px; left: 50%; transform: translateX(-50%) translateY(4px);
+  padding: 3px 9px; border-radius: 9px; white-space: nowrap; font-size: 11px;
+  background: rgba(10,12,16,.86); color: #eef3f8; border: 1px solid rgba(255,255,255,.14);
+  opacity: 0; pointer-events: none; transition: opacity 140ms, transform 140ms cubic-bezier(.23,1,.32,1);
+}
+body.tipon #tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+#tip.right { left: auto; right: 8px; transform: none; }
