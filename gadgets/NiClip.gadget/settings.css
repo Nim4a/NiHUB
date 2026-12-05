@@ -2,7 +2,7 @@
    (که درصدِ گجت را عوض می‌کند) چیدمان و اندازهٔ خودِ دیالوگ به‌هم نریزد. */
 *{box-sizing:border-box}
 html{background:#0b111b;overflow:hidden}
-body{margin:0;width:236px;background:transparent;color:#eaf1f8;
+body{margin:0;width:236px;background:#0a0d14 url("img/pattern.png") center center / cover no-repeat;color:#eaf1f8;
   font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;font-size:12px;-webkit-font-smoothing:antialiased}
 #sBox{padding:6px 12px 60px}
 .sSec{margin-bottom:8px}

@@ -1,5 +1,5 @@
 * { box-sizing:border-box; }
-html, body { margin:0; padding:0; background:#0b0b12; color:#e7ecf5; font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; font-size:12px; -webkit-user-select:none; user-select:none; }
+html, body { margin:0; padding:0; background:#0a0d14 url("img/pattern.png") center center / cover no-repeat; color:#e7ecf5; font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; font-size:12px; -webkit-user-select:none; user-select:none; }
 #sBox { padding:10px 12px 6px; }
 .sRow { display:flex; align-items:center; gap:8px; padding:4px 0; }
 .sLab { flex:1; color:#b9c0cc; }

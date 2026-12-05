@@ -117,7 +117,7 @@
     var list = $("list"), e = $("empty");
     var rows = (w.RC.cfg.rows || 4);
     $("cnt").textContent = fa(hist.length);
-    var shown = ordered().slice(0, rows);
+    var shown = ordered();   /* همه رندر می‌شوند؛ «تعداد ردیف» فقط ارتفاعِ پنجره را می‌دهد */
     fitHeight(rows);
     if (!shown.length) { list.innerHTML = ""; e.style.display = "flex"; return; }
     e.style.display = "none";
