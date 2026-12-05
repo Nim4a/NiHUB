@@ -1,6 +1,6 @@
 (function (w) {
   "use strict";
-  var cfg = { size: 56, n: 6, theme: "glass", labels: 1 };
+  var cfg = { size: 56, n: 6, theme: "glass", labels: 1, op: 255 };
   var MARGIN = 20;   /* حاشیهٔ پنجره دورِ نوار (وگرنه دو سرِ گردِ داک کات می‌شود) */
   var items = [];
   var slotEls = [], cur = [], tgt = [], centres = [];
@@ -16,11 +16,12 @@
     cfg.n = clamp(parseInt(sget("n", "6"), 10) || 6, 3, 12);
     cfg.theme = sget("theme", "glass") || "glass";
     cfg.labels = parseInt(sget("labels", "1"), 10) ? 1 : 0;
+    cfg.op = clamp(parseInt(sget("op", "255"), 10) || 255, 40, 255);
     try { var raw = sget("items", ""); items = raw ? JSON.parse(raw) : []; } catch (e) { items = []; }
     if (!(items instanceof Array)) items = [];
   }
 
-  function key() { return cfg.size + "|" + cfg.n + "|" + cfg.theme + "|" + cfg.labels + "|" + JSON.stringify(items); }
+  function key() { return cfg.size + "|" + cfg.n + "|" + cfg.theme + "|" + cfg.labels + "|" + cfg.op + "|" + JSON.stringify(items); }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -44,6 +45,7 @@
     bar.style.left = bar.style.right = (MARGIN/2) + "px";
     slots.style.left = slots.style.right = (MARGIN/2) + "px";
     bar.style.height = g.barH + "px";
+    bar.style.opacity = (cfg.op / 255).toFixed(3);   /* شفافیت فقط روی پنل، آیکون‌ها شارپ می‌مانند */
     slots.style.height = g.barH + "px";   /* وسط‌چین داخلِ خودِ نوار، نه کلِ پنجره */
     slots.style.gap = g.gap + "px";
     slots.innerHTML = "";
@@ -194,6 +196,7 @@
     syncWindow();
   }
 
+  w.__ghOwnOpacity = 1;   /* شفافیت را خودِ گجت روی #bar اعمال می‌کند */
   w.init = function () {
     loadCfg(); lastKey = key(); render(); measure();
     var slots = $("slots");

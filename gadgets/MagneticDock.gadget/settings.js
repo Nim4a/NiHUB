@@ -1,6 +1,6 @@
 (function (w) {
   "use strict";
-  var cfg = { size: 56, n: 6, theme: "glass", labels: 1 };
+  var cfg = { size: 56, n: 6, theme: "glass", labels: 1, op: 255 };
   var items = [];
   var EMO = ["🌐", "📁", "🎵", "💬", "📷", "⚙️", "🧮", "📝", "🖥️", "📞", "▶️", "🎮"];
 
@@ -16,11 +16,12 @@
     cfg.n = clamp(parseInt(sget("n", "6"), 10) || 6, 3, 12);
     cfg.theme = sget("theme", "glass") || "glass";
     cfg.labels = parseInt(sget("labels", "1"), 10) ? 1 : 0;
+    cfg.op = clamp(parseInt(sget("op", "255"), 10) || 255, 40, 255);
     try { var raw = sget("items", ""); items = raw ? JSON.parse(raw) : []; } catch (e) { items = []; }
     if (!(items instanceof Array)) items = [];
   }
   function save() {
-    sset("size", cfg.size); sset("n", cfg.n); sset("theme", cfg.theme); sset("labels", cfg.labels);
+    sset("size", cfg.size); sset("n", cfg.n); sset("theme", cfg.theme); sset("labels", cfg.labels); sset("op", cfg.op);
     sset("items", JSON.stringify(items.slice(0, cfg.n)));
     flash("ذخیره شد");
   }
@@ -41,6 +42,8 @@
     });
     $("szRange").value = cfg.size;
     $("szVal").textContent = fa(cfg.size);
+    $("opRange").value = cfg.op;
+    $("opVal").textContent = fa(Math.round(cfg.op / 2.55)) + "٪";
     var ng = $("nGrid"); ng.innerHTML = "";
     for (var i = 3; i <= 12; i++) {
       (function (n) {
@@ -110,13 +113,18 @@
 
   w.settingsInit = function () {
     load(); buildTop(); buildRows();
+    $("opRange").oninput = function () {
+      cfg.op = clamp(parseInt(this.value, 10) || 255, 40, 255);
+      $("opVal").textContent = fa(Math.round(cfg.op / 2.55)) + "٪";
+      sset("op", cfg.op);
+    };
     $("szRange").oninput = function () {
       cfg.size = clamp(parseInt(this.value, 10) || 56, 32, 104);
       $("szVal").textContent = fa(cfg.size);
       sset("size", cfg.size);
     };
     $("reset").onclick = function () {
-      cfg = { size: 56, n: 6, theme: "glass", labels: 1 };
+      cfg = { size: 56, n: 6, theme: "glass", labels: 1, op: 255 };
       items = [];
       save(); buildTop(); buildRows(); flash("پیش‌فرض");
     };
