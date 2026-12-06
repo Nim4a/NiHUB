@@ -3,6 +3,8 @@
 #   bash installer/build.sh [version]
 # خروجی: installer/out/NiHUB-Setup-<version>.exe
 set -euo pipefail
+# در git-bash آرگومان‌های /D... به مسیر تبدیل نشوند
+export MSYS2_ARG_CONV_EXCL="*"
 
 VER="${1:-1.0.0}"
 ROOT="Z:/hermes/projects/NiHUB"
