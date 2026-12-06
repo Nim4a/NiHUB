@@ -792,6 +792,22 @@ impl App {
         let mut lh = h;
         if let Some(win) = self.wins.get_mut(&key) {
             win.window.set_inner_size(tao::dpi::PhysicalSize::new(w, h));
+            /* بعد از تغییرِ اندازه، پنجره را داخلِ کارِ مانیتور نگه دار: دیالوگِ
+               ستینگ با تغییرِ تم/بک‌گراند اندازه‌اش عوض می‌شد و از لبهٔ مانیتور
+               بیرون می‌زد. */
+            if let Ok(p) = win.window.outer_position() {
+                let (l, t, aw, ah) = win::work_area_at(p.x + 20, p.y + 20);
+                let sz = win.window.outer_size();
+                let max_x = l + aw - sz.width as i32;
+                let max_y = t + ah - sz.height as i32;
+                let nx = p.x.min(max_x).max(l);
+                let ny = p.y.min(max_y).max(t);
+                if nx != p.x || ny != p.y {
+                    let _ = win
+                        .window
+                        .set_outer_position(tao::dpi::PhysicalPosition::new(nx, ny));
+                }
+            }
             /* manual را همین‌جا روی پنجره هم ست کن، نه فقط در بافر: گزارشِ
                بعدیِ صفحه (ipc size) فقط وقتی بزرگ می‌کند که manual=false باشد؛
                وگرنه اندازهٔ دستی بلافاصله بازنویسی می‌شد (TopFive10 در ارتفاع

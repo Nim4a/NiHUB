@@ -4,7 +4,7 @@
    همدیگر را نقض می‌کردند و برچسبِ نوار بریده می‌شد). */
 html, body {
   margin: 0; padding: 0;
-  width: 300px; height: auto; min-height: 196px;
+  width: 360px; height: auto; min-height: 196px;
   overflow: visible;
   font-family: "Segoe UI", Tahoma, sans-serif;
   border-radius: 10px;
@@ -16,13 +16,13 @@ body {
 #sBox {
   position: relative; left: 0; top: 0;
   margin: 8px;
-  width: 284px; height: auto;
+  width: 344px; height: auto;
   padding: 6px;
   border-radius: 10px;
   background: rgba(8,11,16,.55);
 }
-.sRow { position: relative; width: 284px; height: 26px; margin-bottom: 2px; }
+.sRow { position: relative; width: 344px; height: 26px; margin-bottom: 2px; }
 .sLab { position: absolute; left: 0; top: 5px; width: 132px; height: 17px;
   font-size: 11px; line-height: 15px; color: #d6e6f2; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
-.sSel { position: absolute; left: 136px; top: 2px; width: 144px; height: 20px;
+.sSel { position: absolute; left: 136px; top: 2px; width: 204px; height: 20px;
   font-family: "Segoe UI", Tahoma, sans-serif; font-size: 11px; border-radius: 5px; }
