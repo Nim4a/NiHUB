@@ -7,10 +7,10 @@ html, body {
   -webkit-user-select: none; user-select: none; cursor: default;
 }
 #dock {
-  /* صفحه dir=rtl است؛ با left+right+width هم‌زمان، RTL لبهٔ راست را مبنا
-     می‌گیرد و داک ۲۶۵px از سمت چپ بیرون می‌زند (همان «نصفه» شدن). پس فقط
-     left را نگه می‌داریم و عرض را خودِ JS ست می‌کند. */
-  position: absolute; left: 0; right: auto; top: 0;
+  /* داک کلِ پنجره را پر می‌کند: اندازه را مدیر/تنظیمِ اندازه می‌دهد، صفحه کاری
+     با اندازهٔ پنجره ندارد (وگرنه هر تغییرِ اندازه ⇒ درخواستِ اندازهٔ تازه ⇒
+     پنجرهٔ ناهم‌خوان ⇒ «نصفه»). */
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
 }
 
 /* نوارِ شیشه‌ای */
@@ -20,7 +20,7 @@ html, body {
 /* پنلِ داک (#bar). توجه: شناسهٔ gh-bgsurf مالِ خودِ شیمِ هاب است و نباید
    در گجت استفاده شود؛ شفافیت را این گجت خودش روی همین لایه اعمال می‌کند. */
 #bar {
-  position: absolute; left: 10px; right: 10px; top: 20px;
+  position: absolute; left: 10px; right: 10px; top: 20px; bottom: 8px;
   border-radius: 20px;
   background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(232,238,246,.09) 55%, rgba(255,255,255,.05));
   border: 0;
@@ -35,7 +35,7 @@ body.dark #bar {
 body.solid #bar { background: linear-gradient(180deg, #2b3341, #1a1f29); }
 
 /* جایگاه‌ها */
-#slots { direction: ltr; position: absolute; left: 10px; right: 10px; top: 20px;
+#slots { direction: ltr; position: absolute; left: 10px; right: 10px; top: 20px; bottom: 8px;
   display: flex; align-items: center; justify-content: center; }
 
 .slot {

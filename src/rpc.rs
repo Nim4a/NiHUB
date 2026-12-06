@@ -896,6 +896,15 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
             let _ = ctx.proxy.send_event(crate::UserEvent::SizePx(id.clone(), w, h));
             Value::Bool(true)
         }
+        /* اندازه به پیکسلِ CSS: میزبان خودش ضریبِ نمایشگر را می‌زند.
+           «win.size» فیزیکی می‌گیرد و صفحه باید dpr را بداند؛ با زومِ درصدی
+           (pct) مقدارِ dpr شاملِ زوم هم می‌شود و پنجره به‌اندازهٔ زوم بزرگ/کوچک
+           می‌شد (داک نصفه). این یکی مستقل از زوم است. */
+        "win.css" => {
+            let (w, h) = (a_int(&args, 0) as i32, a_int(&args, 1) as i32);
+            let _ = ctx.proxy.send_event(crate::UserEvent::SizeCssPx(id.clone(), w, h));
+            Value::Bool(true)
+        }
         "mgr.move" => {
             let id = a_str(&args, 0);
             let (x, y) = (a_int(&args, 1) as i32, a_int(&args, 2) as i32);

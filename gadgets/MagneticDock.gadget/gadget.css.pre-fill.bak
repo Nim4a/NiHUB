@@ -1,0 +1,67 @@
+/* داکِ مغناطیسی — شیشه‌ای، با بزرگ‌نماییِ نرمِ زیرِ نشانگر.
+   پیکربندیِ هندسه از JS می‌آید (اندازهٔ آیکون و تعداد)، پس اینجا فقط ظاهر است. */
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: transparent; overflow: hidden;
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  -webkit-user-select: none; user-select: none; cursor: default;
+}
+#dock {
+  /* صفحه dir=rtl است؛ با left+right+width هم‌زمان، RTL لبهٔ راست را مبنا
+     می‌گیرد و داک ۲۶۵px از سمت چپ بیرون می‌زند (همان «نصفه» شدن). پس فقط
+     left را نگه می‌داریم و عرض را خودِ JS ست می‌کند. */
+  position: absolute; left: 0; right: auto; top: 0;
+}
+
+/* نوارِ شیشه‌ای */
+/* نوارِ شیشه‌ای (همان پس‌زمینهٔ گرادیانی با سایهٔ بیرونی) — بدونِ قابِ خط‌دار
+   و بدونِ backdrop-filter: در پنجرهٔ شفافِ WebView2 آن فیلتر یک وصلهٔ مربعیِ
+   تار پشتِ گوشه‌های گرد می‌سازد؛ همان چیزی که کاربر گفت حذف شود. */
+/* پنلِ داک (#bar). توجه: شناسهٔ gh-bgsurf مالِ خودِ شیمِ هاب است و نباید
+   در گجت استفاده شود؛ شفافیت را این گجت خودش روی همین لایه اعمال می‌کند. */
+#bar {
+  position: absolute; left: 10px; right: 10px; top: 20px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(232,238,246,.09) 55%, rgba(255,255,255,.05));
+  border: 0;
+  box-shadow: 0 1px 5px rgba(0,0,0,.38);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+/* ظاهر: تیره */
+body.dark #bar {
+  background: linear-gradient(180deg, rgba(26,31,40,.72), rgba(14,17,23,.64) 55%, rgba(20,24,32,.6));
+}
+/* ظاهر: توپر (بدونِ شفافیت) */
+body.solid #bar { background: linear-gradient(180deg, #2b3341, #1a1f29); }
+
+/* جایگاه‌ها */
+#slots { direction: ltr; position: absolute; left: 10px; right: 10px; top: 20px;
+  display: flex; align-items: center; justify-content: center; }
+
+.slot {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  transform-origin: bottom center; will-change: transform;
+}
+.tile {
+  position: relative; border-radius: 23%; display: grid; place-items: center; overflow: hidden;
+  background: transparent; box-shadow: none;
+  color: #f4f7fb; font-weight: 700;
+}
+/* آیکونِ واقعیِ برنامه: خودش گوشه‌های گرد و شفافیت دارد ⇒ هیچ قاب/ماسک/سایهٔ داخلی */
+.tile.app { border-radius: 0; overflow: visible; background: transparent; box-shadow: none; }
+.tile.app img { width: 100%; height: 100%; object-fit: contain; display: block;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+/* تایل‌ها در هیچ تمی پس‌زمینه ندارند؛ در تمِ تیره این قاعده مربعِ خاکستری می‌ساخت */
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .em { line-height: 1; }
+.slot.empty .tile { background: transparent; color: rgba(255,255,255,.22); }
+
+/* برچسب */
+#tip {
+  position: absolute; bottom: 100%; margin-bottom: 8px; left: 50%; transform: translateX(-50%) translateY(4px);
+  padding: 3px 9px; border-radius: 9px; white-space: nowrap; font-size: 11px;
+  background: rgba(10,12,16,.86); color: #eef3f8; border: 1px solid rgba(255,255,255,.14);
+  opacity: 0; pointer-events: none; transition: opacity 140ms, transform 140ms cubic-bezier(.23,1,.32,1);
+}
+body.tipon #tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+#tip.right { left: auto; right: 8px; transform: none; }

@@ -86,6 +86,8 @@ pub enum UserEvent {
     Size(String, i32),
     /// اندازهٔ صریح پنجره بر حسب پیکسل CSS — از پنل تنظیمات خودِ گجت
     SizePx(String, i32, i32),
+    /// اندازهٔ صریح بر حسب پیکسل CSS که خودِ میزبان در ضریبِ نمایشگر ضرب می‌کند
+    SizeCssPx(String, i32, i32),
     Quit,
     /// جایگاههای گزارششده از صفحهٔ مدیر — گجتها همانجا جاسازی میشوند
     Slots(Vec<embed::Slot>),
@@ -696,6 +698,7 @@ impl App {
             UserEvent::ShowManager => self.show_manager(target),
             UserEvent::Size(id, pct) => self.apply_pct(&id, pct),
             UserEvent::SizePx(id, w, h) => self.set_window_px(&id, w, h),
+            UserEvent::SizeCssPx(id, w, h) => self.set_window_css(&id, w, h),
             UserEvent::Quit => self.quit(cf),
             UserEvent::Slots(sl) => {
                 self.hub.slots = sl;
@@ -786,6 +789,20 @@ impl App {
             }
         });
         crate::rpc::rlog(&format!("win.size id={} {}x{} (logical {}x{})", id, w, h, lw, lh));
+    }
+
+    /// اندازهٔ پنجره با پیکسلِ CSS: ضریبِ نمایشگر را خودِ میزبان می‌زند.
+    fn set_window_css(&mut self, id: &str, w: i32, h: i32) {
+        let key = key_of(id, "main");
+        let sf = self
+            .wins
+            .get(&key)
+            .map(|w| w.window.scale_factor())
+            .filter(|s| *s > 0.5)
+            .unwrap_or(1.0);
+        let pw = ((w as f64) * sf).round() as i32;
+        let ph = ((h as f64) * sf).round() as i32;
+        self.set_window_px(id, pw, ph);
     }
 
     fn apply_pct(&mut self, id: &str, pct: i32) {
