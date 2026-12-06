@@ -1,0 +1,210 @@
+(function (w) {
+  "use strict";
+  var cfg = { size: 56, n: 6, theme: "glass", labels: 1, op: 255 };
+  var MARGIN = 20;   /* حاشیهٔ پنجره دورِ نوار (وگرنه دو سرِ گردِ داک کات می‌شود) */
+  var items = [];
+  var slotEls = [], cur = [], tgt = [], centres = [];
+  var raf = null, lastKey = "";
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function rpc(fn, args) { try { return w.__ghRpc ? w.__ghRpc(fn, args || []) : null; } catch (e) { return null; } }
+  function sget(k, d) { try { return System.Gadget.Settings.readString(k, d); } catch (e) { return d; } }
+
+  function loadCfg() {
+    cfg.size = clamp(parseInt(sget("size", "56"), 10) || 56, 32, 104);
+    cfg.n = clamp(parseInt(sget("n", "6"), 10) || 6, 3, 12);
+    cfg.theme = sget("theme", "glass") || "glass";
+    cfg.labels = parseInt(sget("labels", "1"), 10) ? 1 : 0;
+    cfg.op = clamp(parseInt(sget("op", "255"), 10) || 255, 40, 255);
+    try { var raw = sget("items", ""); items = raw ? JSON.parse(raw) : []; } catch (e) { items = []; }
+    if (!(items instanceof Array)) items = [];
+  }
+
+  function key() { return cfg.size + "|" + cfg.n + "|" + cfg.theme + "|" + cfg.labels + "|" + cfg.op + "|" + JSON.stringify(items); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function geometry() {
+    var gap = Math.round(cfg.size * 0.16);
+    var pad = Math.round(cfg.size * 0.22);
+    var barH = cfg.size + Math.round(cfg.size * 0.30);
+    var W = pad * 2 + cfg.n * (cfg.size + gap) - gap + MARGIN;
+    var H = Math.round(cfg.size * 1.42) + pad + 16;   /* چند پیکسل حاشیه تا سایه/بزرگ‌نمایی بریده نشود */
+    return { gap: gap, pad: pad, barH: barH, w: W, h: H };
+  }
+
+  function render() {
+    var g = geometry();
+    g.size0 = cfg.size;
+    document.body.className = (cfg.theme === "dark" ? "dark " : cfg.theme === "solid" ? "solid " : "") + (cfg.labels ? "labels" : "");
+    var dock = $("dock"), bar = $("bar"), slots = $("slots");
+    dock.style.width = g.w + "px"; dock.style.height = g.h + "px";
+    bar.style.left = bar.style.right = (MARGIN/2) + "px";
+    slots.style.left = slots.style.right = (MARGIN/2) + "px";
+    bar.style.height = g.barH + "px";
+    bar.style.opacity = (cfg.op / 255).toFixed(3);   /* شفافیت فقط روی پنل، آیکون‌ها شارپ می‌مانند */
+    slots.style.height = g.barH + "px";   /* وسط‌چین داخلِ خودِ نوار، نه کلِ پنجره */
+    slots.style.gap = g.gap + "px";
+    slots.innerHTML = "";
+    slotEls = []; cur = []; tgt = []; centres = [];
+    for (var i = 0; i < cfg.n; i++) {
+      var it = items[i] || null;
+      var s = document.createElement("div");
+      s.className = "slot" + (it && it.target ? "" : " empty");
+      s.setAttribute("data-nodrag", "1");   /* وگرنه هندلرِ کشیدنِ میزبان کلیک را می‌خورد */
+      s.setAttribute("data-i", i);
+      var t = document.createElement("div");
+      t.className = "tile" + (it && it.icon ? " app" : "");
+      t.style.width = g.size0 + "px";
+      if (it && it.icon) {
+        t.setAttribute("data-nodrag", "1");
+        var im = document.createElement("img");
+        im.src = "icons/" + it.icon;
+        im.alt = it.label || "";
+        t.appendChild(im);
+      } else if (it && it.emoji) {
+        var em = document.createElement("span");
+        em.className = "em";
+        em.textContent = it.emoji;
+        em.style.fontSize = Math.round(cfg.size * 0.52) + "px";
+        t.appendChild(em);
+      } else {
+        var tx = document.createElement("span");
+        tx.className = "em";
+        var has = !!(it && it.target);
+        tx.textContent = has ? (String(it.label || "?").trim().charAt(0) || "?") : "+";
+        tx.style.fontSize = Math.round(cfg.size * 0.42) + "px";
+        t.appendChild(tx);
+      }
+      s.appendChild(t);
+      slots.appendChild(s);
+      slotEls.push(s); cur.push(1); tgt.push(1);
+    }
+    requestAnimationFrame(sizeWindow);
+  }
+
+  /* اندازهٔ پنجره: یک فراخوانیِ ساده با اندازهٔ داک × dpr (بدونِ حلقهٔ اصلاح) */
+  function sizeWindow() {
+    var g2 = geometry();
+    var dpr = w.devicePixelRatio || 1;
+    rpc("win.size", [Math.round(g2.w * dpr), Math.round(g2.h * dpr)]);
+    w.__wantW = g2.w; w.__wantH = g2.h;
+  }
+
+  /* ── بزرگ‌نماییِ مغناطیسی: فاصلهٔ نشانگر تا مرکزِ هر جایگاه ───────── */
+  var MAG = 1.55;      /* بیشترین بزرگ‌نمایی */
+  var RANGE = 150;     /* شعاعِ اثر */
+
+  function measure() {
+    centres = [];
+    for (var i = 0; i < slotEls.length; i++) {
+      var r = slotEls[i].getBoundingClientRect();
+      centres.push(r.left + r.width / 2);
+    }
+  }
+
+  function onMove(ev) {
+    if (!centres.length) measure();
+    for (var i = 0; i < slotEls.length; i++) {
+      var d = Math.abs(ev.clientX - centres[i]);
+      var k = d >= RANGE ? 0 : (1 - d / RANGE);
+      /* منحنیِ نرم (cosine) مثلِ داکِ مک */
+      var target = 1 + (MAG - 1) * (0.5 + 0.5 * Math.cos(Math.PI * (1 - k))) * k;
+      tgt[i] = target;
+      slotEls[i].classList.toggle("hot", k > 0.55);
+    }
+    start();
+  }
+
+  function onLeave() {
+    for (var i = 0; i < tgt.length; i++) tgt[i] = 1;
+    for (i = 0; i < slotEls.length; i++) slotEls[i].classList.remove("hot");
+    start();
+  }
+
+  /* فنرِ ساده: سرعت + شتاب، بدونِ کتابخانه */
+  var vel = [];
+  function start() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame() {
+    var busy = false, g = geometry();
+    for (var i = 0; i < slotEls.length; i++) {
+      var c = cur[i], t = tgt[i];
+      var v = (vel[i] || 0);
+      v += (t - c) * 0.22;          /* سختی */
+      v *= 0.72;                    /* میرایی */
+      c += v;
+      if (Math.abs(t - c) < 0.0015 && Math.abs(v) < 0.0015) { c = t; v = 0; }
+      else busy = true;
+      vel[i] = v; cur[i] = c;
+      var s = slotEls[i], tile = s.firstChild;
+      tile.style.width = (cfg.size * c) + "px";
+      tile.style.height = (cfg.size * c) + "px";
+      tile.style.transform = "translateY(" + (-(c - 1) * cfg.size / 2) + "px)";
+      s.style.width = g.size0 + "px";
+    }
+    raf = busy ? requestAnimationFrame(frame) : null;
+  }
+
+  /* ── کلیک: اجرا یا بازکردنِ تنظیمات ───────────────────────────── */
+  function onClick(ev) {
+    var s = ev.target.closest ? ev.target.closest(".slot") : null;
+    if (!s) return;
+    var i = parseInt(s.getAttribute("data-i"), 10);
+    var it = items[i];
+    if (!it || !it.target) { try { System.Gadget.showSettings(); } catch (e) {} return; }
+    rpc("shell.open", [it.target]);          /* بدونِ پرچمِ explore، وگرنه Explorer باز می‌شود */
+    s.classList.add("hot");
+    setTimeout(function () { s.classList.remove("hot"); }, 180);
+  }
+
+  function onOver(ev) {
+    if (!cfg.labels) return;
+    var s = ev.target.closest ? ev.target.closest(".slot") : null;
+    var tip = $("tip");
+    if (!s) { document.body.classList.remove("tipon"); return; }
+    var it = items[parseInt(s.getAttribute("data-i"), 10)];
+    if (!it || !it.label) { document.body.classList.remove("tipon"); return; }
+    tip.textContent = it.label;
+    var r = s.getBoundingClientRect(), d = $("dock").getBoundingClientRect();
+    tip.style.left = Math.round(r.left - d.left + r.width / 2) + "px";
+    tip.style.right = "auto";
+    document.body.classList.add("tipon");
+  }
+
+  /* ── هم‌گام‌سازیِ زنده با تنظیمات ──────────────────────────────── */
+  /* عرضِ پنجره باید دقیقاً اندازهٔ داک باشد وگرنه کاشی‌های کنار بریده می‌شوند.
+     صدا زدنِ یک‌باره در init گاهی پیش از آماده‌بودنِ پلِ RPC می‌افتد؛ پس هر پول
+     اختلاف را می‌سنجیم و درست می‌کنیم (فقط عرض؛ ارتفاع حدِ کمترِ هاب دارد). */
+  var lastSizeAt = 0;
+  function syncWindow() {
+    var g2 = geometry();
+    if (Math.abs(innerWidth - g2.w) <= 2) return;
+    var now = Date.now();
+    if (now - lastSizeAt < 1500) return;
+    lastSizeAt = now;
+    var dpr = w.devicePixelRatio || 1;
+    rpc("win.size", [Math.round(g2.w * dpr), Math.round(Math.max(g2.h, 128) * dpr)]);
+  }
+
+  function poll() {
+    loadCfg();
+    var k = key();
+    if (k !== lastKey) { lastKey = k; render(); measure(); }
+    syncWindow();
+  }
+
+  w.__ghOwnOpacity = 1;   /* شفافیت را خودِ گجت روی #bar اعمال می‌کند */
+  w.init = function () {
+    loadCfg(); lastKey = key(); render(); measure();
+    var slots = $("slots");
+    slots.addEventListener("mousemove", onMove);
+    slots.addEventListener("mouseleave", onLeave);
+    slots.addEventListener("click", onClick);
+    slots.addEventListener("mouseover", onOver);
+    w.addEventListener("resize", measure);
+    setInterval(poll, 1200);
+  };
+})(window);

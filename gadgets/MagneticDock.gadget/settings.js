@@ -72,7 +72,7 @@
         lab.oninput = function () { it.label = lab.value; save(); };
         var tgt = document.createElement("input"); tgt.type = "text"; tgt.value = it.target || ""; tgt.placeholder = "مسیر یا URL";
         tgt.onchange = function () { it.target = tgt.value; save(); maybeIcon(idx, it); };
-        var pick = mk("", "…", "انتخاب فایل");
+        var pick = mk("", "انتخاب…", "انتخاب فایل از دیسک");
         pick.onclick = function () {
           var p = rpc("shell.chooseFile", ["*.exe;*.lnk;*.url;*.bat;*.cmd;*.*", "یک برنامه یا فایل انتخاب کن", 0]);
           if (p) { it.target = String(p); tgt.value = it.target; if (!it.label) { it.label = String(p).split("\\").pop().replace(/\.[^.]+$/, ""); lab.value = it.label; } save(); maybeIcon(idx, it); }

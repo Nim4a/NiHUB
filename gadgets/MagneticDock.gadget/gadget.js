@@ -10,6 +10,45 @@
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function rpc(fn, args) { try { return w.__ghRpc ? w.__ghRpc(fn, args || []) : null; } catch (e) { return null; } }
   function sget(k, d) { try { return System.Gadget.Settings.readString(k, d); } catch (e) { return d; } }
+  function sset(k, v) { try { System.Gadget.Settings.writeString(k, String(v)); } catch (e) { } }
+
+  /* آیکونِ ۲۵۶px از پوستهٔ ویندوز با اسکریپتِ کنارِ گجت (بدونِ تاری/ریزیِ ۳۲px) */
+  function maybeIcon(idx, it) {
+    if (!it.target) return;
+    if (!/\.(exe|lnk|ico)$/i.test(it.target)) return;
+    var base = null;
+    try { base = System.Gadget.path; } catch (e) { }
+    if (!base) return;
+    var name = "ic_" + idx + "_" + (new Date().getTime() % 1000000) + ".png";
+    var script = base + "\\icons.ps1";
+    var cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '" "' +
+      it.target + '" "' + base + "\\icons\\" + name + '"';
+    rpc("shell.run", [cmd, 1, 1]);
+    it.icon = name;
+  }
+
+  /* کشیدن‌و‌رهاکردنِ میانبر/برنامه روی داک (مسیرها از پنجرهٔ هاب می‌آید) */
+  w.ghDrop = function (paths) {
+    var added = 0;
+    for (var i = 0; i < (paths || []).length; i++) {
+      var t = String(paths[i] || "");
+      if (!t) continue;
+      if (items.length >= 12) break;
+      if (items.length >= cfg.n) cfg.n = Math.min(12, items.length + 1);
+      var lb = (t.split("\\").pop() || t).replace(/\.(exe|lnk|url|bat|cmd|msc)$/i, "");
+      var it = { label: lb, target: t, emoji: "", icon: null };
+      items.push(it);
+      maybeIcon(items.length - 1, it);
+      added++;
+    }
+    if (added) {
+      sset("n", cfg.n);
+      sset("items", JSON.stringify(items));
+      lastKey = "";                 /* رندرِ فوری */
+      render(); measure(); syncWindow();
+    }
+    return added;
+  };
 
   function loadCfg() {
     cfg.size = clamp(parseInt(sget("size", "56"), 10) || 56, 32, 104);

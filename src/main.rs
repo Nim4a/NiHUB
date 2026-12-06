@@ -94,6 +94,8 @@ pub enum UserEvent {
         call: String,
         args: serde_json::Value,
     },
+    /// کشیدن‌و‌رهاکردنِ فایل/میانبر روی پنجرهٔ گجت (مسیرها از WebView2)
+    Drop { id: String, paths: Vec<String> },
 }
 
 fn key_of(id: &str, role: &str) -> String {
@@ -700,6 +702,16 @@ impl App {
                 self.apply_slots(target);
             }
             UserEvent::Ipc { id, call, args } => self.ipc(target, &id, &call, &args),
+            /* مسیرهای رهاشده روی گجت ⇒ به صفحهٔ خودش خبر بده؛ گجت اگر
+               window.ghDrop داشته باشد آیتم را اضافه می‌کند (داک). */
+            UserEvent::Drop { id, paths } => {
+                if let Some(w) = self.wins.get(&key_of(&id, "main")) {
+                    let arr = serde_json::to_string(&paths).unwrap_or_else(|_| "[]".to_string());
+                    let _ = w
+                        .webview
+                        .evaluate_script(&format!("window.ghDrop&&window.ghDrop({})", arr));
+                }
+            }
         }
     }
 
@@ -1127,9 +1139,27 @@ impl App {
             }
             Some(a)
         };
+        /* کشیدن‌و‌رهاکردن روی پنجرهٔ خودِ گجت (پنجرهٔ مستقل، نه فرزندِ مدیر):
+           بدونِ این هندلر، WebView2 رهاکردنِ فایل را به صفحه نمی‌رساند و
+           «دراپ نشد». مسیرها ⇒ UserEvent::Drop ⇒ صفحه (window.ghDrop). */
+        let dnd = {
+            let p3 = p2.clone();
+            let id3 = wid.clone();
+            move |e: wry::DragDropEvent| {
+                if let wry::DragDropEvent::Drop { paths, .. } = e {
+                    let list: Vec<String> =
+                        paths.iter().map(|x| x.to_string_lossy().to_string()).collect();
+                    if !list.is_empty() {
+                        let _ = p3.send_event(UserEvent::Drop { id: id3.clone(), paths: list });
+                    }
+                }
+                true
+            }
+        };
         let mut vb = WebViewBuilder::new()
             .with_url(&s.url)
             .with_initialization_script(&init)
+            .with_drag_drop_handler(dnd)
             .with_ipc_handler(move |req| {
                 let body = req.body().clone();
                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
