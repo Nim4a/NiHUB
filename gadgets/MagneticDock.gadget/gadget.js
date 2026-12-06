@@ -84,6 +84,12 @@
     document.body.className = (cfg.theme === "dark" ? "dark " : cfg.theme === "solid" ? "solid " : "") + (cfg.labels ? "labels" : "");
     var dock = $("dock"), bar = $("bar"), slots = $("slots");
     dock.style.width = g.w + "px"; dock.style.height = g.h + "px";
+    dock.style.left = "0px"; dock.style.right = "auto";       /* RTL جعبه را از راست می‌چید */
+    /* اگر پنجره از محتوا کوچک‌تر باشد، کلِ داک یک‌جا کوچک می‌شود (بدونِ بریدگی) */
+    var fitS = Math.min(1, (innerWidth - 2) / g.w, (innerHeight - 2) / g.h);
+    if (!(fitS > 0)) fitS = 1;
+    dock.style.transformOrigin = "left top";
+    dock.style.transform = "scale(" + fitS.toFixed(3) + ")";
     bar.style.left = bar.style.right = (MARGIN/2) + "px";
     slots.style.left = slots.style.right = (MARGIN/2) + "px";
     bar.style.height = g.barH + "px";
