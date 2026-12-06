@@ -71,7 +71,9 @@
     var pad = Math.round(cfg.size * 0.22);
     var barH = cfg.size + Math.round(cfg.size * 0.30);
     var W = pad * 2 + cfg.n * (cfg.size + gap) - gap + MARGIN;
-    var H = Math.round(cfg.size * 1.42) + pad + 16;   /* چند پیکسل حاشیه تا سایه/بزرگ‌نمایی بریده نشود */
+    /* ارتفاع پنجره = نوار + کمی حاشیه برای بزرگ‌نماییِ آیکون (نه بیشتر).
+       قبلاً ‎size*1.42+pad+16‎ بود و یک نوارِ خالیِ ۲۷px بالای داک می‌ماند. */
+    var H = barH + Math.round(cfg.size * 0.30) + 12;
     return { gap: gap, pad: pad, barH: barH, w: W, h: H };
   }
 
@@ -225,7 +227,7 @@
     if (now - lastSizeAt < 1500) return;
     lastSizeAt = now;
     var dpr = w.devicePixelRatio || 1;
-    rpc("win.size", [Math.round(g2.w * dpr), Math.round(Math.max(g2.h, 128) * dpr)]);
+    rpc("win.size", [Math.round(g2.w * dpr), Math.round(g2.h * dpr)]);   /* کفِ ۱۲۸px حذف شد: نوارِ خالیِ بالای داک می‌ساخت */
   }
 
   function poll() {
