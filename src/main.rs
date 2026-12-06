@@ -241,6 +241,8 @@ struct App {
     /// مختصات CSS را وسط درگ جابه‌جا می‌کند و لبه از موس عقب می‌ماند.
     rz_start: Option<(String, i32, i32, i32, i32, i32, i32)>,
     size_buf: HashMap<String, (i32, i32)>,
+    /// اولین جعبهٔ اندازه‌گیری‌شدهٔ هر دیالوگِ ستینگ؛ رشدهای بعدی نادیده
+    settings_box: HashMap<String, (i32, i32)>,
     user_sized: HashSet<String>,
     /// آخرین مستطیلی که برای هر گجت exe دیدیم/گذاشتیم: (x, y, w, h)
     /// فقط برای تشخیص تغییر اندازه و پرهیز از place تکراری استفاده می‌شود.
@@ -408,6 +410,7 @@ fn main() {
         rz_scale: None,
             rz_start: None,
         size_buf: HashMap::new(),
+        settings_box: HashMap::new(),
         user_sized: HashSet::new(),
         exe_last: HashMap::new(),
         booted: false,
@@ -2376,6 +2379,18 @@ impl App {
                         } else {
                             maink.clone()
                         };
+                        /* دیالوگِ ستینگ اجازهٔ رشد ندارد: اولین اندازهٔ
+                           اندازه‌گیری‌شده قفل می‌شود. گزارش‌های بعدیِ شیم
+                           (بعد از هر تغییرِ گزینه) دیالوگ را بلندتر و بلندتر
+                           می‌کردند تا نصفِ صفحه را می‌گرفت. */
+                        let (mut pw, mut ph) = (pw, ph);
+                        if role == "settings" {
+                            let f = *self.settings_box.entry(id.to_string()).or_insert((pw, ph));
+                            pw = pw.min(f.0.max(360));
+                            /* رشد تا ۱٫۵ برابرِ اولین اندازه مجاز است (ردیفِ
+                               هفتم و نوارِ اندازه جا شود) ولی نه بیشتر. */
+                            ph = ph.min(((f.1 as f64) * 1.5) as i32);
+                        }
                         if let Some(x) = self.wins.get_mut(&k) {
                             let cur = x.window.inner_size();
                             if (cur.width as i32 - pw).abs() > 2
