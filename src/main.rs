@@ -1139,27 +1139,9 @@ impl App {
             }
             Some(a)
         };
-        /* کشیدن‌و‌رهاکردن روی پنجرهٔ خودِ گجت (پنجرهٔ مستقل، نه فرزندِ مدیر):
-           بدونِ این هندلر، WebView2 رهاکردنِ فایل را به صفحه نمی‌رساند و
-           «دراپ نشد». مسیرها ⇒ UserEvent::Drop ⇒ صفحه (window.ghDrop). */
-        let dnd = {
-            let p3 = p2.clone();
-            let id3 = wid.clone();
-            move |e: wry::DragDropEvent| {
-                if let wry::DragDropEvent::Drop { paths, .. } = e {
-                    let list: Vec<String> =
-                        paths.iter().map(|x| x.to_string_lossy().to_string()).collect();
-                    if !list.is_empty() {
-                        let _ = p3.send_event(UserEvent::Drop { id: id3.clone(), paths: list });
-                    }
-                }
-                true
-            }
-        };
         let mut vb = WebViewBuilder::new()
             .with_url(&s.url)
             .with_initialization_script(&init)
-            .with_drag_drop_handler(dnd)
             .with_ipc_handler(move |req| {
                 let body = req.body().clone();
                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {

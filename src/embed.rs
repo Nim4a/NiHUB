@@ -265,30 +265,12 @@ pub fn spawn_web(
 ) -> Result<WebView, String> {
     let p = proxy;
     let wid = id.to_string();
-    /* کشیدن‌و‌رهاکردنِ فایل/میانبر روی پنجرهٔ گجت: WebView2 رویداد را به ما
-       می‌دهد؛ مسیرها را به‌عنوان UserEvent به حلقهٔ اصلی می‌فرستیم تا گجت
-       (تابع window.ghDrop) آیتم را به داک اضافه کند. روی ویندوز مقدار برگشتیِ
-       هندلر نادیده گرفته می‌شود. */
-    let dnd = {
-        let p2 = p.clone();
-        let wid2 = wid.clone();
-        move |e: wry::DragDropEvent| {
-            if let wry::DragDropEvent::Drop { paths, .. } = e {
-                let list: Vec<String> = paths.iter().map(|x| x.to_string_lossy().to_string()).collect();
-                if !list.is_empty() {
-                    let _ = p2.send_event(UserEvent::Drop { id: wid2.clone(), paths: list });
-                }
-            }
-            true
-        }
-    };
     let vb = WebViewBuilder::new()
         .with_url(url)
         .with_initialization_script(init)
         .with_bounds(bounds(slot, dpr))
         .with_transparent(true)
         .with_background_color((0, 0, 0, 0))
-        .with_drag_drop_handler(dnd)
         .with_ipc_handler(move |req| {
             let body = req.body().clone();
             if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
