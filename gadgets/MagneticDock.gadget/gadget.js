@@ -237,8 +237,32 @@
     syncWindow();
   }
 
+
+  /* هر رهاکردنی روی صفحهٔ داک را بگیر: WebView2 به‌صورت پیش‌فرض فایلِ رهاشده را
+     «باز» می‌کند؛ اگر مسیرش معتبر نباشد ویندوز دیالوگِ «The system cannot find the
+     drive specified» با عنوانِ همان مسیر می‌دهد (همان B:/). */
+  function ghDropGuard() {
+    var block = function (e) { e.preventDefault(); e.stopPropagation(); return false; };
+    ["dragenter", "dragover", "dragleave", "drop"].forEach(function (n) {
+      document.addEventListener(n, block, true);
+      window.addEventListener(n, block, true);
+    });
+    document.addEventListener("drop", function (e) {
+      try {
+        var dt = e.dataTransfer, paths = [];
+        if (dt && dt.files) for (var i = 0; i < dt.files.length; i++) {
+          var f = dt.files[i];
+          if (f && f.path) paths.push(f.path);
+        }
+        if (paths.length && w.ghDrop) w.ghDrop(paths);
+      } catch (err) { }
+    }, true);
+  }
+  window.ghDropGuard = ghDropGuard;
+
   w.__ghOwnOpacity = 1;   /* شفافیت را خودِ گجت روی #bar اعمال می‌کند */
   w.init = function () {
+    ghDropGuard();
     loadCfg(); lastKey = key(); render(); measure();
     var slots = $("slots");
     slots.addEventListener("mousemove", onMove);
