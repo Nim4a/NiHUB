@@ -120,7 +120,7 @@
     totalMs = min * 60000;
     endsAt = Date.now() + totalMs;
     if (timerId) clearInterval(timerId);
-    timerId = setInterval(tick, 500);
+    timerId = setInterval(tick, 1500);
     paint();
   }
 

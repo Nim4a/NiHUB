@@ -224,7 +224,8 @@
     if (cv) imgSave(cv, r.w || cv.width, r.h || cv.height);
   }
 
-  function tickClip() {
+  window.ghClipNow = function () { try { tickClip(); } catch (e) { } };
+function tickClip() {
     var seq = rpc("clip.seq");
     if (seq == null) return;
     if (lastSeq < 0) { lastSeq = seq; return; }
@@ -376,7 +377,7 @@
     /* چرخ‌دندهٔ نوار کنترل NiHUB این پنل را باز می‌کند، نه پنجرهٔ جدا. */
     w.__ghInlineSettings = function () { openPanel(); };
 
-    setInterval(tickClip, 700);
+    setInterval(tickClip, 1200);
     setInterval(tickCfg, 1500);
   };
 })(window);

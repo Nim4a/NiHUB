@@ -330,6 +330,6 @@
     slots.addEventListener("click", onClick);
     slots.addEventListener("mouseover", onOver);
     w.addEventListener("resize", function () { applyFit(); measure(); });
-    setInterval(poll, 1200);
+    setInterval(poll, 2500);
   };
 })(window);

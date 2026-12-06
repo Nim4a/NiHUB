@@ -251,6 +251,8 @@ struct App {
     /// فقط برای تشخیص تغییر اندازه و پرهیز از place تکراری استفاده می‌شود.
     exe_last: HashMap<String, (i32, i32, i32, i32)>,
     booted: bool,
+    /// آخرین شمارهٔ توالیِ کلیپ‌بورد که گجت‌ها از آن باخبرند
+    clip_seq: u32,
     /// عکس فوریِ لحظهٔ باز شدن دیالوگ تنظیمات هر گجت: (رکورد گجت، تنظیماتش).
     /// دکمهٔ «انصراف» باید همهچیز را به همین حالت برگرداند.
     oset: HashMap<String, (store::Entry, HashMap<String, serde_json::Value>)>,
@@ -417,6 +419,7 @@ fn main() {
         user_sized: HashSet::new(),
         exe_last: HashMap::new(),
         booted: false,
+        clip_seq: win::clip_seq(),
         oset: HashMap::new(),
         hub: embed::Hub::new(),
     };
@@ -2052,6 +2055,31 @@ impl App {
     // ---- تیک و تری -------------------------------------------------------
 
     fn tick(&mut self, target: &EventLoopWindowTarget<UserEvent>, cf: &mut ControlFlow) {
+        /* کلیپ‌بورد: هر تغییر در ویندوز شمارهٔ توالی را عوض می‌کند؛ همان لحظه
+           به گجت‌های کلیپ‌بورد خبر بده تا هرگز پُل نکنند. */
+        {
+            let cs = win::clip_seq();
+            if cs != self.clip_seq {
+                self.clip_seq = cs;
+                let keys: Vec<String> = self
+                    .wins
+                    .iter()
+                    .filter(|(k, w)| {
+                        k.ends_with("|main")
+                            && matches!(
+                                w.id.to_ascii_lowercase().as_str(),
+                                "flipclip" | "retroclip" | "niclip"
+                            )
+                    })
+                    .map(|(k, _)| k.clone())
+                    .collect();
+                for k in keys {
+                    if let Some(w) = self.wins.get(&k) {
+                        let _ = w.webview.evaluate_script("window.ghClipNow&&window.ghClipNow()");
+                    }
+                }
+            }
+        }
         /* ── خالی‌کردن دوره‌ایِ حافظهٔ WebView2 ───────────────────────────────
            ۱۷ پروسهٔ msedgewebview2 روی ~۶۷۵MB working set می‌نشستند؛ ویندوز
            اجازه می‌دهد صفحاتِ بی‌کار به دیسک برگردند. هر ۴۵ ثانیه، فقط اگر

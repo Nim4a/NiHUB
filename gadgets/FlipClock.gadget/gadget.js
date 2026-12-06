@@ -127,7 +127,7 @@
     collect();
     try { lastSnap = C.snapshot(); } catch (e) { }
     render();
-    setInterval(tick, 250);
+    setInterval(tick, 1000);
     setInterval(function () {
       try {
         var s = C.snapshot();

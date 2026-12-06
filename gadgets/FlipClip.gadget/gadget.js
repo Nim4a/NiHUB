@@ -314,7 +314,8 @@
     if (cv) imgSave(cv, r.w || cv.width, r.h || cv.height);
   }
 
-  function tickClip() {
+  window.ghClipNow = function () { try { tickClip(); } catch (e) { } };
+function tickClip() {
     var seq = rpc("clip.seq");
     if (seq == null) return;
     if (lastSeq < 0) { lastSeq = seq; return; }
@@ -349,7 +350,7 @@
     w.RC.load(); lastCfg = w.RC.key();
     load(); applyTheme(); render();
     document.addEventListener("click", onClick, true);   /* روی document تا از هندلرِ میزبان (data-nodrag) رد نشود */
-    setInterval(tickClip, 1200);
+    setInterval(tickClip, 2500);
     setInterval(tickCfg, 1000);
     tickClip();
   };
