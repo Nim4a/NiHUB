@@ -1,65 +1,28 @@
-/* Settings dialog. Fixed body size like the stock gadgets, because the Sidebar
-   settings host does not resize the document to fit its content. */
+/* Settings dialog — یک لایه، بدونِ قاعدهٔ تکراری.
+   بدنه به اندازهٔ محتوا بلند می‌شود و #sBox در جریانِ عادی است تا ردیفِ
+   «اندازه»ی هاب زیرش جا بگیرد (قبلاً دو قاعدهٔ #sBox و دو ارتفاعِ body
+   همدیگر را نقض می‌کردند و برچسبِ نوار بریده می‌شد). */
 html, body {
-  margin: 0;
-  padding: 0;
-  width: 300px;
-  height: 210px;
-  overflow: hidden;
-  background: transparent;
-  -ms-user-select: none;
+  margin: 0; padding: 0;
+  width: 300px; height: auto; min-height: 196px;
+  overflow: visible;
   font-family: "Segoe UI", Tahoma, sans-serif;
+  border-radius: 10px;
 }
-
-#sBox {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  width: 284px;
-  height: 194px;
-}
-
-.sRow {
-  position: relative;
-  left: 0;
-  top: 0;
-  width: 284px;
-  height: 26px;
-  margin-bottom: 2px;
-}
-
-.sLab {
-  position: absolute;
-  left: 0;
-  top: 5px;
-  width: 132px;
-  height: 17px;
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--gh-fg, #333333);
-}
-
-.sSel {
-  position: absolute;
-  left: 136px;
-  top: 2px;
-  width: 144px;
-  height: 20px;
-  font-family: "Segoe UI", Tahoma, sans-serif;
-  font-size: 11px;
-}
-
-/* ردیف «اندازه» (فقط در هاب) بعد از #sBox می‌آید؛ ارتفاع ثابت را آزاد
-   می‌کنیم تا ردیف در جریان عادی جا بگیرد و پنجره هم به آن اندازه بلند شود. */
-body { height: auto; min-height: 210px; overflow: visible; }
-#sBox { height: auto; }
-
-/* ── پس‌زمینهٔ خودِ دیالوگ (پترنِ ستینگ‌های هاب) ─────────────────── */
 html { background: #0d1016; }
 body {
   background: #0d1016 url("images/pattern.png") 0 0 / 480px auto repeat;
-  border-radius: 10px;
 }
-#sBox { border-radius: 10px; background: rgba(8,11,16,.55); padding: 6px; width: 284px; height: auto; }
-.sLab { color: #d6e6f2; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
-.sSel { border-radius: 5px; }
+#sBox {
+  position: relative; left: 0; top: 0;
+  margin: 8px;
+  width: 284px; height: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(8,11,16,.55);
+}
+.sRow { position: relative; width: 284px; height: 26px; margin-bottom: 2px; }
+.sLab { position: absolute; left: 0; top: 5px; width: 132px; height: 17px;
+  font-size: 11px; line-height: 15px; color: #d6e6f2; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+.sSel { position: absolute; left: 136px; top: 2px; width: 144px; height: 20px;
+  font-family: "Segoe UI", Tahoma, sans-serif; font-size: 11px; border-radius: 5px; }
