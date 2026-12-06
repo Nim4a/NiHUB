@@ -78,6 +78,19 @@
     return { gap: gap, pad: pad, barH: barH, w: W, h: H };
   }
 
+  var geom = { w: 0, h: 0 };
+
+  /* مقیاسِ جا شدن: هر بار که پنجره تغییر کند دوباره حساب می‌شود */
+  function applyFit() {
+    if (!geom.w || !geom.h) return;
+    var s = Math.min(1, (innerWidth - 2) / geom.w, (innerHeight - 2) / geom.h);
+    if (!(s > 0)) s = 1;
+    var d = $("dock");
+    if (!d) return;
+    d.style.transformOrigin = "left top";
+    d.style.transform = "scale(" + s.toFixed(3) + ")";
+  }
+
   function render() {
     var g = geometry();
     g.size0 = cfg.size;
@@ -86,10 +99,8 @@
     dock.style.width = g.w + "px"; dock.style.height = g.h + "px";
     dock.style.left = "0px"; dock.style.right = "auto";       /* RTL جعبه را از راست می‌چید */
     /* اگر پنجره از محتوا کوچک‌تر باشد، کلِ داک یک‌جا کوچک می‌شود (بدونِ بریدگی) */
-    var fitS = Math.min(1, (innerWidth - 2) / g.w, (innerHeight - 2) / g.h);
-    if (!(fitS > 0)) fitS = 1;
-    dock.style.transformOrigin = "left top";
-    dock.style.transform = "scale(" + fitS.toFixed(3) + ")";
+    geom.w = g.w; geom.h = g.h;
+    applyFit();
     bar.style.left = bar.style.right = (MARGIN/2) + "px";
     slots.style.left = slots.style.right = (MARGIN/2) + "px";
     bar.style.height = g.barH + "px";
@@ -318,7 +329,7 @@
     slots.addEventListener("mouseleave", onLeave);
     slots.addEventListener("click", onClick);
     slots.addEventListener("mouseover", onOver);
-    w.addEventListener("resize", measure);
+    w.addEventListener("resize", function () { applyFit(); measure(); });
     setInterval(poll, 1200);
   };
 })(window);
