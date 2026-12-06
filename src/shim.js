@@ -1843,7 +1843,9 @@
          must never be locked in - grow-only would then pin the window huge
          forever. The manager pane is a real page and sizes itself freely, so the
          gate applies to gadget pages only. */
-      if (CFG.role !== "manager" && (w > 400 || h > 800)) {
+      /* سقفِ «گجت کوچک» برای نوارها/داک‌های پهن شکسته بود: داکِ ۷۲۸px
+         رد می‌شد («size.bad») و هاب اندازه را ۴۰۰px می‌گرفت ⇒ داک نصفه. */
+      if (CFG.role !== "manager" && (w > 1600 || h > 1200)) {
         window.__ghDbg("size.bad", [w, h]);
         dumpDom();
         w = Math.min(w, 400); h = Math.min(h, 800);

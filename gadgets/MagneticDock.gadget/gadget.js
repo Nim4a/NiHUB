@@ -6,7 +6,6 @@
   var slotEls = [], cur = [], tgt = [], centres = [];
   var raf = null, lastKey = "";
   var zoomCache = 1, zoomAt = 0;
-  var tileSize = 56;   /* اندازهٔ مؤثرِ کاشی: از خودِ نوار درمی‌آید (سیال) */
 
   function $(id) { return document.getElementById(id); }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -81,21 +80,15 @@
 
   function render() {
     var g = geometry();
-    /* اندازهٔ کاشی سیال: از عرض/ارتفاعِ خودِ نوار درمی‌آید تا در هر اندازه‌ای
-       پنجره، آیکون‌ها کامل جا شوند (هیچ «نصفه» شدنی نماند). */
-    var barEl = $("bar");
-    var bw = Math.max(80, (barEl ? barEl.clientWidth : 600) - 12);
-    var bh = Math.max(40, (barEl ? barEl.clientHeight : 70) - 6);
-    var gapPx = Math.max(3, Math.round(bw / (cfg.n * 14)));
-    var byW = Math.floor((bw - (cfg.n - 1) * gapPx) / cfg.n);
-    var byH = Math.round(bh * 0.82);
-    tileSize = clamp(Math.min(byW, byH, cfg.size), 16, 104);
-    g.gap = gapPx;
-    g.size0 = tileSize;
+    g.size0 = cfg.size;
     document.body.className = (cfg.theme === "dark" ? "dark " : cfg.theme === "solid" ? "solid " : "") + (cfg.labels ? "labels" : "");
     var dock = $("dock"), bar = $("bar"), slots = $("slots");
-    /* اندازه را مدیر می‌دهد؛ صفحه فقط کلِ پنجره را پر می‌کند */
+    dock.style.width = g.w + "px"; dock.style.height = g.h + "px";
+    bar.style.left = bar.style.right = (MARGIN/2) + "px";
+    slots.style.left = slots.style.right = (MARGIN/2) + "px";
+    bar.style.height = g.barH + "px";
     bar.style.opacity = (cfg.op / 255).toFixed(3);   /* شفافیت فقط روی پنل، آیکون‌ها شارپ می‌مانند */
+    slots.style.height = g.barH + "px";   /* وسط‌چین داخلِ خودِ نوار، نه کلِ پنجره */
     slots.style.gap = g.gap + "px";
     slots.innerHTML = "";
     slotEls = []; cur = []; tgt = []; centres = [];
@@ -118,14 +111,14 @@
         var em = document.createElement("span");
         em.className = "em";
         em.textContent = it.emoji;
-        em.style.fontSize = Math.round(tileSize * 0.52) + "px";
+        em.style.fontSize = Math.round(cfg.size * 0.52) + "px";
         t.appendChild(em);
       } else {
         var tx = document.createElement("span");
         tx.className = "em";
         var has = !!(it && it.target);
         tx.textContent = has ? (String(it.label || "?").trim().charAt(0) || "?") : "+";
-        tx.style.fontSize = Math.round(tileSize * 0.42) + "px";
+        tx.style.fontSize = Math.round(cfg.size * 0.42) + "px";
         t.appendChild(tx);
       }
       s.appendChild(t);
@@ -189,9 +182,9 @@
       else busy = true;
       vel[i] = v; cur[i] = c;
       var s = slotEls[i], tile = s.firstChild;
-      tile.style.width = (tileSize * c) + "px";
-      tile.style.height = (tileSize * c) + "px";
-      tile.style.transform = "translateY(" + (-(c - 1) * tileSize / 2) + "px)";
+      tile.style.width = (cfg.size * c) + "px";
+      tile.style.height = (cfg.size * c) + "px";
+      tile.style.transform = "translateY(" + (-(c - 1) * cfg.size / 2) + "px)";
       s.style.width = g.size0 + "px";
     }
     raf = busy ? requestAnimationFrame(frame) : null;
@@ -229,11 +222,11 @@
      اختلاف را می‌سنجیم و درست می‌کنیم (فقط عرض؛ ارتفاع حدِ کمترِ هاب دارد). */
   var lastSizeAt = 0;
   /* درصدِ زومِ همین گجت از مدیر خوانده می‌شود؛ پنجره باید «CSS × زوم» باشد تا
-     محتوا دقیقاً جا شود. قبلاً dpr (که خودش شاملِ زوم است) ضرب می‌شد و هر
-     تغییرِ اندازه، پنجره را به‌اندازهٔ زوم کوچک/بزرگ و داک را نصفه می‌کرد. */
+     محتوا دقیقاً جا شود. قبلاً dpr (که با pct≠۱۰۰ خودش شاملِ زوم است) ضرب
+     می‌شد ⇒ هر تغییرِ اندازه پنجره را ناهم‌خوان و داک را نصفه می‌کرد. */
   function zoomFactor() {
     var now = Date.now();
-    if (zoomCache && now - zoomAt < 5000) return zoomCache;
+    if (zoomCache && now - zoomAt < 4000) return zoomCache;
     zoomAt = now;
     try {
       var st = rpc("mgr.state", []);
@@ -249,13 +242,40 @@
     return 1;
   }
 
-  function syncWindow() { /* اندازه را مدیر می‌دهد */ }
+  /* درصدِ زومِ این گجت از مدیر خوانده می‌شود؛ پنجره باید «CSS × زوم» باشد تا
+     محتوا دقیقاً جا شود. قبلاً dpr ضرب می‌شد که با pct≠۱۰۰ خودش شاملِ زوم است
+     ⇒ پنجره ناهم‌خوان و داک نصفه می‌شد. */
+  function zoomFactor() {
+    var now = Date.now();
+    if (zoomCache && now - zoomAt < 4000) return zoomCache;
+    zoomAt = now;
+    try {
+      var st = rpc("mgr.state", []);
+      var arr = (st && st.installed) || [];
+      for (var i = 0; i < arr.length; i++) {
+        if ((arr[i].path || "").indexOf("MagneticDock.gadget") >= 0) {
+          zoomCache = Math.max(0.5, Math.min(2.0, (arr[i].pct || 100) / 100));
+          return zoomCache;
+        }
+      }
+    } catch (e) { }
+    zoomCache = 1;
+    return 1;
+  }
 
-  function poll() {
-    loadCfg();
-    var k = key();
-    if (k !== lastKey) { lastKey = k; render(); measure(); }
-    syncWindow();
+  /* اندازه را میزبان/ابزارِ بیرونی می‌دهد؛ صفحه درخواست نمی‌فرستد تا با مدیر نجنگد. */
+  /* پنجره را به اندازهٔ محتوای خودش می‌برد — فقط وقتی اندازهٔ محتوا عوض شود
+     (تغییرِ «اندازهٔ کلی» یا تعداد)، نه در حلقه. */
+  var lastWin = { w: 0, h: 0 };
+  function syncWindow() {
+    var g2 = geometry();
+    if (g2.w === lastWin.w && g2.h === lastWin.h) return;
+    if (Math.abs(innerWidth - g2.w) <= 2 && Math.abs(innerHeight - g2.h) <= 2) {
+      lastWin = { w: g2.w, h: g2.h };
+      return;
+    }
+    lastWin = { w: g2.w, h: g2.h };
+    rpc("win.css", [g2.w, g2.h]);
   }
 
 
