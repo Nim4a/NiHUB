@@ -800,7 +800,17 @@ impl App {
         let mut lw = w;
         let mut lh = h;
         if let Some(win) = self.wins.get_mut(&key) {
-            win.window.set_inner_size(tao::dpi::PhysicalSize::new(w, h));
+            /* هرگز بزرگ‌تر از ناحیهٔ کارِ مانیتور نباش: پنجرهٔ ۹۱۱px روی مانیتورِ
+               ۹۰۰px، ۱۱px از لبهٔ راست بیرون می‌زد و داک «کات‌شده» دیده می‌شد. */
+            let (mut fw, mut fh) = (w, h);
+            if let Ok(p0) = win.window.outer_position() {
+                let (_, _, aw, ah) = win::work_area_at(p0.x + 20, p0.y + 20);
+                if aw > 100 && ah > 100 {
+                    fw = fw.min(aw);
+                    fh = fh.min(ah);
+                }
+            }
+            win.window.set_inner_size(tao::dpi::PhysicalSize::new(fw, fh));
             /* بعد از تغییرِ اندازه، پنجره را داخلِ کارِ مانیتور نگه دار: دیالوگِ
                ستینگ با تغییرِ تم/بک‌گراند اندازه‌اش عوض می‌شد و از لبهٔ مانیتور
                بیرون می‌زد. */
@@ -817,13 +827,34 @@ impl App {
                         .set_outer_position(tao::dpi::PhysicalPosition::new(nx, ny));
                 }
             }
+            /* bounds وب‌ویو را همین‌جا روی ناحیهٔ کلاینت ست کن. رویداد Resized
+               هم این کار را می‌کند، ولی ریسایزِ برنامه‌ای (مهارِ اندازه) گاهی
+               قبل از آمادهٔ وب‌ویو می‌رسد و innerWidth روی مقدارِ بوت (۴۰۰) گیر
+               می‌کرد؛ داک ۶۲۴px با محتوای ۴۰۱px رندر می‌شد. */
+            {
+                let cs = win.window.inner_size();
+                let sfv = win.window.scale_factor();
+                if sfv > 0.5 {
+                    let slot = embed::Slot {
+                        id: id.to_string(),
+                        x: 0.0,
+                        y: 0.0,
+                        w: cs.width as f64 / sfv,
+                        h: cs.height as f64 / sfv,
+                    };
+                    embed::set_bounds(&win.webview, &slot, sfv);
+                }
+            }
             /* manual را همین‌جا روی پنجره هم ست کن، نه فقط در بافر: گزارشِ
                بعدیِ صفحه (ipc size) فقط وقتی بزرگ می‌کند که manual=false باشد؛
                وگرنه اندازهٔ دستی بلافاصله بازنویسی می‌شد (TopFive10 در ارتفاع
                ۲۱۷ گیر می‌کرد). */
             win.manual = true;
             let sf = win.window.scale_factor();
-            if sf > 0.5 { lw = ((w as f64) / sf).round() as i32; lh = ((h as f64) / sf).round() as i32; }
+            if sf > 0.5 {
+                lw = ((fw as f64) / sf).round() as i32;
+                lh = ((fh as f64) / sf).round() as i32;
+            }
         }
         self.size_buf.insert(id.to_string(), (lw, lh));
         self.manual_buf.insert(id.to_string(), true);
