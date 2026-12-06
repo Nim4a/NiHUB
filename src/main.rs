@@ -2403,6 +2403,26 @@ impl App {
                            گجت بچسبان (نه فقط «داخل مانیتور نگه دار»). */
                         if role == "settings" || role == "flyout" {
                             self.place_dock(id, &role, pw.max(90), ph.max(70));
+                            /* بعد از جای‌گذاری، پنجره را داخلِ ناحیهٔ کارِ
+                               مانیتور مهار کن؛ وگرنه با هر تغییرِ ستینگ که ارتفاع
+                               محتوا را عوض می‌کند دیالوگ جابه‌جا/بیرون می‌زد. */
+                            if let Some(x) = self.wins.get(&k) {
+                                if let Ok(p) = x.window.outer_position() {
+                                    let (l, t, aw, ah) = win::work_area_at(p.x + 20, p.y + 20);
+                                    let sz = x.window.outer_size();
+                                    let nx = p.x.min(l + aw - sz.width as i32).max(l);
+                                    let ny = p.y.min(t + ah - sz.height as i32).max(t);
+                                    if nx != p.x || ny != p.y {
+                                        let _ = x.window.set_outer_position(
+                                            tao::dpi::PhysicalPosition::new(nx, ny),
+                                        );
+                                        crate::rpc::rlog(&format!(
+                                            "settings:clamp {} ({},{}) -> ({},{})",
+                                            id, p.x, p.y, nx, ny
+                                        ));
+                                    }
+                                }
+                            }
                         }
                         self.pct_done.insert(id.to_string());
                     }
