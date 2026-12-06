@@ -324,13 +324,6 @@
     loadCfg(); lastKey = key(); render(); measure();
     /* مبنای اندازهٔ هاب = همان جعبهٔ محتوای ما (وگرنه درصد با نسبتِ غلط می‌سازد) */
     try { (function (g0) { rpc("mgr.base", [g0.w, g0.h]); })(geometry()); } catch (eB) { }
-    /* پس از بوت، هاب ممکن است پنجره را به کفِ ۴۰۰px برگرداند؛ دو بارِ کوتاه
-       اندازهٔ درست را دوباره اعلام کن (نه در حلقه). */
-    [1200, 4000].forEach(function (ms) {
-      setTimeout(function () {
-        try { var gg = geometry(); rpc("win.css", [gg.w, gg.h]); } catch (eC) { }
-      }, ms);
-    });
     var slots = $("slots");
     slots.addEventListener("mousemove", onMove);
     slots.addEventListener("mouseleave", onLeave);
