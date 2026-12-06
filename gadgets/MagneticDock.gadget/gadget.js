@@ -305,6 +305,8 @@
   w.init = function () {
     ghDropGuard();
     loadCfg(); lastKey = key(); render(); measure();
+    /* مبنای اندازهٔ هاب = همان جعبهٔ محتوای ما (وگرنه درصد با نسبتِ غلط می‌سازد) */
+    try { (function (g0) { rpc("mgr.base", [g0.w, g0.h]); })(geometry()); } catch (eB) { }
     var slots = $("slots");
     slots.addEventListener("mousemove", onMove);
     slots.addEventListener("mouseleave", onLeave);

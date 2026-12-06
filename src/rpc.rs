@@ -905,6 +905,22 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
             let _ = ctx.proxy.send_event(crate::UserEvent::SizeCssPx(id.clone(), w, h));
             Value::Bool(true)
         }
+        /* مبنای اندازهٔ یک گجت را خودِ صفحه اعلام می‌کند (پیکسل CSS).
+           لازم است چون مبنای ذخیره‌شده ممکن است از گزارش‌های ردشدهٔ قبلی
+           خراب باشد (داک: ۹۰۲×۱۲۲ به‌جای ۷۲۸×۹۸) و آن‌وقت هر تغییرِ درصد،
+           پنجره را با نسبتِ غلط می‌سازد. */
+        "mgr.base" => {
+            let (w, h) = (a_int(&args, 0) as i32, a_int(&args, 1) as i32);
+            if w > 40 && h > 30 {
+                ctx.store.update(|d| {
+                    if let Some(e) = d.installed.iter_mut().find(|e| e.id == id) {
+                        e.w = w; e.h = h; e.bw = w; e.bh = h;
+                    }
+                });
+                ctx.store.save();
+            }
+            Value::Bool(true)
+        }
         "mgr.move" => {
             let id = a_str(&args, 0);
             let (x, y) = (a_int(&args, 1) as i32, a_int(&args, 2) as i32);
