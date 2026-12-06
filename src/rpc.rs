@@ -918,6 +918,13 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
                     }
                 });
                 ctx.store.save();
+                /* پنجره را همین حالا روی همان مبنا ببر؛ وگرنه هاب با پیش‌فرضِ
+                   ۴۰۰px می‌سازد و صفحه باید کلِ داک را کوچک کند (ریز دیده می‌شود). */
+                let _ = ctx.proxy.send_event(crate::UserEvent::SizeCssPx(
+                    id.clone(),
+                    w,
+                    h,
+                ));
             }
             Value::Bool(true)
         }

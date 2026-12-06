@@ -13,8 +13,9 @@ html, body {
   -webkit-user-select: none; user-select: none; cursor: default;
 }
 #dock {
-  /* fixed: مستقل از جهت/عرضِ بدنه؛ همیشه از گوشهٔ بالا-چپ و با مقیاسِ جا شدن */
-  position: fixed; left: 0; top: 0; margin: 0;
+  /* در جریانِ بدنه (نه fixed): شیم جعبهٔ body را «مبنای اندازه» گزارش می‌کند و
+     با fixed، بدنه صفر می‌شد و هاب پنجره را به کفِ ۴۰۰px برمی‌گرداند. */
+  position: relative; left: 0; right: auto; top: 0; margin: 0;
 }
 
 /* نوارِ شیشه‌ای */

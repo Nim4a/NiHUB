@@ -507,6 +507,25 @@ fn main() {
                                 "rsz:evt id={} sz={}x{} arm={} base={:?}",
                                 id, sz.width, sz.height, arm, app.win_base.get(&id)
                             ));
+                            /* ── وب‌ویو باید پنجره را دنبال کند ─────────────────────
+                               set_inner_size پنجره را بزرگ می‌کرد ولی child webview
+                               روی ابعادِ قبلی می‌ماند (innerWidth ثابت ۴۰۰ می‌ماند و
+                               داکِ ۱۳۸۰px مجبور می‌شد به ۲۸٪ کوچک شود). این‌جا
+                               bounds وب‌ویو روی کلِ ناحیهٔ کلاینت ست می‌شود. */
+                            if let Some(w) = app.wins.get(&k) {
+                                let cs = w.window.inner_size();
+                                let sf = w.window.scale_factor();
+                                if sf > 0.5 && cs.width > 10 && cs.height > 10 {
+                                    let slot = embed::Slot {
+                                        id: id.clone(),
+                                        x: 0.0,
+                                        y: 0.0,
+                                        w: cs.width as f64 / sf,
+                                        h: cs.height as f64 / sf,
+                                    };
+                                    embed::set_bounds(&w.webview, &slot, sf);
+                                }
+                            }
                             if arm {
                                 let (nw0, nh0) = (sz.width as i32, sz.height as i32);
                                 let old_zoom = app.wins.get(&k).map(|w| w.zoom).unwrap_or(1.0);
@@ -761,8 +780,10 @@ impl App {
     /// نمی‌خورد (خلاف size.pct که زوم را عوض می‌کرد و با اندازه‌گیری میزبان
     /// جنگ داشت و پنجره را تا ۱۲۵×۸۳ جمع می‌کرد).
     fn set_window_px(&mut self, id: &str, w: i32, h: i32) {
-        let w = w.clamp(90, 1200);
-        let h = h.clamp(90, 1600);
+        /* سقفِ ۱۲۰۰px داک‌های پهن را می‌بُرید: محتوای ۱۳۸۰px → پنجرهٔ ۸۰۸px
+           (روی مانیتورِ ۱۴۴۰px هم جا می‌شود). سقف حالا برای چند مانیتور است. */
+        let w = w.clamp(90, 6000);
+        let h = h.clamp(90, 4000);
         let key = key_of(id, "main");
         /* صفحه اندازه را در پیکسل فیزیکی می‌فرستد (innerWidth × dpr)؛ همان‌جا
            PhysicalSize ست می‌شود و در استور معادل منطقی (مبنای راه‌اندازی)
