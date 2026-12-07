@@ -2461,7 +2461,7 @@ impl App {
                             pw = pw.min(f.0.max(360));
                             /* رشد تا ۱٫۵ برابرِ اولین اندازه مجاز است (ردیفِ
                                هفتم و نوارِ اندازه جا شود) ولی نه بیشتر. */
-                            ph = ph.min(((f.1 as f64) * 1.5) as i32);
+                            ph = ph.min(((f.1 as f64) * 2.0) as i32);
                         }
                         if let Some(x) = self.wins.get_mut(&k) {
                             let cur = x.window.inner_size();
