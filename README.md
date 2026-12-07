@@ -45,7 +45,7 @@ WebView2 و بدون نیاز به `sidebar.exe`. گجت‌ها پنجره‌ه�
 **راه دستی (بدون نصب):**
 
 1. از [Releases](https://github.com/Nim4a/NiHUB/releases) فایل `NiHUB-v1.1.0-win64.zip` را بگیر.
-2. هرجا خواستی باز کن و `gadget_hub.exe` را اجرا کن. پوشهٔ `gadgets` باید کنارش بماند.
+2. فایلِ `NiHUB-Portable-<نسخه>.exe` را دانلود کن؛ هرجا خواستی بگذار و اجرا کن. پوشهٔ `gadgets` باید کنارش بماند.
 3. ویندوز ۱۰/۱۱ و **WebView2 Runtime** لازم است (روی ویندوز ۱۱ از قبل هست).
 
 ### ساخت از سورس
@@ -120,7 +120,8 @@ optionally start NiHUB with Windows. Your settings and gadgets in `%APPDATA%\Gad
 uninstalls.
 
 **Portable zip:** download `NiHUB-v1.1.0-win64.zip` from
-[Releases](https://github.com/Nim4a/NiHUB/releases), extract anywhere, run `gadget_hub.exe`
+[Releases](https://github.com/Nim4a/NiHUB/releases), grab `NiHUB-Setup-<version>.exe` (installer) or
+`NiHUB-Portable-<version>.exe` (no install; keep the `gadgets` folder beside it)
 (keep the `gadgets/` folder next to it). Requires Windows 10/11 with the WebView2 runtime.
 
 ### Build the installer

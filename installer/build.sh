@@ -36,6 +36,9 @@ open(dst, "w", encoding="utf-8-sig", newline="\r\n").write(s)
 print("wrote", dst, len(s), "chars")
 PY
 
+echo "== ۳٫۵/۴ نسخهٔ پرتابل"
+cp "$ROOT/target/release/gadget_hub.exe" "$OUT/NiHUB-Portable-$VER.exe"
+
 echo "== ۴/۴ کامپایل با NSIS"
 "$NSIS" -V2 "/DVERSION=$VER" "/DSTAGE=$STAGE" "/DOUTDIR=$OUT" "$INST/NiHUB.utf8.nsi" | tail -5
 
