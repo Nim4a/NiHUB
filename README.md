@@ -59,6 +59,11 @@ cargo build --release
 
 | گجت | توضیح |
 |---|---|
+| داک آیکون‌ها | داک شیشه‌ای/تیره با آیکون‌های بزرگ و درگ‌اند‌دراپ — ساختهٔ همین پروژه |
+| FlipClip | تاریخچهٔ کلیپ‌بورد به‌شکل برگه‌های ورقی (متن + تصویر، پین) — ساختهٔ همین پروژه |
+| RetroClip | تاریخچهٔ کلیپ‌بورد با ظاهر نوارِ فیلم — ساختهٔ همین پروژه |
+| Flip Clock | ساعت رقمی با انیمیشنِ ورق — ساختهٔ همین پروژه |
+| NIMonitor | مانیتور CPU/RAM/دیسک/شبکه — ساختهٔ همین پروژه |
 | تقویم شمسی | تاریخ شمسی، ساعت، اوقات و ظاهر قابل تنظیم — ساختهٔ همین پروژه |
 | SoundDeck | میکسر صدا با اسلایدر و انتخاب دستگاه — ساختهٔ همین پروژه |
 | کلیپ‌بورد (NiClip) | تاریخچهٔ کلیپ‌بورد با ۴۰ آیتم — ساختهٔ همین پروژه |
@@ -75,10 +80,21 @@ cargo build --release
 ### تصاویر
 
 <div align="center">
-<img src="screenshots/shamsi.png" width="130"> <img src="screenshots/sounddeck.png" width="220">
-<img src="screenshots/ipinfo.png" width="200"> <img src="screenshots/topfive10.png" width="120">
-<img src="screenshots/autoshutdown.png" width="130"> <img src="screenshots/niclip.png" width="150">
+<img src="screenshots/dock.png" width="300" alt="داک آیکون‌ها">
+<img src="screenshots/sounddeck.png" width="230" alt="SoundDeck">
+<img src="screenshots/flipclip.png" width="130" alt="FlipClip">
+<img src="screenshots/retroclip.png" width="150" alt="RetroClip">
+<img src="screenshots/flipclock.png" width="180" alt="Flip Clock">
+<img src="screenshots/nimonitor.png" width="180" alt="NIMonitor">
+<img src="screenshots/shamsi.png" width="150" alt="تقویم شمسی">
+<img src="screenshots/customcalendar.png" width="150" alt="تقویم میلادی">
+<img src="screenshots/ipinfo.png" width="190" alt="IP Info">
+<img src="screenshots/topfive10.png" width="130" alt="Top 5">
+<img src="screenshots/displayoff.png" width="120" alt="Monitor Off">
+<img src="screenshots/autoshutdown.png" width="130" alt="AutoShutdown">
 </div>
+
+> اسکرین‌شات‌ها مستقیم از خودِ صفحهٔ گجت گرفته شده‌اند (۲×، پس‌زمینه شفاف، بدونِ دسکتاپ).
 
 ---
 
