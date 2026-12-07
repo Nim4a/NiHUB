@@ -321,6 +321,14 @@ fn main() {
         return;
     }
 
+    /* پروفایلِ WebView2 بیرون از پوشهٔ نصب: داخلِ پوشهٔ نصب با کیلِ سختِ پروسه
+       خراب می‌شد و بوتِ بعدی روی ۲ گجت قفل می‌کرد (دو بار اندازه‌گیری شد). */
+    {
+        let d = store::appdata_dir().join("webview2");
+        let _ = std::fs::create_dir_all(&d);
+        unsafe { std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", &d) };
+    }
+
     // نمونه‌بردار CPU/RAM برای گجت‌های legacy (System.Machine در مرورگر وجود ندارد)
     crate::win::start_perf_sampler();
     // ثبت هر panic (حتی آن‌هایی که tao با catch_unwind می‌بلعد) روی دیسک
