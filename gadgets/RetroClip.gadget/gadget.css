@@ -2,8 +2,8 @@
    قانون‌ها: فقط transform/opacity انیمیت می‌شود؛ متن شارپ می‌ماند؛ prefers-reduced-motion ✓ */
 * { box-sizing: border-box; }
 /* اندازهٔ ذاتی: میزبان پنجره را از همین می‌سازد ⇒ کارتِ فشردهٔ ۱۷۶×۱۰۰ */
-html { background:transparent; overflow:hidden; }
-body { width:176px; height:100px; margin:0; padding:0; background:transparent; overflow:hidden;
+html { background:transparent; overflow:hidden; ; height:100%; }
+body { width:100%; height:100%; margin:0; padding:0; background:transparent; overflow:hidden;
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
 #frame { position:relative; width:100%; height:100%; border-radius:var(--rad,10px); overflow:hidden;
   background:transparent; box-shadow: inset 0 0 0 1px var(--edge), 0 4px 14px rgba(0,0,0,.42); }

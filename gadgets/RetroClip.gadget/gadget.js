@@ -78,7 +78,22 @@
     r.setProperty("--rowb", dark ? hex2rgbA(p.acc, .34) : "rgba(17,24,38,.16)");
   }
 
-  function ordered() {
+    /* پنجره که عوض می‌شود، کارت هم بلافاصله پر می‌شود (وگرنه بدنه در اندازهٔ
+     قبلی گیر می‌کند و پایینِ ویجت خالی می‌ماند). */
+  window.ghFillOnResize = function () {
+    try {
+      var h = window.innerHeight || 0;
+      if (h > 40) {
+        document.body.style.height = h + "px";
+        var fr = document.getElementById("frame");
+        if (fr) fr.style.height = h + "px";
+      }
+    } catch (e) { }
+  };
+  window.addEventListener("resize", window.ghFillOnResize);
+  setTimeout(window.ghFillOnResize, 400);
+
+function ordered() {
     var p = [], o = [], i;
     for (i = 0; i < hist.length; i++) (hist[i].pin ? p : o).push(hist[i]);
     p.sort(function (a, b) { return b.ts - a.ts; });
@@ -88,9 +103,12 @@
   /* ارتفاعِ کارت = هدر + تعداد ردیف‌ها؛ پنجره ثابت است، کارت خودش جمع می‌شود */
   var lastWinH = 0;
   function fitHeight(rows) {
-    var h = 25 + rows * 20;
-    /* سقفِ سخت: ۲۵۸px ≈ ۱۱ ردیف؛ بیشتر از آن ⇒ لیست اسکرول می‌دهد. */
-    var cap = 258; if (h > cap) h = cap;
+    /* کارت همیشه ارتفاعِ پنجره را پر می‌کند (سقفِ ۲۵۸px برداشته شد: ویجت
+       «نصفه» می‌شد و لیست فقط ۱۱ ردیف نشان می‌داد). فقط وقتی محتوا از
+       پنجره بلندتر است، پنجره بزرگ می‌شود — هرگز کوچک نمی‌شود. */
+    var winH0 = window.innerHeight || 0;
+    var need = 25 + rows * 20;
+    var h = Math.max(Math.min(need, 470), winH0);
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
     /* ⚠️ خودِ پنجره را هم اندازه بگیر. بدونِ این، میزبان پنجره را با اندازه‌ای که
@@ -98,12 +116,12 @@
        viewport ۵۷px در حالی که کارت باید ۱۴۵ باشد ⇒ یک ردیفِ نصفه وسطِ صفحه. */
     try {
       var cur = window.innerHeight || 0;
-      if (h !== lastWinH && Math.abs(cur - h) > 2 && w.__ghRpc && !window.__ghApplyingSize) {
+      if (h > cur + 2 && w.__ghRpc && !window.__ghApplyingSize) {
         lastWinH = h;
         /* ⚠️ میزبان اعدادِ win.size را **فیزیکی** می‌گیرد و بر dpr تقسیم می‌کند؛
            فرستادنِ pxِ CSS باعث می‌شد پنجره کوچک شود (اندازه‌گیری: 177×165 ⇒ 109×102 ✗). */
         var dpr = window.devicePixelRatio || 1;
-        w.__ghRpc("win.size", [Math.round((window.innerWidth || 176) * dpr), Math.round(h * dpr)]);
+        w.__ghRpc("win.size", [Math.round((window.innerWidth || 176) * dpr), Math.round(Math.min(h, 470) * dpr)]);
       }
     } catch (e) {}
     return h;

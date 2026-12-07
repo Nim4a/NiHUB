@@ -132,22 +132,39 @@
 
   /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
   function fitHeight(rows) {
-    var h = 62 + rows * 22;
-    var cap = 340; if (h > cap) h = cap;
+    /* پرکردنِ ارتفاعِ پنجره؛ سقفِ ۳۴۰px برداشته شد (ویجت «نصفه» می‌شد) */
+    var winH0 = window.innerHeight || 0;
+    var need = 62 + rows * 22;
+    var h = Math.max(Math.min(need, 470), winH0);
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
     try {
       var cur = window.innerHeight || 0;
-      if (w.__ghRpc && (h !== lastWinH || Math.abs(cur - h) > 2)) {
+      if (w.__ghRpc && h > cur + 2) {
         lastWinH = h;
         var dpr = window.devicePixelRatio || 1;
-        w.__ghRpc("win.size", [Math.round(148 * dpr), Math.round(h * dpr)]);
+        w.__ghRpc("win.size", [Math.round(148 * dpr), Math.round(Math.min(h, 470) * dpr)]);
       }
     } catch (e) {}
     return h;
   }
 
-  function ordered() {
+    /* پنجره که عوض می‌شود، کارت هم بلافاصله پر می‌شود (وگرنه بدنه در اندازهٔ
+     قبلی گیر می‌کند و پایینِ ویجت خالی می‌ماند). */
+  window.ghFillOnResize = function () {
+    try {
+      var h = window.innerHeight || 0;
+      if (h > 40) {
+        document.body.style.height = h + "px";
+        var fr = document.getElementById("frame");
+        if (fr) fr.style.height = h + "px";
+      }
+    } catch (e) { }
+  };
+  window.addEventListener("resize", window.ghFillOnResize);
+  setTimeout(window.ghFillOnResize, 400);
+
+function ordered() {
     var p = [], o = [], i;
     for (i = 0; i < hist.length; i++) (hist[i].pin ? p : o).push(hist[i]);
     p.sort(function (a, b) { return b.ts - a.ts; });

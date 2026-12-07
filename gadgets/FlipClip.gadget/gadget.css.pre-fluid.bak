@@ -1,0 +1,86 @@
+/* FlipClip — تختهٔ سِیج با حاشیهٔ خیلی نازک، دکمهٔ سه‌بعدیِ بیرون‌زده، پنلِ زیتونی و ردیف‌های کرم.
+   قانون‌ها: حاشیهٔ سبز ۳px (پایین ۱۳px برای برند)، دکمه با perspective واقعاً سه‌بعدی. */
+* { box-sizing: border-box; }
+html { background: transparent; overflow: hidden; }
+body { width:148px; height:172px; margin:0; padding:0; background:transparent; overflow:hidden;
+  font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; -webkit-user-select:none; user-select:none; cursor:default; }
+/* گاترِ راست/پایین: جای بیرون‌زدگیِ دکمه و گیره — بدونِ رنگ */
+#bgwrap, #board { position:absolute; left:0; top:0; right:16px; bottom:7px; border-radius:9px; }
+#bgwrap { position:absolute; inset:0; border-radius:9px; pointer-events:none; background:transparent; }
+#board { border:0; outline:0;
+  background: linear-gradient(170deg, var(--body1,#d3d6c4) 0%, var(--body2,#c6c9b6) 45%, var(--body3,#b7bba5) 100%);
+  box-shadow: 0 4px 11px rgba(30,34,22,.30); }
+/* پنلِ زیتونی با حاشیهٔ سبزِ خیلی نازک (۳px) و نوارِ پایین برای برند */
+#panel { position:absolute; inset:3px 3px 13px 3px; border-radius:4px; overflow:hidden;
+  background: linear-gradient(170deg, var(--pan1,#95a184) 0%, var(--pan2,#8b9679) 60%, var(--pan3,#7f8a6e) 100%);
+  box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+#stage { position:absolute; inset:0; opacity: var(--alpha, 1); }
+.hd { position:relative; height:18px; display:flex; align-items:center; padding:0 5px; color:#f2f4ec;
+  border-bottom:1.5px solid var(--acc,#e0902e);
+  background: linear-gradient(180deg, var(--hd1,#6f7b62), var(--hd2,#5f6b53) 70%, var(--hd3,#57634b)); }
+.hdEnd { position:absolute; right:4px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:3px; }
+#cnt { font-family:Consolas,monospace; font-size:8.5px; font-weight:700; color:#f4f6ee; opacity:.92; }
+#ttl { font-size:9.5px; font-weight:700; color:#f4f6ee; text-shadow:0 1px 1px rgba(0,0,0,.25); }
+.dot { width:5px; height:5px; border-radius:50%; background:#e0902e; box-shadow:0 0 4px rgba(224,144,46,.55); }
+#wins { position:absolute; left:3px; right:3px; top:19px; bottom:3px; display:flex; flex-direction:column; gap:2px;
+  justify-content:flex-start; overflow-y:auto; scrollbar-width:none; background:transparent; padding:1px 0 2px; }
+#wins::-webkit-scrollbar { width:0; height:0; }
+/* کارتِ ورقی: مثلِ ورقِ ساعت — درآمدگیِ نرم، لولای نازک، دو نیمهٔ تقریباً هم‌رنگ */
+.row { position:relative; flex:0 0 22px; height:22px; display:flex; align-items:center; cursor:pointer;
+  border-radius:4px; overflow:hidden;
+  background: linear-gradient(180deg,
+    var(--cardT,#faf6ef) 0%, var(--cardT2,#f7f2e9) 48.5%,
+    var(--cardB,#f5f0e6) 51.5%, var(--cardB2,#f1ece1) 100%);
+  box-shadow: 0 1px 1.5px rgba(40,32,18,.13), 0 0 0 .5px rgba(60,52,34,.10),
+              inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.05);
+  transition: transform 130ms var(--ease,cubic-bezier(.23,1,.32,1)), box-shadow 130ms ease; }
+/* لولای ملایم (بدونِ خطِ پررنگِ قبلی) */
+.row::after { content:""; position:absolute; left:3px; right:3px; top:50%; height:1px; pointer-events:none;
+  background: rgba(92,86,66,.13); box-shadow: 0 .5px 0 rgba(255,255,255,.32); }
+.row:hover { transform: translateY(-.5px);
+  box-shadow: 0 2.5px 4px rgba(40,32,18,.20), 0 0 0 .5px rgba(60,52,34,.12),
+              inset 0 1px 0 rgba(255,255,255,.6); }
+.row:active { transform: scale(.995); }
+.tx { flex:1; min-width:0; padding:0 5px; font-size:9.5px; line-height:1.15; color:var(--ink,#2b2a22);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:rtl; }
+.nm { flex:none; order:-1; width:20px; align-self:stretch; display:grid; place-items:center;
+  border-left:1px solid rgba(120,112,88,.18); }
+.ix { font-family:Consolas,monospace; font-size:8.5px; font-weight:700; color:var(--acc,#4a4736);
+  text-shadow: var(--accShadow, 0 1px 0 rgba(255,255,255,.45)); opacity:.95; }
+.pin, .rm { flex:none; width:13px; height:13px; margin-left:2px; padding:0; border:0; border-radius:3px;
+  background:transparent; color:rgba(50,48,36,.5); line-height:0; cursor:pointer; opacity:0;
+  transition:opacity 120ms ease, transform 130ms var(--ease,cubic-bezier(.23,1,.32,1)); }
+.row:hover .pin, .row:hover .rm { opacity:.9; }
+.pin.on { opacity:1; color:#a96b00; }
+.pin:hover, .rm:hover { opacity:1; background:rgba(0,0,0,.09); } .pin:active, .rm:active { transform:scale(.88); }
+.row.copied { box-shadow: inset 0 0 0 2px var(--acc,#e0902e); }
+#empty { position:absolute; inset:24px 8px 6px; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#3a4230; }
+#empty b { font-size:10px; } #empty span { font-size:8px; opacity:.75; }
+/* برند در نوارِ پایینِ تخته، سمتِ چپ */
+.brand { position:absolute; left:5px; bottom:2px; font-family:"Segoe UI",Tahoma,sans-serif; font-size:8px; letter-spacing:.02em; }
+.brand i { font-style:italic; color:#81856e; }
+.brand b { color:var(--acc,#d9822b); font-weight:700; }
+
+/* ── دکمهٔ سطلِ آشغال: فقط تصویرِ فلزیِ کاربر، بدونِ هیچ افکتِ دوروبر
+   (سایهٔ تماس، حلقهٔ لبه و دیوارهٔ سه‌بعدی حذف شدند). حالاتِ تعامل باقی است. ── */
+#trash { position:absolute; left:18px; top:12px; width:15px; height:15px; margin-top:-7.5px;
+  border:0; padding:0; background:transparent; cursor:pointer; z-index:9;
+  transition: transform 150ms cubic-bezier(.23,1,.32,1); }
+#trash .face { position:absolute; inset:8%; display:grid; place-items:center;
+  background:transparent; filter:none; }
+#trash .face svg { width:100%; height:100%; display:block; }
+#trash:active { transform: scale(.93); }
+#trash.arm .face svg { filter: sepia(1) saturate(9) hue-rotate(-18deg) brightness(1.02); }
+#trash.arm { box-shadow: 0 0 0 2px rgba(232,72,56,.95), 0 0 6px rgba(232,72,56,.55); border-radius:4px; }
+
+/* گیرهٔ فلزیِ پایین که کمی بیرون می‌زند */
+#clip { position:absolute; left:50%; bottom:2px; width:50px; height:13px; margin-left:-25px; border-radius:3px 3px 5px 5px; z-index:5;
+  background: linear-gradient(180deg,#d7dbd5 0%,#a9b0ad 42%,#7d8481 60%,#c3c9c5 100%); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+.flipA { animation: flapUp 280ms cubic-bezier(.23,1,.32,1); transform-origin:50% 50%; }
+@keyframes flapUp { 0% { transform: rotateX(90deg); filter:brightness(.55); } 100% { transform: rotateX(0); filter:brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .flipA { animation:none !important; } }
+
+/* ردیفِ عکس: بندانگشتی کوچک کنارِ متن */
+.row.img .th { height: 14px; width: auto; max-width: 46px; object-fit: cover; border-radius: 2px;
+  margin-inline-end: 4px; box-shadow: 0 1px 1px rgba(40,32,18,.28); flex: 0 0 auto; }
+.row.img .tx { font-size: 10px; opacity: .82; }
