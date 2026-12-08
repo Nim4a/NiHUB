@@ -1,0 +1,53 @@
+/* تقویم دوگانه — یک کارت، دو تقویم. شمسی با لهجهٔ فیروزه‌ای، میلادی با بنفش. */
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; width:100%; height:100%; background:transparent; overflow:hidden;
+  font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; color:#eaf2f7;
+  -webkit-user-select:none; user-select:none; cursor:default; }
+#card {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  border-radius:var(--rad,16px); padding:calc(9px * var(--s,1)) calc(11px * var(--s,1)) calc(10px * var(--s,1));
+  background:
+    linear-gradient(180deg, rgba(28,34,44,.92), rgba(14,18,24,.94)),
+    radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.07), transparent 60%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);   /* بدونِ سایهٔ بیرونی: پشتِ گوشه‌های گرد را تیره می‌کرد */
+  overflow:hidden;
+}
+#top { display:flex; align-items:center; gap:calc(7px * var(--s,1)); font-size:calc(11.5px * var(--s,1)); color:#c9d7e2; letter-spacing:.2px; }
+#top .sep { color:#5d707e; }
+#gwd { margin-inline-start:auto; font-size:calc(11px * var(--s,1)); color:#9fb3c2; letter-spacing:.3px; }
+#split { flex:1; display:flex; align-items:stretch; margin-top:calc(6px * var(--s,1)); }
+.half { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  border-radius:calc(11px * var(--s,1)); padding:calc(5px * var(--s,1)) calc(4px * var(--s,1)) calc(6px * var(--s,1)); position:relative; overflow:hidden; }
+.half.sham { background:linear-gradient(180deg, var(--accS-soft,#22c7c0), rgba(255,255,255,.03)); }
+.half.greg { background:linear-gradient(180deg, var(--accG-soft,#8b7bf7), rgba(255,255,255,.03)); }
+.half.sham::before, .half.greg::before {
+  content:""; position:absolute; inset-inline-start:0; top:14%; bottom:14%; width:2px; border-radius:2px;
+}
+.half.sham::before { background:var(--accS,#22c7c0); box-shadow:0 0 9px var(--accS,#22c7c0); }
+.half.greg::before { background:var(--accG,#8b7bf7); box-shadow:0 0 9px var(--accG,#8b7bf7); }
+.big { font-size:calc(31px * var(--s,1)); line-height:1; font-weight:700; letter-spacing:-.5px; }
+.sham .big { color:#eafffb; text-shadow:0 0 14px var(--accS,#22c7c0); }
+.greg .big { color:#f2efff; text-shadow:0 0 14px var(--accG,#8b7bf7); }
+.mon { font-size:calc(10.5px * var(--s,1)); font-weight:500; color:#e6eef4; white-space:nowrap; }
+.tag { font-size:calc(8.5px * var(--s,1)); letter-spacing:.14em; color:#7c8e9c; margin-top:1px; }
+.rule { width:calc(9px * var(--s,1)); }
+
+/* تم‌ها */
+body.glass #card { background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(232,238,246,.09) 55%, rgba(255,255,255,.05));
+  box-shadow:0 1px 5px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.14); }
+body.solid #card { background:linear-gradient(180deg,#2b3341,#1a1f29); }
+
+/* تمِ روشن */
+body.light #card { background:linear-gradient(180deg,#f7f4ee,#eae5dc); box-shadow:inset 0 0 0 1px rgba(60,50,35,.16); }
+body.light #top { color:#5d5346; }
+body.light #gwd { color:#7b7062; }
+body.light .mon { color:#3a3327; }
+body.light .tag { color:#847a6b; }
+body.light .sham .big { color:#0f6f69; text-shadow:none; }
+body.light .greg .big { color:#5a4b9e; text-shadow:none; }
+body.light .half.sham { background:linear-gradient(180deg, rgba(34,199,192,.18), rgba(34,199,192,.06)); }
+body.light .half.greg { background:linear-gradient(180deg, rgba(139,123,247,.18), rgba(139,123,247,.06)); }
+
+
+/* کارت کلِ پنجره را پر می‌کند و با مقیاسِ --s در هر اندازه‌ای جا می‌شود
+   (جعبهٔ ثابت ۲۴۲×۱۴۷ در پنجرهٔ کوچک از لبه بیرون می‌زد). */

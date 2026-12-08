@@ -8,8 +8,15 @@
   var lastKey = "";
 
   /* مقیاسِ نسبی: طرح برای 242×147 کشیده شده؛ هر پنجره‌ای با همان نسبت بزرگ/کوچک شود */
-  /* مقیاسِ نسبی حذف شد: محتوا اندازهٔ ثابت دارد و صفحه هیچ اندازه‌ای گزارش نمی‌کند */
-  function scale() { document.documentElement.style.setProperty("--s", "1"); }
+  /* مقیاسِ نسبی از اندازهٔ پنجره: کارت همیشه جا می‌شود */
+  var BASE_W = 242, BASE_H = 147;
+  function scale() {
+    var s = Math.min((window.innerWidth || BASE_W) / BASE_W, (window.innerHeight || BASE_H) / BASE_H);
+    if (!(s > 0.3)) s = 1;
+    document.documentElement.style.setProperty("--s", Math.max(0.4, Math.min(2.4, s)).toFixed(3));
+  }
+  window.addEventListener("resize", scale);
+  scale();
 
   function apply() {
     DC.load();
