@@ -44,3 +44,8 @@ html, body { width:100%; height:auto; min-height:0; margin:0; overflow:visible;
   border-radius:7px; padding:0 6px; font-size:9.5px; text-shadow:0 0 7px rgba(34,225,255,.45);
 }
 .r { background:rgba(5,8,12,.6) !important; }
+
+/* هر گروهِ اندازه در کارتِ جدا تا «تعداد ردیف»، «عرض» و «فونت» با هم قاطی نشوند */
+.grp { border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.035); border-radius:8px; padding:6px 7px 7px; margin-bottom:6px; }
+.grp .cap { margin:0 0 4px; }
+.grp .rows { display:flex; flex-wrap:wrap; gap:4px; }

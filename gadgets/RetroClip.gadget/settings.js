@@ -101,14 +101,14 @@
     box.innerHTML = "";
     CW.forEach(function (v) {
       var b = document.createElement("button");
-      b.className = "r"; b.setAttribute("data-cw", v); b.textContent = String(v);
+      b.className = "r"; b.setAttribute("data-cw", v); b.textContent = v + "px";
       box.appendChild(b);
     });
     var box2 = $("fsSel"); if (!box2) return;
     box2.innerHTML = "";
     FS.forEach(function (v) {
       var b = document.createElement("button");
-      b.className = "r"; b.setAttribute("data-fs", v); b.textContent = String(v);
+      b.className = "r"; b.setAttribute("data-fs", v); b.textContent = v + "px";
       box2.appendChild(b);
     });
   }
