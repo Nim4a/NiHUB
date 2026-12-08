@@ -260,4 +260,26 @@
 
   if (document.readyState === "complete" || document.readyState === "interactive") setTimeout(init, 0);
   else window.addEventListener("DOMContentLoaded", init);
+
+  /* ── جا شدنِ محتوا در هر اندازه‌ای ────────────────────────────────
+     اگر پنجره از محتوای گجت کوچک‌تر باشد، کارت را با نسبتِ یکنواخت
+     جمع می‌کنیم تا هیچ ردیفی (مثلِ NET و نمودارش) بریده نشود. */
+  function fitCard() {
+    try {
+      var w = document.getElementById("wrap");
+      if (!w) return;
+      w.style.transform = "none";
+      var cw = w.scrollWidth || 1, ch = w.scrollHeight || 1;
+      var s = Math.min(1, (window.innerWidth - 2) / cw, (window.innerHeight - 2) / ch);
+      if (!(s > 0.2)) s = 1;
+      w.style.transformOrigin = "top right";
+      w.style.position = "absolute";
+      w.style.top = "0";
+      w.style.right = "0";
+      w.style.transform = "scale(" + s.toFixed(3) + ")";
+    } catch (e) { }
+  }
+  window.addEventListener("resize", fitCard);
+  setInterval(fitCard, 1500);
+  fitCard();
 })();
