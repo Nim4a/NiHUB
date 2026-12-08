@@ -469,7 +469,7 @@ fn main() {
                         .collect();
                     app.settle.retain(|(t, _, _, _)| *t > now);
                     for (id, w, h) in due {
-                        app.set_window_fit(&id, w, h);
+                        crate::rpc::rlog(&format!("settle:skip id={} ({}x{})", id, w, h));
                     }
                 }
             }
