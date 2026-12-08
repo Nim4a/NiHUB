@@ -1,0 +1,30 @@
+/* دیالوگِ تنظیماتِ تقویم دوگانه — همان زبانِ بصریِ کارت، فشرده. */
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; width:100%; height:auto; min-height:0; overflow:visible;
+  background:#0b0f15; color:#e7eff5; font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif;
+  -webkit-user-select:none; user-select:none; }
+#wrap { padding:9px 11px 12px; display:flex; flex-direction:column; gap:6px; }
+.ttl { display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#dfeaf2; }
+.ttl .dot { width:6px; height:6px; border-radius:50%; background:#22c7c0; box-shadow:0 0 8px #22c7c0; }
+.grp { border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.035); border-radius:8px; padding:6px 7px 7px; }
+.cap { font-family:Consolas,monospace; font-size:8.5px; letter-spacing:.16em; color:#7f97a8; margin:0 0 5px; }
+.rows { display:flex; flex-wrap:wrap; gap:4px; }
+.r { appearance:none; -webkit-appearance:none; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05);
+  color:#cfe0ea; font-family:inherit; font-size:10px; padding:4px 8px; border-radius:6px; cursor:pointer;
+  transition:background 120ms ease,border-color 120ms ease,color 120ms ease; }
+.r:hover { background:rgba(255,255,255,.10); }
+.r.on { background:rgba(34,199,192,.22); border-color:#22c7c0; color:#eafffd; box-shadow:0 0 0 1px rgba(34,199,192,.5) inset; }
+#pv { border-radius:var(--rad,12px); border:1px solid rgba(255,255,255,.10); background:linear-gradient(180deg,#1b2129,#11161d);
+  padding:7px 9px 8px; display:flex; flex-direction:column; gap:5px; }
+.pvTop { display:flex; align-items:center; font-size:10.5px; color:#c9d7e2; }
+.pvGwd { margin-inline-start:auto; color:#9fb3c2; }
+.pvSplit { display:flex; gap:6px; }
+.pvHalf { flex:1; border-radius:8px; padding:5px 6px; display:flex; flex-direction:column; align-items:center; }
+.pvHalf b { font-size:19px; line-height:1; }
+.pvHalf i { font-size:9px; font-style:normal; color:#dfe9f0; margin-top:2px; }
+.pvHalf.s { background:linear-gradient(180deg,rgba(34,199,192,.22),rgba(34,199,192,.06)); }
+.pvHalf.s b { color:#bff6f2; }
+.pvHalf.g { background:linear-gradient(180deg,rgba(139,123,247,.22),rgba(139,123,247,.06)); }
+.pvHalf.g b { color:#ded8ff; }
+#done { align-self:center; font-size:9.5px; color:#22c7c0; opacity:0; transition:opacity 160ms ease; }
+#done.show { opacity:1; }

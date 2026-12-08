@@ -1,34 +1,37 @@
-/* تقویم دوگانه: شمسی (جلالی) + میلادی در یک کارت، با ساعتِ زنده */
+/* تقویم دوگانه: شمسی (جلالی) + میلادی. سرِ کارت: روزِ هفتهٔ شمسی و میلادی. */
 (function () {
   "use strict";
-  var J = window.Jalali;
+  var J = window.Jalali, DC = window.DC;
   var GMON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
+  var GDAY = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   function $(id) { return document.getElementById(id); }
+  var lastKey = "";
+
+  function apply() {
+    DC.load();
+    var r = document.documentElement.style;
+    r.setProperty("--rad", DC.cfg.rad + "px");
+    r.setProperty("--accS", "rgb(" + DC.accS() + ")");
+    r.setProperty("--accG", "rgb(" + DC.accG() + ")");
+    r.setProperty("--accS-soft", "rgba(" + DC.accS() + ",.16)");
+    r.setProperty("--accG-soft", "rgba(" + DC.accG() + ",.16)");
+    document.body.className = DC.cfg.theme;
+    lastKey = DC.key();
+  }
 
   function paint() {
     var d = new Date();
     var gy = d.getFullYear(), gm = d.getMonth() + 1, gd = d.getDate();
     var j = J.toJalaali(gy, gm, gd);
-    var wd = J.WEEK_FULL[J.weekdayJ(gy, gm, gd)];
-
-    $("wd").textContent = wd;
-    var hh = d.getHours(), mm = d.getMinutes();
-    $("clock").textContent = J.fa((hh < 10 ? "0" : "") + hh) + ":" + J.fa((mm < 10 ? "0" : "") + mm);
-
+    $("wd").textContent = J.WEEK_FULL[J.weekdayJ(gy, gm, gd)];
+    $("gwd").textContent = GDAY[d.getDay()];
     $("jd").textContent = J.fa(j.jd);
     $("jm").textContent = J.MONTHS[j.jm - 1] + " " + J.fa(j.jy);
-
     $("gd").textContent = String(gd);
     $("gm").textContent = GMON[gm - 1] + " " + gy;
-    return (gy + "-" + gm + "-" + gd + " " + hh + ":" + mm);
   }
 
-  var last = "";
-  function tick() { var k = paint(); if (k !== last) last = k; }
-  tick();
-  setInterval(tick, 1000);
-
-  /* ابعاد را به میزبان اعلام کن (کارت مربعِ کوچک) */
-  try { if (System && System.Gadget) System.Gadget.background = ""; } catch (e) { }
+  apply();
+  paint();
+  setInterval(function () { if (DC.key() !== lastKey) apply(); paint(); }, 1000);
 })();
