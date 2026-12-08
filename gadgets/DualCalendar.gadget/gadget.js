@@ -33,5 +33,9 @@
 
   apply();
   paint();
-  setInterval(function () { if (DC.key() !== lastKey) apply(); paint(); }, 1000);
+  setInterval(function () {
+    DC.load();                       /* هر ثانیه از میزبان تازه بخوان */
+    if (DC.key() !== lastKey) apply();
+    paint();
+  }, 1000);
 })();
