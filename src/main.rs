@@ -213,6 +213,10 @@ struct App {
     launch_tries: HashMap<String, u32>,
     /// زودترین زمانی که گجت بعدی صف راهاندازی شود
     boot_next: std::time::Instant,
+    /// یک‌بار تنظیمِ اندازهٔ پنجره بعد از ساخت (پیش‌تر صفحه می‌توانست با
+    /// گزارش‌های خودش پنجره را ۱۳۰۰px کند؛ حالا میزبان یک‌بار اندازهٔ استور
+    /// را تحمیل می‌کند و تمام).
+    settle: Vec<(std::time::Instant, String, i32, i32)>,
     move_buf: HashMap<String, (i32, i32)>,
     /// زمان نمایش هر فلای‌اوت — تا از‌دست‌دادن فوکوس در همان لحظهٔ باز شدن
     /// باعث بسته‌شدن فوری پنل نشود.
@@ -406,6 +410,7 @@ fn main() {
         procs: HashMap::new(),
         pending: Vec::new(),
         boot_q: Vec::new(),
+        settle: Vec::new(),
         launch_tries: HashMap::new(),
         boot_next: std::time::Instant::now(),
         move_buf: HashMap::new(),
@@ -453,6 +458,19 @@ fn main() {
                 if Instant::now() >= next_tick {
                     next_tick = Instant::now() + Duration::from_millis(TICK_MS);
                     app.tick(target, cf);
+                    /* اندازهٔ یک‌باره: اگر صفحه/شیم پنجره را بزرگ کرده باشد،
+                       به اندازهٔ استور برگردان (فقط یک‌بار). */
+                    let now = Instant::now();
+                    let due: Vec<(String, i32, i32)> = app
+                        .settle
+                        .iter()
+                        .filter(|(t, _, _, _)| *t <= now)
+                        .map(|(_, id, w, h)| (id.clone(), *w, *h))
+                        .collect();
+                    app.settle.retain(|(t, _, _, _)| *t > now);
+                    for (id, w, h) in due {
+                        app.set_window_fit(&id, w, h);
+                    }
                 }
             }
 
@@ -1368,6 +1386,9 @@ impl App {
                 born: Instant::now(),
             },
         );
+        if s.role == "main" && s.w > 40 && s.h > 40 {
+            self.settle.push((Instant::now() + Duration::from_millis(900), s.id.clone(), s.w, s.h));
+        }
         Some(())
     }
 
@@ -2463,8 +2484,8 @@ impl App {
                        × dpr همان صفحه = پیکسل فیزیکی پنجره. با این روش زومِ
                        حافظه‌ای WebView2 هم بی‌اثر می‌شود. */
                     if w > 40 && h > 30 {
-                        let pw = (w as f64 * d).round() as i32;
-                        let ph = (h as f64 * d).round() as i32;
+                        let mut pw = (w as f64 * d).round() as i32;
+                        let mut ph = (h as f64 * d).round() as i32;
                         /* دیالوگ تنظیمات پنجرهٔ خودش را دارد؛ اندازه‌اش هم از
                            محتوای همان صفحه می‌آید (پنل Advanced بلند می‌شود). */
                         let k = if role == "settings" {
@@ -2513,6 +2534,24 @@ impl App {
                                 if role == "settings" {
                                     let _ = x.window.set_visible(true);
                                     let _ = x.window.set_focus();
+                                }
+                                /* گاردِ سخت: هیچ گجتی از ناحیهٔ کارِ مانیتور بزرگ‌تر نشود.
+                                   (یک گزارشِ اشتباهِ صفحه کلِ پنجره را ۱۳۰۰px می‌کرد و
+                                   از مانیتور بیرون می‌رفت؛ این‌جا قطع می‌شود.) */
+                                if role != "settings" && role != "flyout" {
+                                    let wa = crate::win::work_area_at(200, 200);
+                                    let cw = (wa.2 as f64 / d).round() as i32;
+                                    let ch = (wa.3 as f64 / d).round() as i32;
+                                    let pw2 = pw.min((cw as f64 * d).round() as i32).max(80);
+                                    let ph2 = ph.min((ch as f64 * d).round() as i32).max(60);
+                                    if pw2 != pw || ph2 != ph {
+                                        crate::rpc::rlog(&format!(
+                                            "ipc:size CLAMP id={} {}x{} -> {}x{} (work {}x{})",
+                                            id, pw, ph, pw2, ph2, cw, ch
+                                        ));
+                                        pw = pw2;
+                                        ph = ph2;
+                                    }
                                 }
                                 crate::rpc::rlog(&format!(
                                     "ipc:size id={} box={}x{} dpr={:.4} -> {}x{}",

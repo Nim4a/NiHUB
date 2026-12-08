@@ -134,13 +134,8 @@
 
   /* اندازهٔ پنجره را دقیقاً به پیکسلِ CSS ببر (RPC «win.fit» — بدونِ ضریبِ زوم).
      نسخهٔ قبلی با بازخوردِ ضرب/تقسیم نوسان می‌کرد و پنجره بلند می‌شد. */
-  function ghFitWindow(tw, th) {
-    try {
-      tw = Math.max(120, Math.round(tw)); th = Math.max(80, Math.round(th));
-      /* فقط عرض را ست کن؛ ارتفاع را دست نزن (ارتفاع از محتوا/کاربر می‌آید) */
-      if (window.__ghRpc) window.__ghRpc("win.fit", [tw, Math.round(window.innerHeight || th)]);
-    } catch (e) { }
-  }
+  /* هیچ ریسایزی از صفحه صادر نمی‌شود؛ مالکِ اندازه میزبان است. */
+  function ghFitWindow(tw, th) { }
   window.ghFitWindow = ghFitWindow;
   window.ghApplyLook = ghApplyLook;
 
@@ -150,7 +145,7 @@
       var c = (window.RC && window.RC.cfg) || {};
       /* اندازهٔ فونت فعلاً اعمال نمی‌شود (چیدمان را می‌شکست) */
       var cw = parseInt(c.cw || 0, 10);
-      document.body.style.width = (cw > 60 ? cw : 148) + "px";
+      /* عرض: پنجره مالک است */
     } catch (e) { }
   }
 
