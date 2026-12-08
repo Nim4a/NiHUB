@@ -154,36 +154,10 @@
     } catch (e) { }
   }
 
-  /* پنجره که عوض شد، کارت هم بلافاصله هم‌اندازه می‌شود (بدونِ این، پایینِ
-     ویجت خالی/«نصفه» می‌ماند). */
-  window.addEventListener("resize", function () {
-    try {
-      var hh = window.innerHeight || 0;
-      if (hh > 40) {
-        document.body.style.height = hh + "px";
-        var fr = document.getElementById("frame");
-        if (fr) fr.style.height = hh + "px";
-      }
-    } catch (e) { }
-  });
 
-  function fitHeight(rows) {
-    /* پرکردنِ ارتفاعِ پنجره؛ سقفِ ۳۴۰px برداشته شد (ویجت «نصفه» می‌شد) */
-    var winH0 = window.innerHeight || 0;
-    var need = 62 + rows * 22;
-    var h = need;   /* ارتفاع فقط از تعداد ردیف؛ پنجره را با win.fit می‌بریم */
-    try { document.body.style.height = h + "px";
-          var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
-    try {
-      var cur = window.innerHeight || 0;
-      if (w.__ghRpc && h > cur + 2) {
-        lastWinH = h;
-        var dpr = window.devicePixelRatio || 1;
-        w.__ghRpc("win.size", [Math.round(148 * dpr), Math.round(Math.min(h, 470) * dpr)]);
-      }
-    } catch (e) {}
-    return h;
-  }
+  /* ارتفاع: کارت با CSS کلِ پنجره را پر می‌کند (height:100%)؛ صفحه هیچ
+     اندازه‌ای به میزبان گزارش نمی‌کند تا حلقهٔ رشد/کوچک‌شدن شکل نگیرد. */
+  function fitHeight(rows) { return 0; }
 
     /* پنجره که عوض می‌شود، کارت هم بلافاصله پر می‌شود (وگرنه بدنه در اندازهٔ
      قبلی گیر می‌کند و پایینِ ویجت خالی می‌ماند). */

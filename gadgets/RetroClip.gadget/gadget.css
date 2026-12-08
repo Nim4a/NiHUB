@@ -75,3 +75,7 @@ body { width:100%; height:100%; margin:0; padding:0; background:transparent; ove
 .it.img .th { height: 14px; width: auto; max-width: 46px; object-fit: cover; border-radius: 2px;
   margin-inline-end: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.28); flex: 0 0 auto; }
 .it.img .tx { font-size: 10px; opacity: .85; }
+
+/* کارت همیشه کلِ پنجره را پر می‌کند (بدونِ JS) */
+html, body { height:100% !important; }
+#frame { height:100% !important; }

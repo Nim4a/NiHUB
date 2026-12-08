@@ -112,43 +112,10 @@ function ordered() {
     } catch (e) { }
   }
 
-  /* پنجره که عوض شد، کارت هم بلافاصله هم‌اندازه می‌شود (بدونِ این، پایینِ
-     ویجت خالی/«نصفه» می‌ماند). */
-  window.addEventListener("resize", function () {
-    try {
-      var hh = window.innerHeight || 0;
-      if (hh > 40) {
-        document.body.style.height = hh + "px";
-        var fr = document.getElementById("frame");
-        if (fr) fr.style.height = hh + "px";
-      }
-    } catch (e) { }
-  });
 
-  function fitHeight(rows) {
-    /* کارت همیشه ارتفاعِ پنجره را پر می‌کند (سقفِ ۲۵۸px برداشته شد: ویجت
-       «نصفه» می‌شد و لیست فقط ۱۱ ردیف نشان می‌داد). فقط وقتی محتوا از
-       پنجره بلندتر است، پنجره بزرگ می‌شود — هرگز کوچک نمی‌شود. */
-    var winH0 = window.innerHeight || 0;
-    var need = 25 + rows * 20;
-    var h = need;   /* ارتفاع فقط از تعداد ردیف؛ پنجره را با win.fit می‌بریم */
-    try { document.body.style.height = h + "px";
-          var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
-    /* ⚠️ خودِ پنجره را هم اندازه بگیر. بدونِ این، میزبان پنجره را با اندازه‌ای که
-       لحظهٔ ساخت (قبل از CSS/JS) خوانده می‌سازد و کارت بریده می‌شود — اندازه‌گیری‌شده:
-       viewport ۵۷px در حالی که کارت باید ۱۴۵ باشد ⇒ یک ردیفِ نصفه وسطِ صفحه. */
-    try {
-      var cur = window.innerHeight || 0;
-      if (h > cur + 2 && w.__ghRpc && !window.__ghApplyingSize) {
-        lastWinH = h;
-        /* ⚠️ میزبان اعدادِ win.size را **فیزیکی** می‌گیرد و بر dpr تقسیم می‌کند؛
-           فرستادنِ pxِ CSS باعث می‌شد پنجره کوچک شود (اندازه‌گیری: 177×165 ⇒ 109×102 ✗). */
-        var dpr = window.devicePixelRatio || 1;
-        w.__ghRpc("win.size", [Math.round((window.innerWidth || 176) * dpr), Math.round(Math.min(h, 470) * dpr)]);
-      }
-    } catch (e) {}
-    return h;
-  }
+  /* ارتفاع: کارت با CSS کلِ پنجره را پر می‌کند (height:100%)؛ صفحه هیچ
+     اندازه‌ای به میزبان گزارش نمی‌کند تا حلقهٔ رشد/کوچک‌شدن شکل نگیرد. */
+  function fitHeight(rows) { return 0; }
 
   var pendingClear = 0;
   var PIN = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>';
