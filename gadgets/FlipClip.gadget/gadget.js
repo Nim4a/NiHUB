@@ -145,7 +145,7 @@
       var box = document.querySelector("#board") || document.querySelector("#frame") || document.querySelector("#card");
       if (box) { box.style.width = cw + "px"; box.style.margin = "0 auto"; }
       var list = document.getElementById("wins") || document.getElementById("list") || document.getElementById("rows");
-      if (list) { list.style.maxHeight = (rows * 22) + "px"; list.style.overflowY = "auto"; }
+      if (list) { list.style.maxHeight = (rows * 24) + "px";   /* گامِ واقعیِ ردیف‌ها ۲۴px است، نه ۲۲ */ list.style.overflowY = "auto"; }
     } catch (e) { }
   }
   function ghFitWindow(tw, th) {
@@ -370,7 +370,7 @@ function tickClip() {
       ghApplyLook();
       var cc = (w.RC && w.RC.cfg) || {};
       var cwv = parseInt(cc.cw || 0, 10) || 148;
-      ghFitWindow(cwv, 62 + (parseInt(cc.rows || 4, 10)) * 22);
+      ghFitWindow(cwv, 78 + (parseInt(cc.rows || 4, 10)) * 24);
     }
   }
 
@@ -393,7 +393,7 @@ function tickClip() {
     setTimeout(function () {
     try {
       var c0 = (w.RC && w.RC.cfg) || {};
-      ghFitWindow(parseInt(c0.cw || 0, 10) || 148, 62 + (parseInt(c0.rows || 4, 10)) * 22);
+      ghFitWindow(parseInt(c0.cw || 0, 10) || 148, 78 + (parseInt(c0.rows || 4, 10)) * 24);
     } catch (e) { }
   }, 1500);
   setInterval(tickClip, 2500);
