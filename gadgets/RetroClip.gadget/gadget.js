@@ -106,12 +106,24 @@ function ordered() {
   function ghApplyLook() {
     try {
       var c = (window.RC && window.RC.cfg) || {};
-      var fs = parseFloat(c.fs || 0);
-      if (fs > 4) document.documentElement.style.fontSize = fs + "px";
+      /* اندازهٔ فونت فعلاً اعمال نمی‌شود (چیدمان را می‌شکست) */
       var cw = parseInt(c.cw || 0, 10);
       document.body.style.width = (cw > 60 ? cw : 176) + "px";
     } catch (e) { }
   }
+
+  /* پنجره که عوض شد، کارت هم بلافاصله هم‌اندازه می‌شود (بدونِ این، پایینِ
+     ویجت خالی/«نصفه» می‌ماند). */
+  window.addEventListener("resize", function () {
+    try {
+      var hh = window.innerHeight || 0;
+      if (hh > 40) {
+        document.body.style.height = hh + "px";
+        var fr = document.getElementById("frame");
+        if (fr) fr.style.height = hh + "px";
+      }
+    } catch (e) { }
+  });
 
   function fitHeight(rows) {
     /* کارت همیشه ارتفاعِ پنجره را پر می‌کند (سقفِ ۲۵۸px برداشته شد: ویجت
