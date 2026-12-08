@@ -891,9 +891,12 @@ impl App {
             .map(|w| w.window.scale_factor())
             .filter(|s| *s > 0.5)
             .unwrap_or(1.0);
-        let pw = ((w.max(60) as f64) * sf).round() as i32;
-        let ph = ((h.max(60) as f64) * sf).round() as i32;
-        crate::rpc::rlog(&format!("win.fit id={} css={}x{} sf={:.3} -> {}x{}", id, w, h, sf, pw, ph));
+        /* زومِ وب‌ویو هم در پیکسلِ CSS ضرب می‌شود (vp = physical / (sf × zoom))؛
+           اگر ضرب نشود، هر درخواست به‌اندازهٔ ۱/zoom کوچک می‌رسد. */
+        let z = self.wins.get(&key).map(|w| w.zoom).unwrap_or(1.0).max(0.3);
+        let pw = ((w.max(60) as f64) * sf * z).round() as i32;
+        let ph = ((h.max(60) as f64) * sf * z).round() as i32;
+        crate::rpc::rlog(&format!("win.fit id={} css={}x{} sf={:.3} zoom={:.3} -> {}x{}", id, w, h, sf, z, pw, ph));
         self.set_window_px(id, pw, ph);
     }
 
