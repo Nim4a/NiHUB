@@ -7,6 +7,16 @@
   function $(id) { return document.getElementById(id); }
   var lastKey = "";
 
+  /* مقیاسِ نسبی: طرح برای 242×147 کشیده شده؛ هر پنجره‌ای با همان نسبت بزرگ/کوچک شود */
+  var BASE_W = 242, BASE_H = 147;
+  function scale() {
+    var s = Math.min((window.innerWidth || BASE_W) / BASE_W, (window.innerHeight || BASE_H) / BASE_H);
+    if (!(s > 0.3)) s = 1;
+    document.documentElement.style.setProperty("--s", Math.max(0.45, Math.min(2.4, s)).toFixed(3));
+  }
+  window.addEventListener("resize", scale);
+  scale();
+
   function apply() {
     DC.load();
     var r = document.documentElement.style;
