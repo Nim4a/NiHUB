@@ -47,6 +47,8 @@
     cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
     cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
     cfg.rows = clamp(read("rows", "4"), 2, 20, 4);
+    cfg.cw = clamp(read("cw", "0"), 0, 400, 0);
+    cfg.fs = clamp(read("fs", "0"), 0, 24, 0);
     return cfg;
   }
   function set(k, v) {

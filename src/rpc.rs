@@ -900,6 +900,11 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
            «win.size» فیزیکی می‌گیرد و صفحه باید dpr را بداند؛ با زومِ درصدی
            (pct) مقدارِ dpr شاملِ زوم هم می‌شود و پنجره به‌اندازهٔ زوم بزرگ/کوچک
            می‌شد (داک نصفه). این یکی مستقل از زوم است. */
+        "win.fit" => {
+            let (w, h) = (a_int(&args, 0) as i32, a_int(&args, 1) as i32);
+            let _ = ctx.proxy.send_event(crate::UserEvent::SizeFit(id.clone(), w, h));
+            Value::Bool(true)
+        }
         "win.css" => {
             let (w, h) = (a_int(&args, 0) as i32, a_int(&args, 1) as i32);
             let _ = ctx.proxy.send_event(crate::UserEvent::SizeCssPx(id.clone(), w, h));

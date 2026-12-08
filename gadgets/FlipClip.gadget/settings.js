@@ -127,5 +127,40 @@
     RC.load(); RC.set("rows", r); RC.load(); mark();
     flash("تعداد ردیف: " + fa(r));
   }
-  w.init = function () { RC.load(); build(); mark(); };
+  /* عرض و اندازهٔ فونت جدا از «تعداد ردیف» */
+  var CW = [140,160,180,200,220], FS = [9,10,11,12,13];
+  function buildCW() {
+    var box = $("cwSel"); if (!box) return;
+    box.innerHTML = "";
+    CW.forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "r"; b.setAttribute("data-cw", v); b.textContent = String(v);
+      box.appendChild(b);
+    });
+    var box2 = $("fsSel"); if (!box2) return;
+    box2.innerHTML = "";
+    FS.forEach(function (v) {
+      var b = document.createElement("button");
+      b.className = "r"; b.setAttribute("data-fs", v); b.textContent = String(v);
+      box2.appendChild(b);
+    });
+  }
+  function markCW() {
+    var cw = parseInt(RC.cfg.cw || 148, 10), fs = parseInt(RC.cfg.fs || 11, 10);
+    if ($("cwVal")) $("cwVal").textContent = String(cw);
+    if ($("fsVal")) $("fsVal").textContent = String(fs);
+    Array.prototype.forEach.call(document.querySelectorAll("#cwSel .r"), function (b) {
+      b.className = (parseInt(b.getAttribute("data-cw"), 10) === cw) ? "r on" : "r";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#fsSel .r"), function (b) {
+      b.className = (parseInt(b.getAttribute("data-fs"), 10) === fs) ? "r on" : "r";
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest ? ev.target.closest("#cwSel .r, #fsSel .r") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-cw")) { RC.load(); RC.set("cw", parseInt(t.getAttribute("data-cw"), 10)); RC.load(); mark(); markCW(); flash("عرض: " + t.textContent); }
+    if (t.hasAttribute("data-fs")) { RC.load(); RC.set("fs", parseInt(t.getAttribute("data-fs"), 10)); RC.load(); mark(); markCW(); flash("فونت: " + t.textContent); }
+  }, true);
+  w.init = function () { RC.load(); build(); buildCW(); mark(); markCW(); };
 })(window);

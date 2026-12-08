@@ -40,7 +40,7 @@
     var r = parseInt(h.substr(0,2),16)||0, g = parseInt(h.substr(2,2),16)||0, b = parseInt(h.substr(4,2),16)||0;
     return (r*299 + g*587 + b*114) / 1000 < 128;
   }
-  var cfg = { bg: 0, acc: 0, pn: 0, img: 1, opacity: 255, rows: 4 };
+  var cfg = { bg: 0, acc: 0, pn: 0, img: 1, opacity: 255, rows: 4, cw: 0, fs: 0 };
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   /* مهم: گجت و پنجرهٔ ستینگ دو ویوویو جدا هستند و کشِ درون‌صفحه‌ایِ
      System.Gadget.Settings بین‌شان هم‌گام نمی‌شود ⇒ از RPCِ میزبان می‌خوانیم
@@ -63,6 +63,8 @@
     cfg.acc = clamp(read("acc", "0"), 0, ACC.length - 1, 0);
     cfg.opacity = clamp(read("opacity", "255"), 40, 255, 255);
     cfg.rows = clamp(read("rows", "4"), 2, 20, 4);
+    cfg.cw = clamp(read("cw", "0"), 0, 400, 0);
+    cfg.fs = clamp(read("fs", "0"), 0, 24, 0);
     cfg.pn = clamp(read("pn", "0"), 0, PN.length - 1, 0);
     cfg.img = clamp(read("img", "1"), 0, 1, 1);
     return cfg;
@@ -72,9 +74,9 @@
     try { if (w.__ghRpc) { w.__ghRpc("settings.set", [k, "" + v]); done = 1; } } catch (e) {}
     var s = st(); if (s) { try { s.writeString(k, "" + v); } catch (e) {} }
     if (!done) { /* فقط کشِ محلی */ }
-    cfg[k] = (k === "bg" || k === "acc" || k === "rows" || k === "pn" || k === "img") ? parseInt(v, 10) : v;
+    cfg[k] = (k === "bg" || k === "acc" || k === "rows" || k === "pn" || k === "img" || k === "cw" || k === "fs") ? parseInt(v, 10) : v;
   }
-  function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.pn + "|" + cfg.img + "|" + cfg.opacity + "|" + cfg.rows; }
+  function key() { return cfg.bg + "|" + cfg.acc + "|" + cfg.pn + "|" + cfg.img + "|" + cfg.opacity + "|" + cfg.rows + "|" + cfg.cw + "|" + cfg.fs; }
   function palette() { return { bg: BG[cfg.bg] || BG[0], acc: (ACC[cfg.acc] || ACC[0]).c, pn: PN[cfg.pn] || PN[0] }; }
   w.RC = { BG: BG, ACC: ACC, PN: PN, cfg: cfg, load: load, set: set, key: key, palette: palette, isDark: isDark };
 })(window);

@@ -102,6 +102,36 @@ function ordered() {
   }
   /* ارتفاعِ کارت = هدر + تعداد ردیف‌ها؛ پنجره ثابت است، کارت خودش جمع می‌شود */
   var lastWinH = 0;
+
+  /* اندازهٔ پنجره را با بازخوردِ اندازه‌گیری تنظیم کن (میزبان ضریبِ زوم را هم
+     در محاسبه دارد؛ یک‌بار ضرب کافی نیست). حداکثر ۴ گام. */
+  function ghFitWindow(tw, th) {
+    var tries = 0;
+    (function step() {
+      var w = window.innerWidth || 1, h = window.innerHeight || 1;
+      if (Math.abs(w - tw) <= 2 && Math.abs(h - th) <= 2) return;
+      if (tries++ > 3) return;
+      var dpr = window.devicePixelRatio || 1;
+      var nw = Math.max(60, Math.round(w * dpr * (tw / w)));
+      var nh = Math.max(60, Math.round(h * dpr * (th / h)));
+      try { if (window.__ghRpc) window.__ghRpc("win.size", [nw, nh]); } catch (e) { }
+      setTimeout(step, 320);
+    })();
+  }
+  window.ghFitWindow = ghFitWindow;
+  window.ghApplyLook = ghApplyLook;
+
+  /* عرض و اندازهٔ فونتِ دلخواه از ستینگ (کلیدهای cw و fs) */
+  function ghApplyLook() {
+    try {
+      var c = (window.RC && window.RC.cfg) || {};
+      var fs = parseFloat(c.fs || 0);
+      if (fs > 4) document.documentElement.style.fontSize = fs + "px";
+      var cw = parseInt(c.cw || 0, 10);
+      document.body.style.width = (cw > 60 ? cw : 176) + "px";
+    } catch (e) { }
+  }
+
   function fitHeight(rows) {
     /* کارت همیشه ارتفاعِ پنجره را پر می‌کند (سقفِ ۲۵۸px برداشته شد: ویجت
        «نصفه» می‌شد و لیست فقط ۱۱ ردیف نشان می‌داد). فقط وقتی محتوا از
@@ -293,7 +323,16 @@ function tickClip() {
   function tickCfg() {
     w.RC.load();
     var k = w.RC.key();
-    if (k !== lastCfg) { lastCfg = k; applyTheme(); render(); }
+    if (k !== lastCfg) {
+      lastCfg = k;
+      applyTheme();
+      render();
+      try { window.RC = w.RC; } catch (e) { }
+      ghApplyLook();
+      var cc = (w.RC && w.RC.cfg) || {};
+      var cwv = parseInt(cc.cw || 0, 10) || 176;
+      ghFitWindow(cwv, 25 + (parseInt(cc.rows || 4, 10)) * 20);
+    }
   }
 
   /* همهٔ کلیک‌ها اینجا: ردیف = کپی، ✕ = حذف، ✕ هدر = پاک‌کردن (دو مرحله‌ای) */
