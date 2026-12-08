@@ -132,20 +132,14 @@
 
   /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
 
-  /* اندازهٔ پنجره را با بازخوردِ اندازه‌گیری تنظیم کن (میزبان ضریبِ زوم را هم
-     در محاسبه دارد؛ یک‌بار ضرب کافی نیست). حداکثر ۴ گام. */
+  /* اندازهٔ پنجره را دقیقاً به پیکسلِ CSS ببر (RPC «win.fit» — بدونِ ضریبِ زوم).
+     نسخهٔ قبلی با بازخوردِ ضرب/تقسیم نوسان می‌کرد و پنجره بلند می‌شد. */
   function ghFitWindow(tw, th) {
-    var tries = 0;
-    (function step() {
-      var w = window.innerWidth || 1, h = window.innerHeight || 1;
-      if (Math.abs(w - tw) <= 2 && Math.abs(h - th) <= 2) return;
-      if (tries++ > 3) return;
-      var dpr = window.devicePixelRatio || 1;
-      var nw = Math.max(60, Math.round(w * dpr * (tw / w)));
-      var nh = Math.max(60, Math.round(h * dpr * (th / h)));
-      try { if (window.__ghRpc) window.__ghRpc("win.size", [nw, nh]); } catch (e) { }
-      setTimeout(step, 320);
-    })();
+    try {
+      tw = Math.max(120, Math.round(tw)); th = Math.max(80, Math.round(th));
+      /* فقط عرض را ست کن؛ ارتفاع را دست نزن (ارتفاع از محتوا/کاربر می‌آید) */
+      if (window.__ghRpc) window.__ghRpc("win.fit", [tw, Math.round(window.innerHeight || th)]);
+    } catch (e) { }
   }
   window.ghFitWindow = ghFitWindow;
   window.ghApplyLook = ghApplyLook;
