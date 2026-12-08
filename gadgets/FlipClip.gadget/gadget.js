@@ -132,22 +132,44 @@
 
   /* ارتفاع: هدر ۲۴ + هر ردیف ۲۴ + نوارِ پایین/پایه */
 
-  /* اندازهٔ پنجره را دقیقاً به پیکسلِ CSS ببر (RPC «win.fit» — بدونِ ضریبِ زوم).
-     نسخهٔ قبلی با بازخوردِ ضرب/تقسیم نوسان می‌کرد و پنجره بلند می‌شد. */
-  /* هیچ ریسایزی از صفحه صادر نمی‌شود؛ مالکِ اندازه میزبان است. */
-  function ghFitWindow(tw, th) { }
-  window.ghFitWindow = ghFitWindow;
-  window.ghApplyLook = ghApplyLook;
-
-  /* عرض و اندازهٔ فونتِ دلخواه از ستینگ (کلیدهای cw و fs) */
-  function ghApplyLook() {
+  /* ── اعمالِ «عرض» و «تعداد ردیف» ────────────────────────────────────
+     ۱) داخلِ خودِ کارت: عرضِ کارت = cw و ارتفاعِ دیدِ لیست = rows ردیف
+        (اثرِ فوری، حتی اگر میزبان اندازه را عوض نکند).
+     ۲) پنجره: یک‌بار win.fit با تصحیحِ یک‌مرحله‌ای (زومِ وب‌ویو). */
+  var lastFit = "";
+  function applyLook() {
     try {
       var c = (window.RC && window.RC.cfg) || {};
-      /* اندازهٔ فونت فعلاً اعمال نمی‌شود (چیدمان را می‌شکست) */
-      var cw = parseInt(c.cw || 0, 10);
-      /* عرض: پنجره مالک است */
+      var cw = parseInt(c.cw || 0, 10) || 148;
+      var rows = Math.max(2, Math.min(20, parseInt(c.rows || 4, 10) || 4));
+      var box = document.querySelector("#board") || document.querySelector("#frame") || document.querySelector("#card");
+      if (box) { box.style.width = cw + "px"; box.style.margin = "0 auto"; }
+      var list = document.getElementById("wins") || document.getElementById("list") || document.getElementById("rows");
+      if (list) { list.style.maxHeight = (rows * 22) + "px"; list.style.overflowY = "auto"; }
     } catch (e) { }
   }
+  function ghFitWindow(tw, th) {
+    try {
+      tw = Math.max(120, Math.round(tw));
+      th = Math.max(90, Math.round(th));
+      var sig = tw + "x" + th;
+      if (sig === lastFit) return;
+      lastFit = sig;
+      var send = function (w, h) {
+        if (typeof window.__ghRpc === "function") window.__ghRpc("win.fit", [Math.round(w), Math.round(h)]);
+      };
+      send(tw, th);
+      /* تصحیحِ یک‌مرحله‌ای: win.fit در میزبان در زومِ وب‌ویو ضرب می‌شود */
+      setTimeout(function () {
+        var kx = (window.innerWidth || tw) / tw, ky = (window.innerHeight || th) / th;
+        if (kx > 0.3 && ky > 0.3 && (Math.abs(kx - 1) > 0.02 || Math.abs(ky - 1) > 0.02)) send(tw / kx, th / ky);
+      }, 420);
+    } catch (e) { }
+  }
+  window.ghFitWindow = ghFitWindow;
+  window.ghApplyLook = applyLook;
+  window.ghApplyLook = ghApplyLook;
+
 
 
   /* ارتفاع: کارت با CSS کلِ پنجره را پر می‌کند (height:100%)؛ صفحه هیچ
@@ -368,7 +390,13 @@ function tickClip() {
     w.RC.load(); lastCfg = w.RC.key();
     load(); applyTheme(); render();
     document.addEventListener("click", onClick, true);   /* روی document تا از هندلرِ میزبان (data-nodrag) رد نشود */
-    setInterval(tickClip, 2500);
+    setTimeout(function () {
+    try {
+      var c0 = (w.RC && w.RC.cfg) || {};
+      ghFitWindow(parseInt(c0.cw || 0, 10) || 148, 62 + (parseInt(c0.rows || 4, 10)) * 22);
+    } catch (e) { }
+  }, 1500);
+  setInterval(tickClip, 2500);
     setInterval(tickCfg, 1000);
     tickClip();
   };
