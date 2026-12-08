@@ -47,3 +47,14 @@ body.light .sham .big { color:#0f6f69; text-shadow:none; }
 body.light .greg .big { color:#5a4b9e; text-shadow:none; }
 body.light .half.sham { background:linear-gradient(180deg, rgba(34,199,192,.18), rgba(34,199,192,.06)); }
 body.light .half.greg { background:linear-gradient(180deg, rgba(139,123,247,.18), rgba(139,123,247,.06)); }
+
+/* جعبهٔ ثابت: محتوا همیشه ۲۴۲×۱۴۷ CSS است و مرکز پنجره می‌نشیند.
+   بدونِ این، بدنه تا اندازهٔ پنجره کش می‌آمد و همان اندازه را گزارش می‌کرد
+   → پنجره هر بار بلندتر می‌شد (۳۴۸×۴۸۷). */
+html, body { height:auto !important; min-height:0 !important; overflow:hidden; }
+#card {
+  position:absolute !important; inset:auto !important;
+  left:50% !important; top:50% !important;
+  width:242px !important; height:147px !important;
+  transform:translate(-50%,-50%) !important;
+}
