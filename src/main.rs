@@ -2479,7 +2479,20 @@ impl App {
                             pw = pw.min(f.0.max(360));
                             /* رشد تا ۱٫۵ برابرِ اولین اندازه مجاز است (ردیفِ
                                هفتم و نوارِ اندازه جا شود) ولی نه بیشتر. */
-                            ph = ph.min(((f.1 as f64) * 2.0) as i32);
+                            /* سقفِ ستینگ = ارتفاعِ ناحیهٔ کارِ همان مانیتور (منهایِ
+                               ۶۰px). سقفِ «۲ برابرِ اولین اندازه» دیالوگ را کوتاه
+                               نگه می‌داشت و ردیف‌های پایین (عرض/فونت) بریده
+                               می‌شدند. */
+                            let mut cap = 900;
+                            if let Some(x) = self.wins.get(&k) {
+                                if let Ok(p) = x.window.outer_position() {
+                                    let (_, _, _, ah) = win::work_area_at(p.x + 20, p.y + 20);
+                                    if ah > 200 {
+                                        cap = ah - 60;
+                                    }
+                                }
+                            }
+                            ph = ph.min(cap.max(f.1));
                         }
                         if let Some(x) = self.wins.get_mut(&k) {
                             let cur = x.window.inner_size();
