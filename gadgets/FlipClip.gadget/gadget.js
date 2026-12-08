@@ -159,7 +159,7 @@
     /* پرکردنِ ارتفاعِ پنجره؛ سقفِ ۳۴۰px برداشته شد (ویجت «نصفه» می‌شد) */
     var winH0 = window.innerHeight || 0;
     var need = 62 + rows * 22;
-    var h = Math.max(Math.min(need, 470), winH0);
+    var h = need;   /* ارتفاع فقط از تعداد ردیف؛ پنجره را با win.fit می‌بریم */
     try { document.body.style.height = h + "px";
           var f = document.getElementById("frame"); if (f) f.style.height = h + "px"; } catch (e) {}
     try {
@@ -175,19 +175,6 @@
 
     /* پنجره که عوض می‌شود، کارت هم بلافاصله پر می‌شود (وگرنه بدنه در اندازهٔ
      قبلی گیر می‌کند و پایینِ ویجت خالی می‌ماند). */
-  window.ghFillOnResize = function () {
-    try {
-      var h = window.innerHeight || 0;
-      if (h > 40) {
-        document.body.style.height = h + "px";
-        var fr = document.getElementById("frame");
-        if (fr) fr.style.height = h + "px";
-      }
-    } catch (e) { }
-  };
-  window.addEventListener("resize", window.ghFillOnResize);
-  setTimeout(window.ghFillOnResize, 400);
-
 function ordered() {
     var p = [], o = [], i;
     for (i = 0; i < hist.length; i++) (hist[i].pin ? p : o).push(hist[i]);
