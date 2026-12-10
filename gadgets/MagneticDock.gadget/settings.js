@@ -22,7 +22,9 @@
   }
   function save() {
     sset("size", cfg.size); sset("n", cfg.n); sset("theme", cfg.theme); sset("labels", cfg.labels); sset("op", cfg.op);
-    sset("items", JSON.stringify(items.slice(0, cfg.n)));
+    if (items.length > cfg.n) cfg.n = Math.min(12, items.length);
+    sset("n", cfg.n);
+    sset("items", JSON.stringify(items));
     flash("ذخیره شد");
   }
   function flash(t) { var m = $("msg"); m.textContent = t; clearTimeout(flash.t); flash.t = setTimeout(function () { m.textContent = ""; }, 1400); }
@@ -31,6 +33,58 @@
     var e = document.createElement("button");
     e.className = cls; e.textContent = txt; if (title) e.title = title;
     return e;
+  }
+
+
+  /* ── افزودن از برنامه‌های استارت ───────────────────────────────────
+     شورتکات‌های «سیستمی» (منوی استارت/کاشی‌ها) مسیرِ فایل ندارند و
+     WebView2 آن‌ها را به‌عنوان فایل نمی‌دهد؛ پس فهرست را از Get-StartApps
+     می‌گیریم و با shell:AppsFolder\<AppID> اضافه می‌کنیم. */
+  function startApps(cb) {
+    var tmp = "Z:\\tmp\\dock_apps.json";
+    try { rpc("file.write", [tmp, ""]); } catch (e) { }
+    var cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-StartApps | Select-Object Name,AppID | ConvertTo-Json -Compress | Set-Content -Encoding UTF8 ' + tmp + '"';
+    rpc("shell.run", [cmd, 1, 1]);
+    var n = 0;
+    (function wait() {
+      n++;
+      var raw = null;
+      try { raw = rpc("file.read", [tmp]); } catch (e) { }
+      if (raw && String(raw).length > 4) { cb(String(raw)); return; }
+      if (n < 16) setTimeout(wait, 250);
+      else flash("فهرست نیامد");
+    })();
+  }
+  function fillApps(raw) {
+    var list = [];
+    try { list = JSON.parse(raw); } catch (e) { list = []; }
+    if (!(list instanceof Array)) list = list ? [list] : [];
+    var sel = $("appsSel");
+    sel.innerHTML = "";
+    list.sort(function (a, b) { return String(a.Name).localeCompare(String(b.Name)); });
+    list.forEach(function (a) {
+      if (!a || !a.Name || !a.AppID) return;
+      var o = document.createElement("option");
+      o.value = a.AppID; o.textContent = a.Name;
+      sel.appendChild(o);
+    });
+    $("appsMsg").textContent = fa(sel.options.length) + " برنامه";
+  }
+  function addFromApps() {
+    var sel = $("appsSel");
+    if (!sel || !sel.value) { flash("اول فهرست را بیاور"); return; }
+    var name = sel.options[sel.selectedIndex].textContent;
+    load();
+    /* اگر همان نام هست، دوباره اضافه نشود */
+    for (var i = 0; i < items.length; i++) if (items[i] && items[i].target === "shell:AppsFolder\\" + sel.value) { flash("همین حالا هست"); return; }
+    var idx = -1;
+    for (var k = 0; k < Math.max(cfg.n, items.length); k++) { var e0 = items[k]; if (!e0 || !e0.target) { idx = k; break; } }
+    if (idx < 0) { if (items.length >= 12) { flash("پر است"); return; } idx = items.length; }
+    items[idx] = { label: name, target: "shell:AppsFolder\\" + sel.value, emoji: "", icon: null, kind: "app" };
+    for (var z = 0; z < idx; z++) if (!items[z]) items[z] = { label: "", target: "", emoji: "", icon: null };
+    if (items.length > cfg.n) cfg.n = Math.min(12, items.length);
+    sset("n", cfg.n); sset("items", JSON.stringify(items));
+    flash("افزوده شد: " + name);
   }
 
   function buildTop() {
@@ -123,6 +177,8 @@
       $("szVal").textContent = fa(cfg.size);
       sset("size", cfg.size);
     };
+    $("appsLoad").onclick = function () { flash("در حال گرفتنِ فهرست…"); startApps(fillApps); };
+    $("appsAdd").onclick = function () { addFromApps(); };
     $("reset").onclick = function () {
       cfg = { size: 56, n: 6, theme: "glass", labels: 1, op: 255 };
       items = [];

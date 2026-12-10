@@ -225,8 +225,20 @@
     if (!s) return;
     var i = parseInt(s.getAttribute("data-i"), 10);
     var it = items[i];
-    if (!it || !it.target) { try { System.Gadget.showSettings(); } catch (e) {} return; }
-    rpc("shell.open", [it.target]);          /* بدونِ پرچمِ explore، وگرنه Explorer باز می‌شود */
+    if (!it || !it.target) {
+      /* خانهٔ خالی: اول پنجرهٔ انتخابِ فایل (می‌شود .lnk یا exe)، اگر لغو شد ⇒ ستینگ */
+      var p1 = null;
+      try { p1 = rpc("mgr.pick_file", []); } catch (eP) { }
+      if (p1 && String(p1).length > 3) { w.ghDrop([String(p1)]); return; }
+      try { System.Gadget.showSettings(); } catch (e) { }
+      return;
+    }
+    if (it.kind === "app") {
+      /* برنامه‌های استارت/استور: فقط از مسیرِ shell:AppsFolder اجرا می‌شوند */
+      rpc("shell.run", ['explorer.exe "shell:AppsFolder\\' + String(it.target).replace(/^shell:AppsFolder\\/, "") + '"', 1, 1]);
+    } else {
+      rpc("shell.open", [it.target]);        /* بدونِ پرچمِ explore، وگرنه Explorer باز می‌شود */
+    }
     s.classList.add("hot");
     setTimeout(function () { s.classList.remove("hot"); }, 180);
   }
@@ -444,6 +456,21 @@
     cancelPick();
   }
   window.ghPickCancel = cancelPick;
+
+  /* هم‌گام‌سازیِ زنده: اگر در دیالوگِ ستینگ چیزی عوض شد (یا آیتمی اضافه شد)
+     همین صفحه بدونِ ری‌استارت به‌روز شود. قبلاً این تابع تعریف نشده بود. */
+  function poll() {
+    try {
+      var oldKey = lastKey, oldItems = JSON.stringify(items);
+      loadCfg();
+      var k = key();
+      if (k !== oldKey || JSON.stringify(items) !== oldItems) {
+        lastKey = k;
+        render(); measure(); applyFit(); syncWindow();
+      }
+    } catch (e) { }
+  }
+  window.ghPoll = poll;
 
   w.__ghOwnOpacity = 1;   /* شفافیت را خودِ گجت روی #bar اعمال می‌کند */
   w.init = function () {
