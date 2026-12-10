@@ -30,22 +30,33 @@
 
   /* کشیدن‌و‌رهاکردنِ میانبر/برنامه روی داک (مسیرها از پنجرهٔ هاب می‌آید) */
   w.ghDrop = function (paths) {
-    var added = 0;
+    var added = 0, HARD = 12;
     for (var i = 0; i < (paths || []).length; i++) {
       var t = String(paths[i] || "");
       if (!t) continue;
-      if (items.length >= 12) break;
-      if (items.length >= cfg.n) cfg.n = Math.min(12, items.length + 1);
+      /* اولین جای خالی (سوراخِ وسطِ لیست هم پر می‌شود)، وگرنه انتهای لیست */
+      var idx = -1;
+      for (var k = 0; k < Math.max(cfg.n, items.length); k++) {
+        var e0 = items[k];
+        if (!e0 || !e0.target) { idx = k; break; }
+      }
+      if (idx < 0) {
+        if (items.length >= HARD) break;
+        idx = items.length;
+      }
       var lb = (t.split("\\").pop() || t).replace(/\.(exe|lnk|url|bat|cmd|msc)$/i, "");
       var it = { label: lb, target: t, emoji: "", icon: null };
-      items.push(it);
-      maybeIcon(items.length - 1, it);
+      items[idx] = it;
+      /* بدونِ سوراخ: خانه‌های خالیِ قبل از idx با شیءِ خالی پر شوند */
+      for (var z = 0; z < idx; z++) if (!items[z]) items[z] = { label: "", target: "", emoji: "", icon: null };
+      if (items.length > cfg.n) cfg.n = Math.min(HARD, items.length);
+      maybeIcon(idx, it);
       added++;
     }
     if (added) {
       sset("n", cfg.n);
       sset("items", JSON.stringify(items));
-      lastKey = "";                 /* رندرِ فوری */
+      lastKey = "";
       render(); measure(); syncWindow();
     }
     return added;
@@ -209,6 +220,7 @@
 
   /* ── کلیک: اجرا یا بازکردنِ تنظیمات ───────────────────────────── */
   function onClick(ev) {
+    if (Date.now() - lastDragEnd < 450) return;   /* بعد از جابه‌جایی، کلیک نادیده */
     var s = ev.target.closest ? ev.target.closest(".slot") : null;
     if (!s) return;
     var i = parseInt(s.getAttribute("data-i"), 10);
@@ -318,6 +330,94 @@
   }
   window.ghDropGuard = ghDropGuard;
 
+
+  /* ── جابه‌جایی با نگه‌داشتن (long-press) ─────────────────────────────
+     نگه‌داشتنِ ۴۶۰ms روی آیکون ⇒ برداشتن؛ حرکت ⇒ جابه‌جایی؛ رها ⇒ ذخیره.
+     کلیکِ کوتاه همان اجرا (launch) می‌ماند. */
+  var pick = null, lastDragEnd = 0;
+  function slotAt(x) {
+    for (var i = 0; i < slotEls.length; i++) {
+      var r = slotEls[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right) return i;
+    }
+    return -1;
+  }
+  function clearZones() {
+    for (var k = 0; k < slotEls.length; k++) slotEls[k].classList.remove("dropzone");
+  }
+  function cancelPick() {
+    if (!pick) return;
+    clearTimeout(pick.timer);
+    if (pick.ghost && pick.ghost.parentNode) pick.ghost.parentNode.removeChild(pick.ghost);
+    if (pick.el) pick.el.classList.remove("picked");
+    document.body.classList.remove("reordering");
+    clearZones();
+    pick = null;
+  }
+  function onPickDown(ev) {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    var s0 = ev.target.closest ? ev.target.closest(".slot") : null;
+    if (!s0) return;
+    var i0 = parseInt(s0.getAttribute("data-i"), 10);
+    var it0 = items[i0];
+    if (!it0 || !it0.target) return;
+    pick = { i: i0, el: s0, x0: ev.clientX, y0: ev.clientY, active: false, over: -1 };
+    pick.timer = setTimeout(function () {
+      if (!pick) return;
+      pick.active = true;
+      s0.classList.add("picked");
+      document.body.classList.add("reordering");
+      var r = s0.getBoundingClientRect();
+      var g = s0.cloneNode(true);
+      g.className = "slot ghost";
+      g.style.position = "fixed";
+      g.style.left = r.left + "px";
+      g.style.top = r.top + "px";
+      g.style.width = r.width + "px";
+      g.style.height = r.height + "px";
+      g.style.pointerEvents = "none";
+      g.style.zIndex = "9999";
+      document.body.appendChild(g);
+      pick.ghost = g;
+    }, 460);
+  }
+  function onPickMove(ev) {
+    if (!pick) return;
+    if (!pick.active) {
+      if (Math.abs(ev.clientX - pick.x0) > 8 || Math.abs(ev.clientY - pick.y0) > 8) cancelPick();
+      return;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    if (pick.ghost) {
+      pick.ghost.style.left = Math.round(ev.clientX - pick.ghost.offsetWidth / 2) + "px";
+      pick.ghost.style.top = Math.round(ev.clientY - pick.ghost.offsetHeight / 2) + "px";
+    }
+    var o = slotAt(ev.clientX);
+    if (o !== pick.over) {
+      pick.over = o;
+      clearZones();
+      if (o >= 0 && o !== pick.i && slotEls[o]) slotEls[o].classList.add("dropzone");
+    }
+  }
+  function onPickUp() {
+    if (!pick) return;
+    var active = pick.active, from = pick.i, to = pick.over;
+    if (active) lastDragEnd = Date.now();
+    if (active && to >= 0 && to !== from && items[from] && items[from].target) {
+      var moved = items[from];
+      items.splice(from, 1);
+      items.splice(to, 0, moved);
+      for (var z = 0; z < items.length; z++) if (!items[z]) items[z] = { label: "", target: "", emoji: "", icon: null };
+      sset("items", JSON.stringify(items));
+      lastKey = "";
+      cancelPick();
+      render(); measure();
+      return;
+    }
+    cancelPick();
+  }
+  window.ghPickCancel = cancelPick;
+
   w.__ghOwnOpacity = 1;   /* شفافیت را خودِ گجت روی #bar اعمال می‌کند */
   w.init = function () {
     ghDropGuard();
@@ -328,6 +428,10 @@
     slots.addEventListener("mousemove", onMove);
     slots.addEventListener("mouseleave", onLeave);
     slots.addEventListener("click", onClick);
+    slots.addEventListener("pointerdown", onPickDown);
+    w.addEventListener("pointermove", onPickMove);
+    w.addEventListener("pointerup", onPickUp);
+    w.addEventListener("pointercancel", function () { cancelPick(); });
     slots.addEventListener("mouseover", onOver);
     w.addEventListener("resize", function () { applyFit(); measure(); });
     setInterval(poll, 2500);

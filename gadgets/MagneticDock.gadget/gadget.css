@@ -71,3 +71,12 @@ body.solid #bar { background: linear-gradient(180deg, #2b3341, #1a1f29); }
 }
 body.tipon #tip { opacity: 1; transform: translateX(-50%) translateY(0); }
 #tip.right { left: auto; right: 8px; transform: none; }
+
+/* جابه‌جایی با نگه‌داشتن */
+#slots { touch-action: none; }
+.slot.picked { opacity: .38; }
+.slot.dropzone { box-shadow: inset 0 0 0 2px rgba(120,220,255,.85), 0 0 14px rgba(120,220,255,.35); border-radius: 12px; }
+.slot.ghost { margin: 0 !important; transform: none !important; opacity: .95;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); border-radius: 12px; }
+body.reordering, body.reordering * { cursor: grabbing !important; }
+body.reordering #tip { display: none !important; }
