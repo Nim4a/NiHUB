@@ -787,6 +787,15 @@
       if (!window.__ghProcCache || nowp - window.__ghProcCache.t > 1200) {
         var plist = [];
         try { plist = rpc("machine.procs", []) || []; } catch (eP) { plist = []; }
+        /* گجت‌های قدیمی (TopFive10) یک‌بار در لحظهٔ لود کوئری می‌زنند و نتیجه را
+           نگه می‌دارند؛ اگر آن یک‌بار پیش از آماده‌شدنِ پلِ RPC بیفتد، لیست
+           برای همیشه خالی می‌ماند. پس تا ۳ بار کوتاه دوباره می‌پرسیم. */
+        for (var att = 0; att < 3 && (!plist || !plist.length); att++) {
+          var t0 = Date.now();
+          while (Date.now() - t0 < 120) { /* انتظارِ کوتاهِ همگام */ }
+          try { plist = rpc("machine.procs", []) || []; } catch (eP2) { plist = []; }
+        }
+        if (!plist || !plist.length) send("log", ["win32_process: empty from host"]);
         window.__ghProcCache = {
           t: nowp,
           rows: (plist || []).map(function (x) {

@@ -30,3 +30,12 @@ html, body {
 #reset { height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2);
   background: rgba(255,255,255,.12); color: #eaf2fa; font-family: inherit; font-size: 11px; cursor: pointer; padding: 0 12px; }
 #msg { font-size: 10.5px; color: #8bf3ff; }
+
+/* فهرستِ شورتکات‌ها اسکرول‌دار شود تا دیالوگ بلند نشود */
+#rows { max-height: 232px; overflow-y: auto; padding-inline-end: 2px; }
+#rows::-webkit-scrollbar { width: 6px; }
+#rows::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 3px; }
+#appsSel { height: 24px; border-radius: 6px; background: rgba(255,255,255,.08); color: #e8f2fb;
+  border: 1px solid rgba(255,255,255,.18); font-family: inherit; font-size: 10.5px; max-width: 190px; }
+#appsLoad, #appsAdd { height: 24px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.12); color: #eaf2fa; font-family: inherit; font-size: 10.5px; cursor: pointer; padding: 0 9px; }

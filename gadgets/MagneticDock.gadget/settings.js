@@ -52,7 +52,7 @@
       try { raw = rpc("file.read", [tmp]); } catch (e) { }
       if (raw && String(raw).length > 4) { cb(String(raw)); return; }
       if (n < 16) setTimeout(wait, 250);
-      else flash("فهرست نیامد");
+      else { flash("فهرست نیامد — دوباره بزن"); $("appsMsg").textContent = "خطا در خواندنِ فهرست"; }
     })();
   }
   function fillApps(raw) {
@@ -178,6 +178,8 @@
       sset("size", cfg.size);
     };
     $("appsLoad").onclick = function () { flash("در حال گرفتنِ فهرست…"); startApps(fillApps); };
+    /* فهرست خودش هم موقعِ باز شدنِ ستینگ می‌آید تا کاربر لازم نباشد دکمه بزند */
+    setTimeout(function () { try { startApps(fillApps); } catch (e) { } }, 500);
     $("appsAdd").onclick = function () { addFromApps(); };
     $("reset").onclick = function () {
       cfg = { size: 56, n: 6, theme: "glass", labels: 1, op: 255 };
