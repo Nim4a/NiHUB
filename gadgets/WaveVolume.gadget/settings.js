@@ -54,7 +54,7 @@
     if (bw < 1.2) { bw = 1.2; gap = Math.max(0.8, (W - 2 - bw * n) / (n - 1)); }
     var p = 0.42, acc = WC.acc(), rad = Math.min(bw / 2, 2.4);
     for (var i = 0; i < n; i++) {
-      var u = (n - 1 - i) / (n - 1), d = u - p;
+      var u = n === 1 ? 1 : i / (n - 1), d = u - p;
       var h = (H - 2) * (0.17 + 0.83 * Math.exp(-(d * d) / 0.085));
       var x = 1 + i * (bw + gap), y = (H - h) / 2, r = Math.min(rad, h / 2, bw / 2);
       g.beginPath();

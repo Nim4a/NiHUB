@@ -75,8 +75,8 @@
     ctx.clearRect(0, 0, W, H);
 
     for (var i = 0; i < n; i++) {
-      /* u = 1 در لبهٔ راست، 0 در لبهٔ چپ (پرشدگیِ راست‌به‌چپ) */
-      var u = n === 1 ? 1 : (n - 1 - i) / (n - 1);
+      /* u = 0 در لبهٔ چپ، 1 در لبهٔ راست (پرشدگیِ چپ‌به‌راست؛ صفر در چپ) */
+      var u = n === 1 ? 1 : i / (n - 1);
       var d = u - p;
       var env = Math.exp(-(d * d) / 0.085);          /* قلهٔ نرم دورِ دسته */
       var base = 0.17;
@@ -112,7 +112,7 @@
     }
 
     /* هالهٔ دسته */
-    var px = 1 + (n - 1) * (bw + gap) * (1 - p) + bw / 2;
+    var px = 1 + (n - 1) * (bw + gap) * p + bw / 2;
     var g2 = ctx.createLinearGradient(px - 14, 0, px + 14, 0);
     g2.addColorStop(0, "rgba(" + acc + ",0)");
     g2.addColorStop(0.5, muted ? "rgba(224,122,122,.20)" : "rgba(" + acc + ",.26)");
@@ -131,7 +131,7 @@
   function fromEvent(ev) {
     var r = cv.getBoundingClientRect();
     var x = (ev.clientX - r.left) / r.width;       /* 0 = چپ، 1 = راست */
-    return snap(clamp(1 - x, 0, 1) * 100);
+    return snap(clamp(x, 0, 1) * 100);
   }
   function send(force) {
     var now = Date.now();
