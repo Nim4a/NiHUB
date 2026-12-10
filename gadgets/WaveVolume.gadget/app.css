@@ -12,18 +12,15 @@ body { width:268px; height:96px; }
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
   overflow:hidden;
 }
-/* لایهٔ بافت (grain) — همان حسِ «دانه‌دار»ِ گجتِ صدای قبلی، با تایلِ نویزِ ۱۲۸px
-   (pattern.png آن گجت هنگامِ کوچک‌شدن از ۱۲۸۰px صاف می‌شد و دانه دیده نمی‌شد).
-   سمتِ تیره دانهٔ روشن، سمتِ روشن دانهٔ تیره می‌گیرد تا در هر دو تم دیده شود. */
+/* لایهٔ بافت (grain) — همان تصویرِ دانه‌دارِ کاربر (نوارِ موربِ روشن روی سیاهِ پُرنویز)،
+   به‌صورت PNG-8 ۲۴رنگ ۵۱KB از ۱٫۲MB. پیش‌فرض خاموش. */
 #grain { position:absolute; inset:0; border-radius:var(--rad,14px); pointer-events:none; opacity:0;
-  background:url(images/grain_l.png) 0 0 / 128px 128px repeat;
-  image-rendering:pixelated; -webkit-optimize-contrast:auto;
+  background:url(images/texture.png) center / 100% 100% no-repeat;
   transition:opacity .18s ease; }
-body.light #grain { background-image:url(images/grain_d.png); }
-body.grain #grain { opacity:.62; }
-body.grain2 #grain { opacity:.95; background-size:96px 96px; }
-body.light.grain #grain { opacity:.62; }
-body.light.grain2 #grain { opacity:.88; }
+body.grain #grain { opacity:.80; }
+body.grain2 #grain { opacity:1; }
+body.light.grain #grain { opacity:.24; }
+body.light.grain2 #grain { opacity:.40; }
 #head { display:flex; position:relative; z-index:2; align-items:center; gap:6px; height:16px; }
 #ttl { font-size:11.5px; color:#cbd8e3; letter-spacing:.2px; }
 #val { font-size:12.5px; font-weight:700; color:var(--acc,#4dd0c8); margin-inline-start:auto;
