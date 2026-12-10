@@ -117,10 +117,14 @@ function ordered() {
         if (typeof window.__ghRpc === "function") window.__ghRpc("win.fit", [Math.round(w), Math.round(h)]);
       };
       send(tw, th);
-      /* تصحیحِ یک‌مرحله‌ای: win.fit در میزبان در زومِ وب‌ویو ضرب می‌شود */
+      /* تصحیحِ دقیق (نگاشت خطی): css = request × k ⇒ request = target / k */
       setTimeout(function () {
-        var kx = (window.innerWidth || tw) / tw, ky = (window.innerHeight || th) / th;
-        if (kx > 0.3 && ky > 0.3 && (Math.abs(kx - 1) > 0.02 || Math.abs(ky - 1) > 0.02)) send(tw / kx, th / ky);
+        try {
+          var kx = (window.innerWidth || tw) / tw, ky = (window.innerHeight || th) / th;
+          if (kx > 0.3 && ky > 0.3 && (Math.abs(kx - 1) > 0.02 || Math.abs(ky - 1) > 0.02)) {
+            send(tw / kx, th / ky);
+          }
+        } catch (e) { }
       }, 420);
     } catch (e) { }
   }
