@@ -2327,8 +2327,21 @@
       var a = (v / 255).toFixed(3);
       /* نشانهٔ «اعمال شد» فقط بعد از موفقیت ست می‌شود؛ وگرنه اجرای اول (که
          body هنوز نبود) همهٔ اجراهای بعدی را رد می‌کرد و هیچ شفافیتی اعمال
-         نمی‌شد. */
-      if (window.__ghOpA === a && document.getElementById("gh-op-css")) return;
+         نمی‌شد. اسکین‌های قدیمی لایهٔ پس‌زمینه‌شان (#gh-gbackground) را
+         دیرتر می‌سازند؛ پس اگر لایه‌ای هست که هنوز آلفا نگرفته، دوباره اعمال کن. */
+      var opNeed = false;
+      var opIds = ["back_", "gh-bgsurf", "gh-gbackground"];
+      for (var q = 0; q < opIds.length; q++) {
+        var qe = document.getElementById(opIds[q]);
+        if (qe && qe.style.opacity !== a) { opNeed = true; break; }
+      }
+      if (!opNeed) {
+        var qarts = document.querySelectorAll(".gh-bgart");
+        for (var q2 = 0; q2 < qarts.length; q2++) {
+          if (qarts[q2].style.opacity !== a) { opNeed = true; break; }
+        }
+      }
+      if (!opNeed && window.__ghOpA === a && document.getElementById("gh-op-css")) return;
 
       /* ── قانونِ «شفافیت» نه «کم‌رنگی» ──────────────────────────────────
          کم‌کردن opacity روی خودِ صفحه، متن را هم محو می‌کند. کاربر این را
@@ -2337,11 +2350,29 @@
            ۱) لایه‌های پس‌زمینهٔ اختصاصی (#back_، #gh-bgsurf) کمرنگ می‌شوند؛
            ۲) پس‌زمینهٔ خودِ html/body به یک لایهٔ ::before منتقل می‌شود و
               بدنه شفاف می‌ماند. */
-      var lay = ["back_", "gh-bgsurf"];
+      var lay = ["back_", "gh-bgsurf", "gh-gbackground"];
       for (var i = 0; i < lay.length; i++) {
         var el = document.getElementById(lay[i]);
         if (el) el.style.setProperty("opacity", a, "important");
       }
+      /* اسکین‌های قدیمی چند لایهٔ تصویری دارند (کلاسِ gh-bgart) که با شناسه
+         تنها یکیشان کم‌رنگ می‌شد و بقیه مات می‌ماندند. */
+      try {
+        var arts = document.querySelectorAll(".gh-bgart");
+        for (var j = 0; j < arts.length; j++) arts[j].style.setProperty("opacity", a, "important");
+      } catch (eArt) { }
+      /* اسکین‌های قدیمی تصویرِ پس‌زمینه‌شان را بی‌شناسه می‌سازند
+         (`<img>` تمام‌صفحهٔ بدونِ id) ⇒ همان‌ها را بر اساسِ اندازه پیدا کن. */
+      try {
+        var imgs = document.getElementsByTagName("img");
+        for (var ii = 0; ii < imgs.length; ii++) {
+          var im = imgs[ii];
+          var rr = im.getBoundingClientRect();
+          if (rr.width >= (window.innerWidth - 3) && rr.height >= (window.innerHeight - 3)) {
+            im.style.setProperty("opacity", a, "important");
+          }
+        }
+      } catch (eImg) { }
 
       var st = document.getElementById("gh-op-css");
       if (!st) {
