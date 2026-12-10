@@ -1,0 +1,51 @@
+/* تنظیماتِ موج صدا — هم صفحهٔ گجت و هم دیالوگ ستینگ از همین می‌خوانند. */
+(function (w) {
+  "use strict";
+  var THEMES = ["dark", "glass", "light"];
+  var THEME_NAMES = ["تیره", "شیشه‌ای", "روشن"];
+  var ACC = [["teal", "77,208,200"], ["violet", "139,123,247"], ["amber", "255,186,86"], ["green", "118,214,138"], ["rose", "240,138,168"]];
+  var ACC_NAMES = ["فیروزه‌ای", "بنفش", "کهربایی", "سبز", "رز"];
+  var BARS = [14, 20, 26, 34, 44];
+  var STEPS = [1, 2, 5, 10];
+  var RADS = [8, 12, 14, 18, 22];
+
+  var cfg = { theme:"dark", acc:"teal", bars:26, step:1, tick:0, rad:14 };
+  function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
+  /* خواندنِ تازه از میزبان: کشِ درون‌صفحه‌ای با پنجرهٔ ستینگ هم‌گام نمی‌شود */
+  function read(k, d) {
+    try {
+      if (window.__ghRpc) {
+        var v = window.__ghRpc("settings.get", [k]);
+        if (v !== null && v !== undefined && v !== "") return String(v);
+      }
+    } catch (e) { }
+    var s = st();
+    if (!s) return d;
+    try { return s.readString(k, d); } catch (e) { return d; }
+  }
+  function write(k, v) {
+    try {
+      if (window.__ghRpc) { window.__ghRpc("settings.set", [k, "" + v]); return; }
+    } catch (e) { }
+    var s = st();
+    if (s) { try { s.writeString(k, "" + v); } catch (e) { } }
+  }
+  function num(v, lo, hi, d) { var n = parseInt(v, 10); if (isNaN(n) || n < lo || n > hi) return d; return n; }
+  function pick(list, v, d) { for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][0]; return d; }
+
+  function load() {
+    cfg.theme = (function (t) { return THEMES.indexOf(t) >= 0 ? t : "dark"; })(read("theme", cfg.theme));
+    cfg.acc = pick(ACC, read("acc", cfg.acc), "teal");
+    cfg.bars = (function (v) { return BARS.indexOf(v) >= 0 ? v : 26; })(num(read("bars", "" + cfg.bars), 8, 64, 26));
+    cfg.step = (function (v) { return STEPS.indexOf(v) >= 0 ? v : 1; })(num(read("step", "" + cfg.step), 1, 25, 1));
+    cfg.tick = num(read("tick", "" + cfg.tick), 0, 1, 0);
+    cfg.rad = num(read("rad", "" + cfg.rad), 0, 26, 14);
+    return cfg;
+  }
+  function set(k, v) { cfg[k] = v; write(k, v); }
+  function accOf(id) { for (var i = 0; i < ACC.length; i++) if (ACC[i][0] === id) return ACC[i][1]; return ACC[0][1]; }
+  function key() { return cfg.theme + "|" + cfg.acc + "|" + cfg.bars + "|" + cfg.step + "|" + cfg.tick + "|" + cfg.rad; }
+
+  w.WC = { cfg: cfg, load: load, set: set, key: key, read: read, acc: function () { return accOf(cfg.acc); },
+    THEMES: THEMES, THEME_NAMES: THEME_NAMES, ACC: ACC, ACC_NAMES: ACC_NAMES, BARS: BARS, STEPS: STEPS, RADS: RADS };
+})(window);

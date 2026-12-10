@@ -213,6 +213,23 @@
     "opacity": "235",
     "radius": "14"
    }
+  },
+  {
+   "id": "wavevolume",
+   "folder": "WaveVolume.gadget",
+   "name": "موج صدا",
+   "entry": "gadget.html",
+   "w": 268,
+   "h": 96,
+   "pct": 100,
+   "settings": {
+    "theme": "dark",
+    "acc": "teal",
+    "bars": 26,
+    "step": 1,
+    "tick": 0,
+    "rad": 14
+   }
   }
  ]
 }

@@ -8,6 +8,9 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tao = "0.37.3"
 wry = "0.57.3"
+# master volume/mute for the volume gadget; the crate is already in the tree
+# (wry pulls it in) so this only turns on the Core Audio bindings.
+windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_Foundation"] }
 
 # GADGET-HUB: local tao patch. WebView2's async init pumps messages while we build a webview
 # inside a tao event handler; the nested dispatch re-enters call_event_handler and the stock

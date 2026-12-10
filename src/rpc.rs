@@ -698,6 +698,37 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
             Value::Array(list)
         }
         "machine.cpu" => Value::String(win::cpu_name()),
+        /* ---------- master volume (volume gadget) ---------- */
+        "audio.volume.get" => match crate::audio::get() {
+            Ok((v, m)) => json!({ "v": v, "mute": m }),
+            Err(e) => json!({ "v": null, "err": e }),
+        },
+        "audio.probe" => Value::String(crate::audio::probe()),
+        "audio.volume.set" => {
+            let v = args.get(0).and_then(|x| x.as_u64()).unwrap_or(0) as u32;
+            match crate::audio::set(v) {
+                Ok(()) => Value::Bool(true),
+                Err(e) => Value::String(e),
+            }
+        },
+        "audio.mute.get" => match crate::audio::get_mute() {
+            Ok(m) => Value::Bool(m),
+            Err(e) => Value::String(e),
+        },
+        "audio.mute.set" => {
+            let m = args.get(0).and_then(|x| x.as_bool()).unwrap_or(false);
+            match crate::audio::set_mute(m) {
+                Ok(()) => Value::Bool(true),
+                Err(e) => Value::String(e),
+            }
+        },
+        "audio.mute.toggle" => match crate::audio::get_mute() {
+            Ok(m) => match crate::audio::set_mute(!m) {
+                Ok(()) => Value::Bool(true),
+                Err(e) => Value::String(e),
+            },
+            Err(e) => Value::String(e),
+        },
         /* live CPU/RAM snapshot for the shim's System.Machine */
         "machine.perf" => {
             let p = win::perf();

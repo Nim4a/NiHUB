@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موج صدا</title>
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+  <div id="card">
+    <div id="head">
+      <span id="ttl">صدا</span>
+      <span id="val">۰٪</span>
+      <button id="mute" type="button" title="بی‌صدا / باصدا" aria-label="بی‌صدا">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path id="spk" d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>
+          <path id="w1" d="M15.2 9.1a4 4 0 0 1 0 5.8"/>
+          <path id="w2" d="M17.6 6.6a7.4 7.4 0 0 1 0 10.8"/>
+          <path id="kill" d="M4.6 4.6l14.8 14.8"/>
+        </svg>
+      </button>
+    </div>
+    <canvas id="wave"></canvas>
+    <div id="err"></div>
+  </div>
+  <script src="cfg.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

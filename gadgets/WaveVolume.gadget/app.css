@@ -1,0 +1,41 @@
+/* موج صدا — اسلایدرِ ولومِ موجی. شفافیت را شیم اعمال می‌کند (__ghOwnOpacity نمی‌دهیم). */
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; background:transparent; overflow:hidden;
+  font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; color:#e9f1f7;
+  -webkit-user-select:none; user-select:none; cursor:default; }
+body { width:268px; height:96px; }
+#card {
+  position:absolute; inset:0; border-radius:var(--rad,14px);
+  padding:7px 9px 6px;
+  background:linear-gradient(180deg, rgba(30,34,44,.93), rgba(15,18,25,.95)),
+             radial-gradient(120% 100% at 92% -10%, var(--acc-wash, rgba(255,255,255,.06)), transparent 62%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
+  overflow:hidden;
+}
+#head { display:flex; align-items:center; gap:6px; height:16px; }
+#ttl { font-size:11.5px; color:#cbd8e3; letter-spacing:.2px; }
+#val { font-size:12.5px; font-weight:700; color:var(--acc,#4dd0c8); margin-inline-start:auto;
+  font-variant-numeric:tabular-nums; text-shadow:0 0 10px var(--acc-glow, rgba(77,208,200,.45)); }
+#mute { appearance:none; -webkit-appearance:none; border:0; padding:0; margin:0; width:20px; height:20px;
+  display:grid; place-items:center; background:transparent; cursor:pointer; color:#93a6b5;
+  border-radius:6px; font-family:inherit; }
+#mute:hover { color:#dbe7f1; background:rgba(255,255,255,.07); }
+#mute svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+#mute #spk { fill:currentColor; stroke:none; }
+#mute #kill { display:none; stroke:var(--acc,#4dd0c8); stroke-width:1.9; }
+body.muted #mute { color:#e07a7a; }
+body.muted #kill { display:block; }
+body.muted #w1, body.muted #w2 { display:none; }
+#wave { display:block; width:250px; height:56px; margin-top:3px; cursor:ew-resize; touch-action:none; }
+#err { position:absolute; inset-inline-start:9px; bottom:3px; font-size:8.5px; color:#e08787; display:none; }
+body.err #err { display:block; }
+
+/* تم‌ها */
+body.glass #card { background:linear-gradient(180deg, rgba(255,255,255,.17), rgba(233,241,247,.08) 55%, rgba(255,255,255,.05));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 1px 5px rgba(0,0,0,.34); }
+body.light #card { background:linear-gradient(180deg,#f7f4ee,#eae5dc); box-shadow: inset 0 0 0 1px rgba(60,50,35,.16); }
+body.light { color:#3a3327; }
+body.light #ttl { color:#5d5346; }
+body.light #mute { color:#6d6355; }
+body.light #mute:hover { color:#2f2a21; background:rgba(0,0,0,.06); }
+body.light #err { color:#b23b3b; }

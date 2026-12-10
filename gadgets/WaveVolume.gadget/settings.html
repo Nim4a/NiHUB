@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات موج صدا</title>
+<link rel="stylesheet" href="settings.css?v=1">
+</head>
+<body>
+<div id="wrap">
+  <div class="ttl"><span class="dot"></span> تنظیمات موج صدا</div>
+
+  <div class="grp"><div class="cap">تم</div><div class="rows" id="thSel"></div></div>
+  <div class="grp"><div class="cap">لهجه</div><div class="rows" id="acSel"></div></div>
+  <div class="grp"><div class="cap">تعداد ستون‌ها</div><div class="rows" id="brSel"></div></div>
+  <div class="grp"><div class="cap">گام (٪)</div><div class="rows" id="stSel"></div></div>
+  <div class="grp"><div class="cap">گردی گوشه</div><div class="rows" id="rdSel"></div></div>
+  <div class="grp"><div class="cap">صدای تیک هنگام کشیدن</div><div class="rows" id="tkSel"></div></div>
+
+  <div id="pv"><canvas id="pvc" width="248" height="56"></canvas></div>
+
+  <!-- ردیفِ شفافیت را خودِ میزبان می‌سازد؛ این انتخابگر فقط جلوی ردیفِ تکراری را می‌گیرد -->
+  <select id="sOpacity" style="display:none"><option value="255">۲۵۵</option></select>
+
+  <div id="done">اعمال شد</div>
+  <div id="barspace"></div>
+</div>
+<script src="cfg.js?v=1"></script>
+<script src="settings.js?v=1"></script>
+</body>
+</html>
