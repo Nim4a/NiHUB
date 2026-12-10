@@ -12,8 +12,8 @@
   var BARS = [14, 20, 26, 34, 44];
   var STEPS = [1, 2, 5, 10];
   var RADS = [8, 12, 14, 18, 22];
-  var BGS = ["plain", "grain", "grain2"];
-  var BG_NAMES = ["ساده", "دانه‌ای", "دانه‌ای پررنگ"];
+  var BGS = ["plain", "stripes", "cross", "grid", "diamond", "mesh", "dots", "wave", "cloud"];
+  var BG_NAMES = ["ساده", "خطِ مورب", "ضربدری", "شطرنجی", "الماسی", "تور", "نقطه‌چین", "موجی", "ابری"];
   var FRAMES = [0, 1, 2, 3];
   var FRAME_NAMES = ["خاموش", "نازک", "متوسط", "پررنگ"];
 

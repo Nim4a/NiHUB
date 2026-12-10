@@ -42,8 +42,7 @@
   function paintChrome() {
     var cls = (WC.cfg.theme === "dark" ? "" : WC.cfg.theme);
     if (muted) cls += " muted";
-    if (WC.cfg.bg === "grain") cls += " grain";
-    else if (WC.cfg.bg === "grain2") cls += " grain2";
+    if (WC.cfg.bg && WC.cfg.bg !== "plain") cls += " bg-" + WC.cfg.bg;
     document.body.className = cls.trim();
     var a = WC.acc();
     var root = document.documentElement.style;
