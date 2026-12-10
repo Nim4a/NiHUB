@@ -8,9 +8,12 @@
 use windows::core::Interface;
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{eConsole, eRender, IMMDeviceEnumerator, MMDeviceEnumerator};
+use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED,
+    STGM,
 };
+use windows::Win32::System::Com::StructuredStorage::PropVariantToStringAlloc;
 
 thread_local! {
     static COM_READY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -88,5 +91,78 @@ pub fn probe() -> String {
     match get() {
         Ok((v, m)) => format!("ok level={v} mute={m}"),
         Err(e) => format!("fail {e}"),
+    }
+}
+
+/* ── نامِ دیوایسِ پیش‌فرضِ پخش ─────────────────────────────────────────────
+   از winmm می‌پرسیم (نه از COM): waveOutGetDevCapsW با WAVE_MAPPER نامِ
+   خواناِ همان دیوایسی را می‌دهد که ویندوز پخش می‌کند — بدونِ PropertyStore و
+   بدونِ فیچرِ تازه. نمونه: «Speakers (Realtek(R) Audio)». */
+#[repr(C)]
+struct WaveOutCapsW {
+    w_mid: u16,
+    w_pid: u16,
+    v_driver_version: u32,
+    sz_pname: [u16; 32],
+    dw_formats: u32,
+    w_channels: u16,
+    w_reserved1: u16,
+    dw_support: u32,
+}
+
+#[link(name = "winmm")]
+unsafe extern "system" {
+    fn waveOutGetDevCapsW(u_device_id: usize, pwc: *mut WaveOutCapsW, cbwoc: u32) -> u32;
+}
+
+/// نامِ خوانایِ همان دیوایسی که ویندوز پخش می‌کند (PropertyStore)، و اگر نشد
+/// نامِ mapper از winmm. اندازه‌گیری: mapper نامِ بی‌معنیِ «Microsoft Sound Mapper»
+/// می‌دهد، پس مسیرِ درست PropertyStore است.
+pub fn endpoint_name() -> Result<String, String> {
+    com_up();
+    unsafe {
+        let en: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
+            .map_err(|e| format!("CoCreateInstance={e}"))?;
+        let dev = en
+            .GetDefaultAudioEndpoint(eRender, eConsole)
+            .map_err(|e| format!("GetDefaultAudioEndpoint={e}"))?;
+        let store = dev
+            .OpenPropertyStore(STGM(0))
+            .map_err(|e| format!("OpenPropertyStore={e}"))?;
+        let pv = store
+            .GetValue(&PKEY_Device_FriendlyName)
+            .map_err(|e| format!("GetValue={e}"))?;
+        let pw = PropVariantToStringAlloc(&pv).map_err(|e| format!("PropVariantToString={e}"))?;
+        Ok(pw.to_string().unwrap_or_default())
+    }
+}
+
+pub fn device_name() -> Option<String> {
+    if let Ok(n) = endpoint_name() {
+        let n = n.trim().to_string();
+        if !n.is_empty() {
+            return Some(n);
+        }
+    }
+    mapper_name()
+}
+
+fn mapper_name() -> Option<String> {
+    const WAVE_MAPPER: usize = 0xFFFF_FFFF;
+    unsafe {
+        let mut c: WaveOutCapsW = std::mem::zeroed();
+        let rc = waveOutGetDevCapsW(
+            WAVE_MAPPER,
+            &mut c,
+            std::mem::size_of::<WaveOutCapsW>() as u32,
+        );
+        if rc != 0 {
+            return None;
+        }
+        let n = c.sz_pname.iter().position(|&x| x == 0).unwrap_or(32);
+        if n == 0 {
+            return None;
+        }
+        Some(String::from_utf16_lossy(&c.sz_pname[..n]))
     }
 }

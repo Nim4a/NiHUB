@@ -7,6 +7,7 @@
   var cv = document.getElementById("wave");
   var valEl = document.getElementById("val");
   var muteBtn = document.getElementById("mute");
+  var ttlEl = document.getElementById("ttl");
   var ctx = cv.getContext("2d");
   var dpr = 1;
 
@@ -39,6 +40,23 @@
     } catch (e) { }
   }
 
+/* نامِ دیوایسِ پخشِ پیش‌فرض؛ اگر بلند بود فقط تیکهٔ اول می‌آید تا روی چیزِ
+     دیگری نیفتد («Speakers (Realtek(R) Audio)» ⇒ «Speakers») */
+  var devName = "";
+  function shortName(s) {
+    s = String(s || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    var head = s.split(" (")[0].split(" - ")[0].trim();
+    if (head && head.length <= 18) return head;
+    if (s.length <= 18) return s;
+    return s.slice(0, 16).replace(/[\s(\-]+$/, "") + "…";
+  }
+  function pullDevice() {
+    var r = rpc("audio.device", []);
+    var n = (typeof r === "string" && r) ? r : "";
+    if (n && n !== devName) { devName = n; paintChrome(); }
+  }
+
   function paintChrome() {
     var cls = (WC.cfg.theme === "dark" ? "" : WC.cfg.theme);
     if (muted) cls += " muted";
@@ -59,6 +77,8 @@
     root.setProperty("--frame-w", FW[fi] + "px");
     root.setProperty("--frame-a", "" + FA[fi]);
     valEl.textContent = muted ? "بی‌صدا" : fa(val) + "٪";
+    ttlEl.textContent = shortName(devName) || "موج صدا";
+    try { ttlEl.title = devName || "موج صدا"; } catch (e) { }
   }
 
   /* ---------- رسم ---------- */
@@ -239,6 +259,8 @@
   paintChrome();
   start();
   pull();
+  pullDevice();
   setInterval(pull, 1200);
+  setInterval(pullDevice, 10000);
   setInterval(applyCfg, 1000);
 })();

@@ -704,6 +704,10 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
             Err(e) => json!({ "v": null, "err": e }),
         },
         "audio.probe" => Value::String(crate::audio::probe()),
+        "audio.device" => match crate::audio::device_name() {
+            Some(n) => Value::String(n),
+            None => Value::Null,
+        },
         "audio.volume.set" => {
             let v = args.get(0).and_then(|x| x.as_u64()).unwrap_or(0) as u32;
             match crate::audio::set(v) {

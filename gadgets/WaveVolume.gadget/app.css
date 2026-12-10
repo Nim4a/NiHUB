@@ -21,14 +21,21 @@ body.grain #grain { opacity:.80; }
 body.grain2 #grain { opacity:1; }
 body.light.grain #grain { opacity:.24; }
 body.light.grain2 #grain { opacity:.40; }
-#head { display:flex; position:relative; z-index:2; align-items:center; gap:6px; height:16px; }
-#ttl { font-size:11.5px; color:#cbd8e3; letter-spacing:.2px; }
-#val { font-size:12.5px; font-weight:700; color:var(--acc,#4dd0c8); margin-inline-start:auto;
-  font-variant-numeric:tabular-nums; text-shadow:0 0 10px var(--acc-glow, rgba(77,208,200,.45)); }
-#mute { appearance:none; -webkit-appearance:none; border:0; padding:0; margin:0; width:20px; height:20px;
-  display:grid; place-items:center; background:transparent; cursor:pointer; color:#93a6b5;
-  border-radius:6px; font-family:inherit; }
-#mute:hover { color:#dbe7f1; background:rgba(255,255,255,.07); }
+#head { display:flex; align-items:center; gap:5px; height:17px; position:relative; z-index:2;
+  border-radius:9px; margin:-1px -4px 0; padding:0 4px;
+  background:linear-gradient(180deg, rgba(6,9,14,.50), rgba(6,9,14,.12)); }
+#ttl { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:12px; font-weight:600; color:#f2f7fb; letter-spacing:.1px;
+  text-shadow:0 1px 3px rgba(0,0,0,.62), 0 0 10px rgba(0,0,0,.35); }
+#val { flex:none; font-size:13.5px; font-weight:800; color:var(--acc,#4dd0c8);
+  font-variant-numeric:tabular-nums; letter-spacing:.2px;
+  text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 10px rgba(0,0,0,.45); }
+#mute { appearance:none; -webkit-appearance:none; flex:none; border:1px solid rgba(255,255,255,.22);
+  padding:0; margin:0; width:19px; height:19px; display:grid; place-items:center; cursor:pointer;
+  background:rgba(255,255,255,.10); color:#dce7f0; border-radius:7px; font-family:inherit;
+  box-shadow:0 1px 2px rgba(0,0,0,.35); transition:background .15s ease, color .15s ease, border-color .15s ease; }
+#mute:hover { color:#fff; background:rgba(255,255,255,.22); border-color:rgba(255,255,255,.4); }
+#mute:active { transform:scale(.94); }
 #mute svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
 #mute #spk { fill:currentColor; stroke:none; }
 #mute #kill { display:none; stroke:var(--acc,#4dd0c8); stroke-width:1.9; }
@@ -98,7 +105,9 @@ body.glass #sheen { opacity:1; }
 }
 body.light #card { background:linear-gradient(180deg,#f7f4ee,#eae5dc); box-shadow: inset 0 0 0 1px rgba(60,50,35,.16); }
 body.light { color:#3a3327; }
-body.light #ttl { color:#5d5346; }
+body.light #head { background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.16)); }
+body.light #ttl { color:#3d372c; text-shadow:0 1px 2px rgba(255,255,255,.65); }
+body.light #mute { background:rgba(0,0,0,.06); border-color:rgba(60,50,35,.28); color:#4a4237; }
 body.light #mute { color:#6d6355; }
 body.light #mute:hover { color:#2f2a21; background:rgba(0,0,0,.06); }
 body.light #err { color:#b23b3b; }
@@ -108,7 +117,7 @@ body.light #err { color:#b23b3b; }
 body.texture #card { background:transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
 body.texture #grain { opacity:.78; }
 /* پردهٔ نرم فقط پشتِ نوارِ عنوان/عدد تا روی نوارِ روشنِ بافت هم خوانا بماند */
-body.texture #head { background:linear-gradient(180deg, rgba(4,6,10,.62), rgba(4,6,10,0));
+body.glass #head, body.texture #head { background:linear-gradient(180deg, rgba(4,6,10,.70), rgba(4,6,10,.06) 88%);
   border-radius:9px; padding:0 5px; margin:-1px -5px 0; }
 body.texture #ttl { color:#e8eef4; text-shadow:0 1px 3px rgba(0,0,0,.72); }
 body.texture #val { text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.5); }
