@@ -1,8 +1,8 @@
 /* تنظیماتِ موج صدا — هم صفحهٔ گجت و هم دیالوگ ستینگ از همین می‌خوانند. */
 (function (w) {
   "use strict";
-  var THEMES = ["dark", "glass", "light"];
-  var THEME_NAMES = ["تیره", "شیشه‌ای", "روشن"];
+  var THEMES = ["dark", "glass", "light", "texture"];
+  var THEME_NAMES = ["تیره", "شیشه‌ای", "روشن", "بافت"];
   var ACC = [
     ["teal", "77,208,200"], ["green", "118,214,138"], ["lime", "190,220,80"], ["sky", "120,200,255"],
     ["blue", "60,160,255"], ["violet", "139,123,247"], ["magenta", "220,105,235"], ["rose", "240,138,168"],
