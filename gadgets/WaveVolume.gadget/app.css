@@ -61,13 +61,13 @@ body.glass #card {
 }
 body.glass #card::before {
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
-  padding:1.6px;
+  padding:var(--frame-w,1.6px);
   background:linear-gradient(120deg,
     rgba(255,90,150,.95), rgba(255,196,90,.85) 20%, rgba(120,255,200,.85) 44%,
     rgba(90,170,255,.95) 66%, rgba(180,120,255,.9) 86%, rgba(255,90,150,.95));
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite:exclude; opacity:1;
+  mask-composite:exclude; opacity:var(--frame-a,.9);
 }
 /* شیشهٔ درونی: دو لکهٔ رنگیِ آرام (حسِ مایع) */
 #aurora { position:absolute; inset:0; border-radius:var(--rad,14px); pointer-events:none; z-index:1;

@@ -43,6 +43,11 @@
     var rd = document.getElementById("rdSel"); rd.innerHTML = "";
     for (var r = 0; r < WC.RADS.length; r++) mk(rd, String(WC.RADS[r]), WC.RADS[r], WC.cfg.rad === WC.RADS[r], function (v) { WC.set("rad", v); redraw(); say("گردی: " + v); });
 
+    var fr = document.getElementById("frSel"); fr.innerHTML = "";
+    for (var w = 0; w < WC.FRAMES.length; w++) (function (kk) {
+      mk(fr, WC.FRAME_NAMES[kk], WC.FRAMES[kk], WC.cfg.frame === WC.FRAMES[kk], function (v) { WC.set("frame", v); redraw(); say("فریم: " + WC.FRAME_NAMES[kk]); });
+    })(w);
+
     var tk = document.getElementById("tkSel"); tk.innerHTML = "";
     mk(tk, "روشن", 1, WC.cfg.tick === 1, function () { WC.set("tick", 1); redraw(); say("تیک روشن"); });
     mk(tk, "خاموش", 0, WC.cfg.tick === 0, function () { WC.set("tick", 0); redraw(); say("تیک خاموش"); });

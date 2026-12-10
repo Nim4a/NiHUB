@@ -2810,7 +2810,7 @@
          "</select>");
       bar.innerHTML =
         "<b>\u0627\u0646\u062f\u0627\u0632\u0647</b>" +
-        "<input type='range' min='75' max='150' step='5' value='" + cur + "'>" +
+        "<input type='range' min='50' max='150' step='5' value='" + cur + "'>" +
         "<span id='gh-size-val'>" + cur + "%</span>" +
         opHtml +
         "<button id='gh-size-reset' title='\u0628\u0627\u0632\u06af\u0634\u062a \u0628\u0647 \u0627\u0646\u062f\u0627\u0632\u0647\u0654 \u0637\u0628\u06cc\u0639\u06cc'>\u067e\u06cc\u0634\u200c\u0641\u0631\u0636</button>";

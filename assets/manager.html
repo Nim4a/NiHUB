@@ -768,12 +768,12 @@
   /* ---------- رندر: گجت‌های من ---------- */
   function sizeRow(e){
     var v = e.pct || 100;
-    var fill = ((v - 75) / 75 * 100).toFixed(1);
+    var fill = ((v - 50) / 100 * 100).toFixed(1);
     var name = pretty(e.name || e.id);
     return '<div class="sizerow">' +
       '<span class="slbl">اندازه</span>' +
       '<b class="sval" data-szv="' + esc(e.id) + '">' + pct(v) + '</b>' +
-      '<input type="range" class="sz" data-sz="' + esc(e.id) + '" min="75" max="150" step="5" value="' + v + '" ' +
+      '<input type="range" class="sz" data-sz="' + esc(e.id) + '" min="50" max="150" step="5" value="' + v + '" ' +
         'style="--fill:' + fill + '%" aria-label="اندازهٔ ' + esc(name) + '" aria-valuetext="' + pct(v) + '">' +
       '<button class="btn icon mini" data-a="szreset" title="بازگشت به ۱۰۰٪" aria-label="بازگشت به اندازهٔ طبیعی">' + ic('reset') + '</button>' +
       '</div>';
@@ -990,7 +990,7 @@
     if (act === 'szreset'){
       await call('mgr.size', id, 100);
       var sl = $('input.sz', card);
-      if (sl){ sl.value = 100; sl.style.setProperty('--fill', ((100 - 75) / 75 * 100).toFixed(1) + '%'); }
+      if (sl){ sl.value = 100; sl.style.setProperty('--fill', ((100 - 50) / 100 * 100).toFixed(1) + '%'); }
       var lb = $('.sval', card);
       if (lb) lb.textContent = pct(100);
       toast('اندازه به ۱۰۰٪ برگشت');

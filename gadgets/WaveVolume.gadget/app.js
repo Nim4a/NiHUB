@@ -51,6 +51,11 @@
     root.setProperty("--acc-glow", "rgba(" + a + ",.45)");
     root.setProperty("--acc-wash", "rgba(" + a + ",.16)");
     root.setProperty("--rad", WC.cfg.rad + "px");
+    /* فریمِ دورِ کارت: ۰ خاموش · ۱ نازک · ۲ متوسط · ۳ پررنگ */
+    var FW = [0, 1.2, 1.6, 2.6], FA = [0, 0.55, 0.9, 1];
+    var fi = Math.max(0, Math.min(3, WC.cfg.frame | 0));
+    root.setProperty("--frame-w", FW[fi] + "px");
+    root.setProperty("--frame-a", "" + FA[fi]);
     valEl.textContent = muted ? "بی‌صدا" : fa(val) + "٪";
   }
 

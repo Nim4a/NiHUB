@@ -909,7 +909,7 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
            جعبهٔ اسکین حفظ شود و محتوا بریده نشود. */
         "mgr.size" => {
             let id = a_str(&args, 0);
-            let pct = a_int(&args, 1).clamp(75, 150) as i32;
+            let pct = a_int(&args, 1).clamp(50, 150) as i32;
             ctx.store.update(|d| {
                 if let Some(e) = d.installed.iter_mut().find(|e| e.id == id) {
                     e.pct = pct;

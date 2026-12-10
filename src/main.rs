@@ -641,7 +641,7 @@ fn main() {
                                             z = z.min(z_room);
                                         }
                                         /* قانون یکپارچه: همهٔ مسیرهای اندازه فقط ۷۵–۱۵۰٪ */
-                                        z = z.clamp(0.75, 1.5);
+                                        z = z.clamp(0.5, 1.5);
 
                                         let nw = ((base.0 as f64 * z).round() as i32).max(80);
                                         let nh = ((base.1 as f64 * z).round() as i32).max(60);
@@ -936,7 +936,7 @@ impl App {
     }
 
     fn apply_pct(&mut self, id: &str, pct: i32) {
-        let z = (pct as f64 / 100.0).clamp(0.75, 1.5);
+        let z = (pct as f64 / 100.0).clamp(0.5, 1.5);
         /* ── درصدِ ستینگِ خودِ گجت باید در استور هم بنشیند ──────────────────
            نوارِ اندازهٔ داخل دیالوگ فقط size.pct می‌فرستد (نه mgr.size)، پس
            استور روی درصدِ قدیمی می‌ماند؛ بعد «تسویهٔ اندازه» یا ریاستارت
@@ -944,7 +944,7 @@ impl App {
            با ثبت در استور + علامتِ pct_done، تسویه دیگر روی آن نمی‌نویسد. */
         self.store.update(|d| {
             if let Some(e) = d.installed.iter_mut().find(|e| e.id == id) {
-                e.pct = pct.clamp(75, 150);
+                e.pct = pct.clamp(50, 150);
             }
         });
         self.pct_done.insert(id.to_string());
@@ -2288,7 +2288,7 @@ impl App {
                 if bw <= 40 || bh <= 30 {
                     continue;
                 }
-                let z = (pv as f64 / 100.0).clamp(0.75, 1.5);
+                let z = (pv as f64 / 100.0).clamp(0.5, 1.5);
                 /* مقیاس باید از مانیتوری باشد که پنجره روی آن است؛
                    scale_factor() تا جابه‌جاییِ اولیه همان مانیتور اصلی
                    (۱٫۱۹۸) را می‌دهد و همهٔ گجت‌ها ۱۹٪ کوچک می‌شدند. */
@@ -2721,7 +2721,7 @@ impl App {
                     .installed
                     .iter()
                     .find(|e| e.id == id)
-                    .map(|x| (x.pct as f64 / 100.0).clamp(0.75, 1.5))
+                    .map(|x| (x.pct as f64 / 100.0).clamp(0.5, 1.5))
                     .unwrap_or(1.0);
                 if let Some(w) = self.wins.get_mut(&key_of(id, "main")) {
                     w.zoom = zp;
