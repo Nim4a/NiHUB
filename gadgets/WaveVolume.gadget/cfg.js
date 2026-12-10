@@ -12,12 +12,12 @@
   var BARS = [14, 20, 26, 34, 44];
   var STEPS = [1, 2, 5, 10];
   var RADS = [8, 12, 14, 18, 22];
-  var BGS = ["plain", "stripes", "cross", "grid", "diamond", "mesh", "dots", "wave", "cloud"];
-  var BG_NAMES = ["ساده", "خطِ مورب", "ضربدری", "شطرنجی", "الماسی", "تور", "نقطه‌چین", "موجی", "ابری"];
+  var WASHS = [0, 1, 2, 3];
+  var WASH_NAMES = ["خاموش", "ملایم", "متوسط", "پررنگ"];
   var FRAMES = [0, 1, 2, 3];
   var FRAME_NAMES = ["خاموش", "نازک", "متوسط", "پررنگ"];
 
-  var cfg = { theme:"dark", acc:"teal", bars:26, step:1, tick:0, rad:14, bg:"plain", frame:2 };
+  var cfg = { theme:"dark", acc:"teal", bars:26, step:1, tick:0, rad:14, bg:"plain", frame:2, wash:1 };
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   /* خواندنِ تازه از میزبان: کشِ درون‌صفحه‌ای با پنجرهٔ ستینگ هم‌گام نمی‌شود */
   function read(k, d) {
@@ -48,14 +48,14 @@
     cfg.step = (function (v) { return STEPS.indexOf(v) >= 0 ? v : 1; })(num(read("step", "" + cfg.step), 1, 25, 1));
     cfg.tick = num(read("tick", "" + cfg.tick), 0, 1, 0);
     cfg.rad = num(read("rad", "" + cfg.rad), 0, 26, 14);
-    cfg.bg = (function (v) { return BGS.indexOf(v) >= 0 ? v : "plain"; })(read("bg", cfg.bg));
+    cfg.wash = num(read("wash", "" + cfg.wash), 0, 3, 1);
     cfg.frame = num(read("frame", "" + cfg.frame), 0, 3, 2);
     return cfg;
   }
   function set(k, v) { cfg[k] = v; write(k, v); }
   function accOf(id) { for (var i = 0; i < ACC.length; i++) if (ACC[i][0] === id) return ACC[i][1]; return ACC[0][1]; }
-  function key() { return cfg.theme + "|" + cfg.acc + "|" + cfg.bars + "|" + cfg.step + "|" + cfg.tick + "|" + cfg.rad + "|" + cfg.bg + "|" + cfg.frame; }
+  function key() { return cfg.theme + "|" + cfg.acc + "|" + cfg.bars + "|" + cfg.step + "|" + cfg.tick + "|" + cfg.rad + "|" + cfg.wash + "|" + cfg.frame; }
 
   w.WC = { cfg: cfg, load: load, set: set, key: key, read: read, acc: function () { return accOf(cfg.acc); },
-    THEMES: THEMES, THEME_NAMES: THEME_NAMES, ACC: ACC, ACC_NAMES: ACC_NAMES, BARS: BARS, STEPS: STEPS, RADS: RADS, BGS: BGS, BG_NAMES: BG_NAMES, FRAMES: FRAMES, FRAME_NAMES: FRAME_NAMES };
+    THEMES: THEMES, THEME_NAMES: THEME_NAMES, ACC: ACC, ACC_NAMES: ACC_NAMES, BARS: BARS, STEPS: STEPS, RADS: RADS, WASHS: WASHS, WASH_NAMES: WASH_NAMES, FRAMES: FRAMES, FRAME_NAMES: FRAME_NAMES };
 })(window);

@@ -114,18 +114,13 @@ body.texture #ttl { color:#e8eef4; text-shadow:0 1px 3px rgba(0,0,0,.72); }
 body.texture #val { text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.5); }
 body.texture #mute { color:#cfdae4; text-shadow:0 1px 2px rgba(0,0,0,.6); }
 
-/* ── لایهٔ پترنِ پس‌زمینه (جدید) ────────────────────────────────────────────
-   هر پترن یک PNG شفافِ سفیدرنگ است و در تمِ روشن با invert تیره می‌شود،
-   پس یک asset برای هر دو تم کافی است. زیرِ محتوا (z-index 1). */
-#pat { position:absolute; inset:0; border-radius:var(--rad,14px); pointer-events:none; z-index:1;
-  opacity:0; background-position:center; background-size:100% 100%; background-repeat:no-repeat;
-  transition:opacity .18s ease; }
-body.light #pat { filter:invert(1); }
-body.bg-stripes #pat { opacity:.55; background-image:url(images/pat_stripes.png); }
-body.bg-cross   #pat { opacity:.70; background-image:url(images/pat_cross.png); }
-body.bg-grid    #pat { opacity:.60; background-image:url(images/pat_grid.png); }
-body.bg-diamond #pat { opacity:.75; background-image:url(images/pat_diamond.png); }
-body.bg-mesh    #pat { opacity:.85; background-image:url(images/pat_mesh.png); }
-body.bg-dots    #pat { opacity:.85; background-image:url(images/pat_dots.png); }
-body.bg-wave    #pat { opacity:.90; background-image:url(images/pat_wave.png); }
-body.bg-cloud   #pat { opacity:.86; background-image:url(images/pat_cloud.png); }
+/* ── هالهٔ رنگی (جای پترن‌ها) ────────────────────────────────────────────
+   با شیشه‌ای خوب می‌شود چون رنگِ خودِ لهجه از پشتِ شیشه می‌تابد؛ هیچ assetی
+   لازم ندارد و با هر تغییرِ رنگ، هاله هم عوض می‌شود. */
+#wash { position:absolute; inset:0; border-radius:var(--rad,14px); pointer-events:none; z-index:1;
+  opacity:1; transition:opacity .25s ease;
+  background:
+    radial-gradient(130% 110% at 14% -12%, rgba(var(--acc-rgb,77,208,200), var(--wash-a,0)), rgba(var(--acc-rgb,77,208,200), 0) 62%),
+    radial-gradient(100% 100% at 112% 118%, rgba(var(--acc-rgb,77,208,200), calc(var(--wash-a,0) * .8)), rgba(var(--acc-rgb,77,208,200), 0) 60%),
+    linear-gradient(180deg, rgba(var(--acc-rgb,77,208,200), calc(var(--wash-a,0) * .35)), rgba(var(--acc-rgb,77,208,200), 0) 55%);
+}

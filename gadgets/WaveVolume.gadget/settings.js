@@ -24,9 +24,9 @@
     for (var i = 0; i < WC.THEMES.length; i++)
       mk(th, WC.THEME_NAMES[i], WC.THEMES[i], WC.cfg.theme === WC.THEMES[i], function (v) { WC.set("theme", v); redraw(); say("تم: " + v); });
 
-    var bg = document.getElementById("bgSel"); bg.innerHTML = "";
-    for (var z = 0; z < WC.BGS.length; z++) (function (kk) {
-      mk(bg, WC.BG_NAMES[kk], WC.BGS[kk], WC.cfg.bg === WC.BGS[kk], function (v) { WC.set("bg", v); redraw(); say("بک‌گراند: " + WC.BG_NAMES[kk]); });
+    var wl = document.getElementById("bgSel"); wl.innerHTML = "";
+    for (var z = 0; z < WC.WASHS.length; z++) (function (kk) {
+      mk(wl, WC.WASH_NAMES[kk], WC.WASHS[kk], WC.cfg.wash === WC.WASHS[kk], function (v) { WC.set("wash", v); redraw(); say("هاله: " + WC.WASH_NAMES[kk]); });
     })(z);
 
     var ac = document.getElementById("acSel"); ac.innerHTML = "";

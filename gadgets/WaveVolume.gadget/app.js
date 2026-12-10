@@ -42,11 +42,14 @@
   function paintChrome() {
     var cls = (WC.cfg.theme === "dark" ? "" : WC.cfg.theme);
     if (muted) cls += " muted";
-    if (WC.cfg.bg && WC.cfg.bg !== "plain") cls += " bg-" + WC.cfg.bg;
+
     document.body.className = cls.trim();
     var a = WC.acc();
     var root = document.documentElement.style;
     root.setProperty("--acc", "rgb(" + a + ")");
+    root.setProperty("--acc-rgb", a);
+    var WA = [0, .10, .18, .28][Math.max(0, Math.min(3, WC.cfg.wash | 0))];
+    root.setProperty("--wash-a", "" + WA);
     root.setProperty("--acc-glow", "rgba(" + a + ",.45)");
     root.setProperty("--acc-wash", "rgba(" + a + ",.16)");
     root.setProperty("--rad", WC.cfg.rad + "px");
