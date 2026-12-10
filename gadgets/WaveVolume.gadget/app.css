@@ -15,7 +15,7 @@ body { width:268px; height:96px; }
 /* لایهٔ بافت (grain) — همان تصویرِ دانه‌دارِ کاربر (نوارِ موربِ روشن روی سیاهِ پُرنویز)،
    به‌صورت PNG-8 ۲۴رنگ ۵۱KB از ۱٫۲MB. پیش‌فرض خاموش. */
 #grain { position:absolute; inset:0; border-radius:var(--rad,14px); pointer-events:none; opacity:0;
-  background:url(images/texture.png) center / 100% 100% no-repeat;
+  background:url(images/texture2.png) center / 100% 100% no-repeat;
   transition:opacity .18s ease; }
 body.grain #grain { opacity:.80; }
 body.grain2 #grain { opacity:1; }
