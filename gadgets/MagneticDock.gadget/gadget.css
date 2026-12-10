@@ -80,3 +80,13 @@ body.tipon #tip { opacity: 1; transform: translateX(-50%) translateY(0); }
   filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); border-radius: 12px; }
 body.reordering, body.reordering * { cursor: grabbing !important; }
 body.reordering #tip { display: none !important; }
+
+/* حالتِ حذف: نشانگر بیرونِ نوار ⇒ داک قرمز/محو می‌شود */
+body.trashmode #bar, body.trashmode #dock { filter: saturate(.55) brightness(.75); }
+body.trashmode .slot:not(.picked) { opacity: .35; }
+body.trashmode .slot.ghost { filter: drop-shadow(0 8px 18px rgba(220,40,40,.55)) saturate(1.1); }
+body.trashmode::after {
+  content: "رها کن تا حذف شود";
+  position: fixed; inset-inline: 0; bottom: 4px; text-align: center;
+  font: 600 10px "Vazirmatn", Tahoma, sans-serif; color: #ff8a80; pointer-events: none;
+}

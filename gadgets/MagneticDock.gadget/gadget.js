@@ -335,6 +335,13 @@
      نگه‌داشتنِ ۴۶۰ms روی آیکون ⇒ برداشتن؛ حرکت ⇒ جابه‌جایی؛ رها ⇒ ذخیره.
      کلیکِ کوتاه همان اجرا (launch) می‌ماند. */
   var pick = null, lastDragEnd = 0;
+  /* آیا نشانگر بیرونِ نوارِ داک است؟ (رهاشدن آن‌جا = حذف) */
+  function outsideBar(x, y) {
+    var el = document.getElementById("dock") || document.getElementById("slots");
+    if (!el) return false;
+    var r = el.getBoundingClientRect(), M = 26;
+    return (y < r.top - M) || (y > r.bottom + M) || (x < r.left - M) || (x > r.right + M);
+  }
   function slotAt(x) {
     for (var i = 0; i < slotEls.length; i++) {
       var r = slotEls[i].getBoundingClientRect();
@@ -351,6 +358,7 @@
     if (pick.ghost && pick.ghost.parentNode) pick.ghost.parentNode.removeChild(pick.ghost);
     if (pick.el) pick.el.classList.remove("picked");
     document.body.classList.remove("reordering");
+    document.body.classList.remove("trashmode");
     clearZones();
     pick = null;
   }
@@ -392,6 +400,10 @@
       pick.ghost.style.left = Math.round(ev.clientX - pick.ghost.offsetWidth / 2) + "px";
       pick.ghost.style.top = Math.round(ev.clientY - pick.ghost.offsetHeight / 2) + "px";
     }
+    var out = outsideBar(ev.clientX, ev.clientY);
+    pick.out = out;
+    document.body.classList.toggle("trashmode", !!out);
+    if (out) { clearZones(); return; }
     var o = slotAt(ev.clientX);
     if (o !== pick.over) {
       pick.over = o;
@@ -401,8 +413,23 @@
   }
   function onPickUp() {
     if (!pick) return;
-    var active = pick.active, from = pick.i, to = pick.over;
+    var active = pick.active, from = pick.i, to = pick.over, out = pick.out;
     if (active) lastDragEnd = Date.now();
+    /* رهاکردن بیرونِ نوار ⇒ حذفِ آیتم */
+    if (active && out) {
+      var it = items[from];
+      if (it && it.target) {
+        items.splice(from, 1);
+        for (var z = 0; z < items.length; z++) if (!items[z]) items[z] = { label: "", target: "", emoji: "", icon: null };
+        sset("items", JSON.stringify(items));
+        if (cfg.n > 3 && items.length < cfg.n) cfg.n = Math.max(3, items.length);
+        sset("n", cfg.n);
+        lastKey = "";
+        cancelPick();
+        render(); measure(); syncWindow();
+        return;
+      }
+    }
     if (active && to >= 0 && to !== from && items[from] && items[from].target) {
       var moved = items[from];
       items.splice(from, 1);
