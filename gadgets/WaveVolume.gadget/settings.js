@@ -24,6 +24,11 @@
     for (var i = 0; i < WC.THEMES.length; i++)
       mk(th, WC.THEME_NAMES[i], WC.THEMES[i], WC.cfg.theme === WC.THEMES[i], function (v) { WC.set("theme", v); redraw(); say("تم: " + v); });
 
+    var bg = document.getElementById("bgSel"); bg.innerHTML = "";
+    for (var z = 0; z < WC.BGS.length; z++) (function (kk) {
+      mk(bg, WC.BG_NAMES[kk], WC.BGS[kk], WC.cfg.bg === WC.BGS[kk], function (v) { WC.set("bg", v); redraw(); say("بک‌گراند: " + WC.BG_NAMES[kk]); });
+    })(z);
+
     var ac = document.getElementById("acSel"); ac.innerHTML = "";
     for (var j = 0; j < WC.ACC.length; j++) (function (k) {
       mk(ac, WC.ACC_NAMES[k], WC.ACC[k][0], WC.cfg.acc === WC.ACC[k][0], function (v) { WC.set("acc", v); redraw(); say("لهجه: " + WC.ACC_NAMES[k]); });

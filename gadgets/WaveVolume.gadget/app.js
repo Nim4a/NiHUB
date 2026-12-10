@@ -40,7 +40,11 @@
   }
 
   function paintChrome() {
-    document.body.className = (WC.cfg.theme === "dark" ? "" : WC.cfg.theme) + (muted ? " muted" : "");
+    var cls = (WC.cfg.theme === "dark" ? "" : WC.cfg.theme);
+    if (muted) cls += " muted";
+    if (WC.cfg.bg === "grain") cls += " grain";
+    else if (WC.cfg.bg === "grain2") cls += " grain2";
+    document.body.className = cls.trim();
     var a = WC.acc();
     var root = document.documentElement.style;
     root.setProperty("--acc", "rgb(" + a + ")");

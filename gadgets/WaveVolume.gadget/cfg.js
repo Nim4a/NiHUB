@@ -12,8 +12,10 @@
   var BARS = [14, 20, 26, 34, 44];
   var STEPS = [1, 2, 5, 10];
   var RADS = [8, 12, 14, 18, 22];
+  var BGS = ["plain", "grain", "grain2"];
+  var BG_NAMES = ["ساده", "دانه‌ای", "دانه‌ای پررنگ"];
 
-  var cfg = { theme:"dark", acc:"teal", bars:26, step:1, tick:0, rad:14 };
+  var cfg = { theme:"dark", acc:"teal", bars:26, step:1, tick:0, rad:14, bg:"plain" };
   function st() { try { return System.Gadget.Settings; } catch (e) { return null; } }
   /* خواندنِ تازه از میزبان: کشِ درون‌صفحه‌ای با پنجرهٔ ستینگ هم‌گام نمی‌شود */
   function read(k, d) {
@@ -44,12 +46,13 @@
     cfg.step = (function (v) { return STEPS.indexOf(v) >= 0 ? v : 1; })(num(read("step", "" + cfg.step), 1, 25, 1));
     cfg.tick = num(read("tick", "" + cfg.tick), 0, 1, 0);
     cfg.rad = num(read("rad", "" + cfg.rad), 0, 26, 14);
+    cfg.bg = (function (v) { return BGS.indexOf(v) >= 0 ? v : "plain"; })(read("bg", cfg.bg));
     return cfg;
   }
   function set(k, v) { cfg[k] = v; write(k, v); }
   function accOf(id) { for (var i = 0; i < ACC.length; i++) if (ACC[i][0] === id) return ACC[i][1]; return ACC[0][1]; }
-  function key() { return cfg.theme + "|" + cfg.acc + "|" + cfg.bars + "|" + cfg.step + "|" + cfg.tick + "|" + cfg.rad; }
+  function key() { return cfg.theme + "|" + cfg.acc + "|" + cfg.bars + "|" + cfg.step + "|" + cfg.tick + "|" + cfg.rad + "|" + cfg.bg; }
 
   w.WC = { cfg: cfg, load: load, set: set, key: key, read: read, acc: function () { return accOf(cfg.acc); },
-    THEMES: THEMES, THEME_NAMES: THEME_NAMES, ACC: ACC, ACC_NAMES: ACC_NAMES, BARS: BARS, STEPS: STEPS, RADS: RADS };
+    THEMES: THEMES, THEME_NAMES: THEME_NAMES, ACC: ACC, ACC_NAMES: ACC_NAMES, BARS: BARS, STEPS: STEPS, RADS: RADS, BGS: BGS, BG_NAMES: BG_NAMES };
 })(window);

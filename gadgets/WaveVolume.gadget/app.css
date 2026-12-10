@@ -12,7 +12,19 @@ body { width:268px; height:96px; }
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
   overflow:hidden;
 }
-#head { display:flex; align-items:center; gap:6px; height:16px; }
+/* لایهٔ بافت (grain) — همان حسِ «دانه‌دار»ِ گجتِ صدای قبلی، با تایلِ نویزِ ۱۲۸px
+   (pattern.png آن گجت هنگامِ کوچک‌شدن از ۱۲۸۰px صاف می‌شد و دانه دیده نمی‌شد).
+   سمتِ تیره دانهٔ روشن، سمتِ روشن دانهٔ تیره می‌گیرد تا در هر دو تم دیده شود. */
+#grain { position:absolute; inset:0; border-radius:var(--rad,14px); pointer-events:none; opacity:0;
+  background:url(images/grain_l.png) 0 0 / 128px 128px repeat;
+  image-rendering:pixelated; -webkit-optimize-contrast:auto;
+  transition:opacity .18s ease; }
+body.light #grain { background-image:url(images/grain_d.png); }
+body.grain #grain { opacity:.62; }
+body.grain2 #grain { opacity:.95; background-size:96px 96px; }
+body.light.grain #grain { opacity:.62; }
+body.light.grain2 #grain { opacity:.88; }
+#head { display:flex; position:relative; z-index:2; align-items:center; gap:6px; height:16px; }
 #ttl { font-size:11.5px; color:#cbd8e3; letter-spacing:.2px; }
 #val { font-size:12.5px; font-weight:700; color:var(--acc,#4dd0c8); margin-inline-start:auto;
   font-variant-numeric:tabular-nums; text-shadow:0 0 10px var(--acc-glow, rgba(77,208,200,.45)); }
@@ -26,7 +38,7 @@ body { width:268px; height:96px; }
 body.muted #mute { color:#e07a7a; }
 body.muted #kill { display:block; }
 body.muted #w1, body.muted #w2 { display:none; }
-#wave { display:block; width:250px; height:56px; margin-top:3px; cursor:ew-resize; touch-action:none; }
+#wave { position:relative; z-index:2; display:block; width:250px; height:56px; margin-top:3px; cursor:ew-resize; touch-action:none; }
 #err { position:absolute; inset-inline-start:9px; bottom:3px; font-size:8.5px; color:#e08787; display:none; }
 body.err #err { display:block; }
 
