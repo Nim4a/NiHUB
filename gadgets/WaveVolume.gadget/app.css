@@ -55,14 +55,13 @@ body.glass #card {
     inset 0 -1px 0 rgba(255,255,255,.20),
     inset 1px 0 0 rgba(255,255,255,.26),
     inset -1px 0 0 rgba(255,255,255,.26),
-    inset 0 0 26px rgba(255,255,255,.10),
-    0 10px 26px rgba(0,0,0,.38),
-    0 2px 8px rgba(0,0,0,.22);
+    inset 0 0 26px rgba(255,255,255,.10);
+  /* بدونِ سایهٔ بیرونی: پشتِ گوشه‌های گرد را تیره/مربعی می‌کند و «گوشه شفاف نیست» می‌سازد */
   border:1px solid rgba(255,255,255,.30);
 }
 body.glass #card::before {
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
-  padding:2.4px;
+  padding:1.6px;
   background:linear-gradient(120deg,
     rgba(255,90,150,.95), rgba(255,196,90,.85) 20%, rgba(120,255,200,.85) 44%,
     rgba(90,170,255,.95) 66%, rgba(180,120,255,.9) 86%, rgba(255,90,150,.95));
