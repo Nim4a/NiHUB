@@ -65,7 +65,7 @@
     var bw = (W - 2 - gap * (n - 1)) / n;
     if (bw < 1.2) { bw = 1.2; gap = Math.max(0.8, (W - 2 - bw * n) / (n - 1)); }
     var p = val / 100;                       /* پرشدگی از راست */
-    var TOP = 11;                            /* جای عددِ بالای دسته */
+    var TOP = 2;                             /* ستون‌ها تمامِ ارتفاع؛ عدد در هدر است */
     var H0 = H - TOP - 1;
     var rad = Math.min(bw / 2, 2.4);
     var acc = WC.acc();
@@ -120,13 +120,6 @@
     ctx.fillStyle = g2;
     ctx.fillRect(px - 14, TOP, 28, H - TOP);
 
-    /* عدد بالای دسته */
-    if (!muted) {
-      ctx.font = "600 9px Vazirmatn, 'Segoe UI', Tahoma, sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = light ? "rgba(60,52,40,.78)" : "rgba(233,241,247,.80)";
-      ctx.fillText(fa(val), clamp(px, 12, W - 12), TOP / 2 + 1);
-    }
   }
 
   var raf = 0;
