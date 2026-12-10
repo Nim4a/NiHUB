@@ -279,7 +279,8 @@
       w.style.transform = "scale(" + s.toFixed(3) + ")";
     } catch (e) { }
   }
-  window.addEventListener("resize", fitCard);
-  setInterval(fitCard, 1500);
-  fitCard();
+  /* فقط resize (debounce) و یک‌بار بعد از لود — نه اینتروال، که فلیکر ندهد */
+  var fitT = 0;
+  window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fitCard, 180); });
+  setTimeout(fitCard, 400);
 })();
