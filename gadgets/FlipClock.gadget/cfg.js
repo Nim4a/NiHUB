@@ -57,11 +57,11 @@
   }
   function opAlpha() { return clampInt(cfg.opacity, 60, 255, 235) / 255; }
   /* عکسِ لحظه‌ای از استور تا تغییرِ ستینگ هنگامِ باز بودنِ گجت هم اعمال شود */
+  /* ⚠️ settings.all ممنوع: هر تماس کلِ استور را کلون می‌کند و هاست را بی‌صدا
+     می‌بندد (۱۸۸۳ تماس در ۳۱ دقیقه = مرگِ هاب). فقط کلیدهای خودمان. */
   function snapshot() {
-    try {
-      if (typeof w.__ghRpc === "function") { var m = w.__ghRpc("settings.all", []); if (m) return JSON.stringify(m); }
-    } catch (e) { }
-    return "";
+    try { load(); } catch (e) { }
+    return key();
   }
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i][1]; return list[0][1]; }
 

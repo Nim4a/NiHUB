@@ -108,15 +108,18 @@
 
   function boot() {
     C.load(); sizePageToCard(); lastKey = C.key();
-    try { lastSnap = C.snapshot(); } catch (e) { }
+    try { C.load(); lastSnap = C.key(); } catch (e) { }
     try { GrungeBg.init($("bgc")); } catch (e) { }
     render();
     setInterval(tick, 500);
     /* تغییرِ ستینگ از پنجرهٔ تنظیمات، تا یک ثانیه بعد روی خودِ گجت می‌نشیند */
+    /* فقط کلیدهای خودمان؛ settings.all هاست را می‌کشت */
     setInterval(function () {
       try {
-        var s = C.snapshot();
-        if (s && s !== lastSnap) { lastSnap = s; C.load(); lastKey = C.key(); render(); }
+        if (document.hidden) return;
+        C.load();
+        var s = C.key();
+        if (s !== lastSnap) { lastSnap = s; lastKey = s; render(); }
       } catch (e) { }
     }, 1000);
     scheduleGlitch();

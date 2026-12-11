@@ -35,14 +35,11 @@
      `key()` را با خودش مقایسه می‌کردیم؛ چون `cfg` تازه نشده بود، هیچ‌وقت
      تفاوتی نمی‌دید و «تغییرِ ستینگ هنگامِ باز بودنِ گجت» هرگز اعمال نمی‌شد.
      حالا هر ثانیه یک‌بار استور خوانده و با عکسِ قبلی مقایسه می‌شود. */
+  /* ⚠️ settings.all ممنوع: هر تماس کلِ استور را کلون می‌کند و هاست را بی‌صدا
+     می‌بندد (۱۸۸۳ تماس در ۳۱ دقیقه = مرگِ هاب). فقط کلیدهای خودمان. */
   function snapshot() {
-    try {
-      if (typeof window.__ghRpc === "function") {
-        var m = window.__ghRpc("settings.all", []);
-        if (m) return JSON.stringify(m);
-      }
-    } catch (e) { }
-    return "";
+    try { load(); } catch (e) { }
+    return key();
   }
   function load() {
     cfg.pct = clampInt(read("pct", "" + cfg.pct), PCT_MIN, PCT_MAX, PCT_DEF);

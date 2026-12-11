@@ -125,13 +125,18 @@
     C.load();
     sizePageToCard();
     collect();
-    try { lastSnap = C.snapshot(); } catch (e) { }
+    try { lastSnap = C.key(); } catch (e) { }
     render();
     setInterval(tick, 1000);
+    /* پولِ ستینگ با settings.all ممنوع: هر تماس کلِ استور را کلون می‌کند و هاست را
+       پس از چند دقیقه بی‌صدا می‌بندد (لاگ: ۱۸۸۳ تماس در ۳۱ دقیقه). حالا هر ثانیه
+       فقط کلیدهای بی‌کلید خوانده می‌شوند و اگر جمعشان عوض شده باشد دوباره رندر می‌شود. */
     setInterval(function () {
       try {
-        var s = C.snapshot();
-        if (s && s !== lastSnap) { lastSnap = s; C.load(); render(); }
+        if (document.hidden) return;
+        C.load();
+        var s = C.key();
+        if (s !== lastSnap) { lastSnap = s; render(); }
       } catch (e) { }
     }, 1000);
     window.addEventListener("focus", function () { try { C.load(); render(); } catch (e) { } });
