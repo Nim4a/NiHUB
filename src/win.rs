@@ -251,9 +251,18 @@ unsafe extern "system" fn tray_proc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
     match msg {
         WM_TRAY => {
             let ev = (l as u32) & 0xFFFF;
-            TRAY_CLICK.store(ev, Ordering::SeqCst);
-            // nudge the event loop so it can react
-            PostMessageW(h, msg + 1, 0, 0);
+            /* فقط کلیک‌های واقعی را نگه دار. پیش از این *هر* رویدادِ سینی ذخیره
+               می‌شد و WM_MOUSEMOVE (0x0200) هم جزوشان بود ⇒ عبورِ سادهٔ موس روی
+               آیکون، از شاخهٔ else در main.rs «کلیک چپ» فهمیده می‌شد و هاب باز
+               می‌شد. حرکت/ورود/خروج و پایین‌رفتنِ دکمه نادیده گرفته می‌شوند. */
+            match ev {
+                0x0202 | 0x0203 | 0x0205 => {
+                    TRAY_CLICK.store(ev, Ordering::SeqCst);
+                    // nudge the event loop so it can react
+                    PostMessageW(h, msg + 1, 0, 0);
+                }
+                _ => {}
+            }
             0
         }
         WM_COMMAND => {
