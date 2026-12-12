@@ -7,6 +7,7 @@
   var cv = document.getElementById("wave");
   var valEl = document.getElementById("val");
   var muteBtn = document.getElementById("mute");
+  var muIn = document.getElementById("muIn");
   var ttlEl = document.getElementById("ttl");
   var ctx = cv.getContext("2d");
   var dpr = 1;
@@ -78,6 +79,7 @@
     root.setProperty("--frame-a", "" + FA[fi]);
     valEl.textContent = muted ? "بی‌صدا" : fa(val) + "٪";
     ttlEl.textContent = shortName(devName) || "موج صدا";
+    if (muIn && muIn.checked !== !!muted) muIn.checked = !!muted;
     try { ttlEl.title = devName || "موج صدا"; } catch (e) { }
   }
 
@@ -200,8 +202,8 @@
     local(val + (ev.deltaY < 0 ? s : -s));
   }, { passive: false });
 
-  muteBtn.addEventListener("click", function () {
-    muted = !muted;
+  if (muIn) muIn.addEventListener("change", function () {
+    muted = muIn.checked;
     rpc("audio.mute.set", [muted]);
     lastLocal = Date.now();
     paintChrome(); draw();

@@ -30,18 +30,40 @@ body.light.grain2 #grain { opacity:.40; }
 #val { flex:none; font-size:13.5px; font-weight:800; color:var(--acc,#4dd0c8);
   font-variant-numeric:tabular-nums; letter-spacing:.2px;
   text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 10px rgba(0,0,0,.45); }
-#mute { appearance:none; -webkit-appearance:none; flex:none; border:1px solid rgba(255,255,255,.22);
-  padding:0; margin:0; width:19px; height:19px; display:grid; place-items:center; cursor:pointer;
-  background:rgba(255,255,255,.10); color:#dce7f0; border-radius:7px; font-family:inherit;
-  box-shadow:0 1px 2px rgba(0,0,0,.35); transition:background .15s ease, color .15s ease, border-color .15s ease; }
-#mute:hover { color:#fff; background:rgba(255,255,255,.22); border-color:rgba(255,255,255,.4); }
-#mute:active { transform:scale(.94); }
-#mute svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
-#mute #spk { fill:currentColor; stroke:none; }
-#mute #kill { display:none; stroke:var(--acc,#4dd0c8); stroke-width:1.9; }
-body.muted #mute { color:#e07a7a; }
-body.muted #kill { display:block; }
-body.muted #w1, body.muted #w2 { display:none; }
+/* دکمهٔ بی‌صدا/باصدا (aicssanimations «mute-unmute»): موج‌ها یکی‌یکی به بلندگو
+   برمی‌گردند و خطِ مورب کشیده می‌شود. حالتِ بی‌صدا = قرمز. اندازه با emِ
+   --mu-sz کنترل می‌شود تا با سرِ کارت جور باشد. */
+#mute { --c: var(--acc, #4dd0c8); --mu-sz: 6.1px; position:relative; flex:none;
+  display:inline-grid; place-items:center; width:19px; height:19px; cursor:pointer;
+  user-select:none; -webkit-tap-highlight-color:transparent; }
+.mu-in { position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0;
+  opacity:0; cursor:pointer; border-radius:50%; }
+.mu-face { display:grid; place-items:center; width:19px; height:19px; border-radius:50%;
+  background-color:var(--c); color:#fff; border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 1px 3px rgba(0,0,0,.45), 0 0 6px -1px var(--c);
+  transition:background-color .3s ease, box-shadow .3s ease, transform .25s cubic-bezier(.3,1.6,.5,1); }
+.mu-face svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2;
+  stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.mu-spk { fill:currentColor; }
+.mu-wav { transform-box:fill-box; transform-origin:0 50%;
+  transition:transform .35s cubic-bezier(.3,1.4,.5,1), opacity .25s ease; }
+.mu-wav:nth-of-type(2) { transition-delay:.08s; }
+.mu-cut, .mu-slash { stroke-dasharray:23; stroke-dashoffset:23;
+  transition:stroke-dashoffset .35s cubic-bezier(.65,0,.35,1); }
+.mu-cut { stroke:var(--c); stroke-width:5; transition-property:stroke-dashoffset, stroke; }
+#mute:active .mu-face { transform:scale(.9); }
+.mu-in:focus-visible ~ .mu-face { outline:2px solid var(--c); outline-offset:2px; }
+.mu-in:checked ~ .mu-face { background-color:#e5484d; border-color:rgba(255,255,255,.34);
+  box-shadow:0 1px 3px rgba(0,0,0,.5), 0 0 8px -1px #e5484d; }
+.mu-in:checked ~ .mu-face .mu-cut { stroke:#e5484d; }
+/* خطِ مورب کشیده می‌شود (همان قواعدِ aicssanimations؛ بدونِ این، اسلش هرگز دیده نمی‌شود) */
+.mu-in:checked ~ .mu-face :is(.mu-cut, .mu-slash) { stroke-dashoffset:0; transition-delay:.12s; }
+.mu-in:checked ~ .mu-face .mu-wav { opacity:0; transform:translateX(-60%) scale(.3); transition-duration:.25s; }
+.mu-in:checked ~ .mu-face .mu-wav:nth-of-type(3) { transition-delay:.08s; }
+.mu-in:checked ~ .mu-face .mu-wav:nth-of-type(4) { transition-delay:0s; }
+@media (prefers-reduced-motion: reduce) {
+  #mute, #mute * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
 #wave { position:relative; z-index:2; display:block; width:250px; height:56px; margin-top:3px; cursor:ew-resize; touch-action:none; }
 #err { position:absolute; inset-inline-start:9px; bottom:3px; font-size:8.5px; color:#e08787; display:none; }
 body.err #err { display:block; }
