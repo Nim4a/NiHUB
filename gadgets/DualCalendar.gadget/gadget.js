@@ -45,6 +45,7 @@
   apply();
   paint();
   setInterval(function () {
+    if (document.hidden) return;
     DC.load();                       /* هر ثانیه از میزبان تازه بخوان */
     if (DC.key() !== lastKey) apply();
     paint();

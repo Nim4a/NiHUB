@@ -118,6 +118,8 @@ impl Default for Prefs {
 pub struct Store {
     pub path: PathBuf,
     pub data: Mutex<Prefs>,
+    /// از آخرین ذخیره روی دیسک تغییر کرده؟ (save پنج‌الثانیه‌ایِ پس‌زمینه)
+    dirty: std::sync::atomic::AtomicBool,
 }
 
 impl Store {
@@ -127,21 +129,42 @@ impl Store {
             .ok()
             .and_then(|s| serde_json::from_str::<Prefs>(&s).ok())
             .unwrap_or_default();
-        Store { path, data: Mutex::new(data) }
+        Store { path, data: Mutex::new(data), dirty: std::sync::atomic::AtomicBool::new(false) }
     }
 
     pub fn snapshot(&self) -> Prefs {
         self.data.lock().unwrap().clone()
     }
 
+    /// نوشتنِ واقعی روی دیسک. فقط وقتی `dirty` است (یا force). ذخیره‌های
+    /// پس‌زمینه/تنظیمات دیگر بدون تغییر، هر ثانیه ۸۵KB را بازنویسی نمی‌کنند.
     pub fn save(&self) {
+        use std::sync::atomic::Ordering;
+        if !self.dirty.load(Ordering::Relaxed) {
+            return;
+        }
         let snapshot = self.snapshot();
         if let Ok(s) = serde_json::to_string_pretty(&snapshot) {
             let tmp = self.path.with_extension("json.tmp");
             if std::fs::write(&tmp, s).is_ok() {
                 let _ = std::fs::rename(&tmp, &self.path);
+                self.dirty.store(false, Ordering::Relaxed);
             }
         }
+    }
+
+    /// کثیف‌کردن بدونِ نوشتن روی دیسک (توسط پس‌زمینه هر چند ثانیه ذخیره می‌شود)
+    pub fn mark_dirty(&self) {
+        self.dirty.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// نخِ پس‌زمینه: هر ۵ ثانیه اگر کثیف بود، یک بار بنویس.
+    pub fn spawn_saver(self: &std::sync::Arc<Store>) {
+        let me = self.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            me.save();
+        });
     }
 
     pub fn update<F: FnOnce(&mut Prefs)>(&self, f: F) {
@@ -149,7 +172,10 @@ impl Store {
             let mut d = self.data.lock().unwrap();
             f(&mut d);
         }
-        self.save();
+        /* فوری روی دیسک نمی‌نویسیم: save()sای که گجت‌ها در هر تیک می‌زدند،
+           فایلِ ~۸۵KB را با هر `settings.set` بازنویسی می‌کرد. پس‌زمینه هر ۵s
+           ذخیره می‌کند و در خروج `quit` یک save() اجباری می‌آید. */
+        self.mark_dirty();
     }
 
     pub fn get_setting(&self, id: &str, key: &str) -> Option<serde_json::Value> {

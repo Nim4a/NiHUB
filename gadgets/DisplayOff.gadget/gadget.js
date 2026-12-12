@@ -150,6 +150,7 @@
     window.addEventListener("resize", syncSize);
     /* ستینگ زنده: هر ۲ ثانیه مقادیر را می‌خوانیم */
     setInterval(function () {
+      if (document.hidden) return;
       var before = D.key();
       D.load();
       if (before !== D.key()) { apply(D.palette()); paint(); }

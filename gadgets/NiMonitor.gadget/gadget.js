@@ -240,6 +240,7 @@
 
     /* ستینگ ممکن است زنده عوض شود */
     setInterval(function () {
+      if (document.hidden) return;
       var before = M.key();
       M.load();
       if (before !== M.key()) {

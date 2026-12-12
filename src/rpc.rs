@@ -123,10 +123,20 @@ fn serve(ctx: Ctx, mut s: TcpStream) -> std::io::Result<()> {
     let (path, query) = split_target(&target);
     let q = parse_query(&query);
     let token = q.get("t").cloned().unwrap_or_default();
-    rlog(&format!("{} {} (q={})", method, path, query));
-    if path.contains("/rpc") {
+    /* لاگِ هر درخواست = ~۲۴۰KB/min و یک باز/بستهٔ فایل به‌ازای هر RPC. پول‌های
+       پرس‌وجو (settings.get و همتایانش) سکوت می‌شوند؛ هر RPC دیگری، خطا، و هر
+       رویدادِ بوت (لاگ‌شده از خودِ main.rs) ثبت می‌شود. */
+    if path == "/rpc" {
         let b: String = String::from_utf8_lossy(&body).chars().take(180).collect();
-        rlog(&format!("  rpc-body={}", b));
+        if !b.contains("\"settings.get\"") && !b.contains("machine.perf") && !b.contains("audio.volume.get")
+            && !b.contains("machine.net") && !b.contains("machine.gpu") && !b.contains("machine.os")
+            && !b.contains("machine.procs") && !b.contains("dbg.boot")
+        {
+            rlog(&format!("{} {} (q={})", method, path, query));
+            rlog(&format!("  rpc-body={}", b));
+        }
+    } else if method != "GET" || /* درخواست‌های غیرعادی */ path.contains("403") || path.contains("404") {
+        rlog(&format!("{} {} (q={})", method, path, query));
     }
 
     if method == "OPTIONS" {
@@ -383,22 +393,37 @@ fn mime(p: &str) -> &'static str {
 /// خودش چرخش میکند.
 pub fn rlog(line: &str) {
     use std::io::Write;
+    use std::sync::Mutex;
     if line.contains("machine.perf") {
         return;
     }
-    let dir = std::path::PathBuf::from("Z:\\hermes\\logs");
-    let p = if std::fs::create_dir_all(&dir).is_ok() {
-        dir.join("gadget-hub-req.log")
-    } else {
-        crate::store::appdata_dir().join("req.log")
+    static W: std::sync::OnceLock<Mutex<Option<std::fs::File>>> = std::sync::OnceLock::new();
+    let cell = W.get_or_init(|| Mutex::new(None));
+    let mut g = match cell.lock() {
+        Ok(v) => v,
+        Err(_) => return,
     };
-    if let Ok(m) = std::fs::metadata(&p) {
-        if m.len() > 8 * 1024 * 1024 {
-            let _ = std::fs::remove_file(&p);
+    if g.is_none() {
+        let dir = std::path::PathBuf::from("Z:\\hermes\\logs");
+        let p = if std::fs::create_dir_all(&dir).is_ok() {
+            dir.join("gadget-hub-req.log")
+        } else {
+            crate::store::appdata_dir().join("req.log")
+        };
+        if let Ok(m) = std::fs::metadata(&p) {
+            if m.len() > 8 * 1024 * 1024 {
+                let _ = std::fs::remove_file(&p);
+            }
         }
+        *g = std::fs::OpenOptions::new().create(true).append(true).open(p).ok();
     }
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) {
+    if let Some(f) = g.as_mut() {
         let _ = writeln!(f, "{} {}", now_ms(), line);
+        /* دوره‌ای (هر ~۵۰۰ خط) فلش کن؛ هر خط یعنی یک syscallِ دیسک */
+        static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        if N.fetch_add(1, std::sync::atomic::Ordering::Relaxed) % 64 == 0 {
+            let _ = f.flush();
+        }
     }
 }
 

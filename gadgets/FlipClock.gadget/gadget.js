@@ -132,6 +132,7 @@
        پس از چند دقیقه بی‌صدا می‌بندد (لاگ: ۱۸۸۳ تماس در ۳۱ دقیقه). حالا هر ثانیه
        فقط کلیدهای بی‌کلید خوانده می‌شوند و اگر جمعشان عوض شده باشد دوباره رندر می‌شود. */
     setInterval(function () {
+      if (document.hidden) return;
       try {
         if (document.hidden) return;
         C.load();

@@ -451,6 +451,7 @@ fn main() {
     }));
 
     let store = Arc::new(store::Store::load());
+    store.spawn_saver();
     store.ensure_defaults();
 
     // آیکون تری از منابع داخل خود برنامه روی دیسک نوشته می‌شود
@@ -2160,6 +2161,8 @@ impl App {
 
     fn quit(&mut self, cf: &mut ControlFlow) {
         self.flush_geometry();
+        self.store.mark_dirty();
+        self.store.save();
         let ids: Vec<String> = self.procs.keys().cloned().collect();
         for id in ids {
             self.stop(&id);
