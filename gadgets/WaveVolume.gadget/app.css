@@ -33,16 +33,16 @@ body.light.grain2 #grain { opacity:.40; }
 /* دکمهٔ بی‌صدا/باصدا (aicssanimations «mute-unmute»): موج‌ها یکی‌یکی به بلندگو
    برمی‌گردند و خطِ مورب کشیده می‌شود. حالتِ بی‌صدا = قرمز. اندازه با emِ
    --mu-sz کنترل می‌شود تا با سرِ کارت جور باشد. */
-#mute { --c: var(--acc, #4dd0c8); --mu-sz: 6.1px; position:relative; flex:none;
-  display:inline-grid; place-items:center; width:19px; height:19px; cursor:pointer;
+#mute { --c: var(--acc, #4dd0c8); position:relative; flex:none; margin-inline-end:5px;
+  display:inline-grid; place-items:center; width:23px; height:23px; cursor:pointer;
   user-select:none; -webkit-tap-highlight-color:transparent; }
 .mu-in { position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0;
   opacity:0; cursor:pointer; border-radius:50%; }
-.mu-face { display:grid; place-items:center; width:19px; height:19px; border-radius:50%;
+.mu-face { display:grid; place-items:center; width:23px; height:23px; border-radius:50%;
   background-color:var(--c); color:#fff; border:1px solid rgba(255,255,255,.28);
   box-shadow:0 1px 3px rgba(0,0,0,.45), 0 0 6px -1px var(--c);
   transition:background-color .3s ease, box-shadow .3s ease, transform .25s cubic-bezier(.3,1.6,.5,1); }
-.mu-face svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2;
+.mu-face svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2;
   stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
 .mu-spk { fill:currentColor; }
 .mu-wav { transform-box:fill-box; transform-origin:0 50%;
