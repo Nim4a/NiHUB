@@ -58,6 +58,82 @@ const TICK_MS: u64 = 250;
    به همان ۲۰۰۰ اندازه‌گیری‌شده. */
 const BOOT_GAP_MS: u64 = 2000;
 
+/* ---- نگهبانِ نخِ UI (watchdog) ----------------------------------------
+   ساختِ وب‌ویو می‌تواند «گاهی» روی گجتِ دوم قفل کند: نخِ UI بلوکه می‌شود،
+   پروسه زنده می‌ماند، پنجره‌ها ساخته نمی‌شوند و `mgr.launch` هم `true` می‌دهد.
+   هیچ تایمری درونِ همان نخ نمی‌تواند نجات بدهد ⇒ یک نخِ جداگانه ضربانِ نخِ UI
+   را می‌پاید و اگر `GH_WD_MS` (پیش‌فرض ۹۰s) نگذشت، خودش پروسه را دوباره
+   بالا می‌آورد. بلوکه‌های عمدی (منوی ترای/مسیج‌باکس) با `Busy` پوشانده
+   می‌شوند تا «هنگ» شمرده نشوند. */
+static HB_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static BUSY: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static T0: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+
+fn now_ms() -> u64 {
+    Instant::now()
+        .duration_since(*T0.get_or_init(Instant::now))
+        .as_millis() as u64
+}
+/// هر تیکِ نخِ UI این را صدا می‌زند
+fn beat() {
+    HB_MS.store(now_ms(), Ordering::Relaxed);
+}
+/// نگه‌دارندهٔ «بلوکهٔ عمدی» (RAII): تا زنده است نگهبان شلیک نمی‌کند
+struct Busy;
+impl Busy {
+    fn new() -> Self {
+        BUSY.fetch_add(1, Ordering::Relaxed);
+        Busy
+    }
+}
+impl Drop for Busy {
+    fn drop(&mut self) {
+        BUSY.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
+fn start_watchdog() {
+    let lim: u64 = std::env::var("GH_WD_MS")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .unwrap_or(90_000);
+    beat();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(4));
+        if BUSY.load(Ordering::Relaxed) > 0 {
+            continue;
+        }
+        let since = now_ms().saturating_sub(HB_MS.load(Ordering::Relaxed));
+        if since <= lim {
+            continue;
+        }
+        let d = store::appdata_dir();
+        let _ = std::fs::create_dir_all(&d);
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(d.join("hub-watchdog.log"))
+        {
+            use std::io::Write;
+            let _ = writeln!(f, "t+{}s  watchdog: UI stalled {}s -> restart", now_ms() / 1000, since / 1000);
+        }
+        crate::rpc::rlog(&format!("watchdog:restart stalled={}s", since / 1000));
+        if let Ok(exe) = std::env::current_exe() {
+            let p = exe.to_string_lossy().replace('\'', "''");
+            let _ = std::process::Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-WindowStyle",
+                    "Hidden",
+                    "-Command",
+                    &format!("Start-Sleep -Seconds 2; Start-Process -FilePath '{}'", p),
+                ])
+                .spawn();
+        }
+        std::process::exit(0);
+    });
+}
+
 thread_local! {
     /// آیا همین حالا داخل `vb.build()` هستیم؟ ساخت WebView2 پمپ پیام تودرتو
     /// اجرا میکند؛ اگر در آن پمپ وبویوی تازهای بسازیم قفل میشود.
@@ -342,6 +418,9 @@ fn main() {
         unsafe { std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", &d) };
     }
 
+    // نگهبانِ نخِ UI: اگر ساختِ وب‌ویو قفل کرد، خودش پروسه را دوباره بالا می‌آورد
+    start_watchdog();
+
     // نمونه‌بردار CPU/RAM برای گجت‌های legacy (System.Machine در مرورگر وجود ندارد)
     crate::win::start_perf_sampler();
     // ثبت هر panic (حتی آن‌هایی که tao با catch_unwind می‌بلعد) روی دیسک
@@ -396,6 +475,7 @@ fn main() {
     let ctx = match rpc::start(store.clone(), proxy.clone(), open.clone()) {
         Ok(c) => c,
         Err(e) => {
+            let _b = Busy::new();
             win::message_box(
                 &format!("سرور داخلی راه نیفتاد:\n{}", e),
                 TITLE,
@@ -454,6 +534,7 @@ fn main() {
 
         match event {
             Event::MainEventsCleared => {
+                beat();
                 if !app.booted {
                     app.booted = true;
                     app.boot(target);
@@ -1467,6 +1548,7 @@ impl App {
                 }
                 Err(err) => {
                     eprintln!("[hub] cannot start {}: {}", e_path, err);
+                    let _b = Busy::new();
                     win::message_box(
                         &format!("اجرای «{}» ناموفق بود:\n{}", e_name, err),
                         TITLE,
@@ -2343,6 +2425,7 @@ impl App {
                     (3, "راه‌اندازی دوبارهٔ گجت‌ها"),
                     (4, "خروج"),
                 ];
+                let _busy = Busy::new();
                 match win::tray_menu(&items) {
                     1 => self.show_manager(target),
                     2 => {
@@ -2373,12 +2456,15 @@ impl App {
                     4 => {
                         /* خروجِ منوی ترای بدونِ تأیید نباشد: یک کلیکِ اشتباهی کلِ هاب را می‌بست.
                            MB_YESNO(0x4)|MB_ICONQUESTION(0x20)، IDYES=6 */
-                        if win::message_box(
-                            "کل هاب و همهٔ گجت‌های باز بسته شوند؟",
-                            "خروج از NiHUB",
-                            0x4 | 0x20,
-                        ) == 6
-                        {
+                        let yes = {
+                            let _b = Busy::new();
+                            win::message_box(
+                                "کل هاب و همهٔ گجت‌های باز بسته شوند؟",
+                                "خروج از NiHUB",
+                                0x4 | 0x20,
+                            ) == 6
+                        };
+                        if yes {
                             self.quit(cf);
                         }
                     }
@@ -2654,6 +2740,7 @@ impl App {
             /* منوی راست‌کلیک روی بدنهٔ گجت */
             "menu" => {
                 let items: [(u32, &str); 3] = [(1, "تنظیمات…"), (0, ""), (2, "بستن گجت")];
+                let _busy = Busy::new();
                 match win::tray_menu(&items) {
                     1 => self.open_settings(target, id),
                     2 => {
