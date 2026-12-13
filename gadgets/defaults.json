@@ -231,5 +231,17 @@
     "rad": 14
    }
   }
- ]
+,
+  {
+   "id": "notes",
+   "folder": "Notes.gadget",
+   "name": "یادداشت",
+   "entry": "gadget.html",
+   "w": 240,
+   "h": 200,
+   "pct": 100,
+   "settings": {
+    "body": ""
+   }
+  } ]
 }

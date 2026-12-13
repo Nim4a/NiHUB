@@ -1,0 +1,88 @@
+/* یادداشت — استایلِ کارتِ شیشه‌ای؛ بدونِ backdrop-filter (در پنجرهٔ شفافِ WebView2 وصله می‌سازد). */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 10px;
+  border-radius: 16px;
+  background: rgba(18, 22, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 22px rgba(0, 0, 0, 0.28);
+  color: #f2f6fb;
+}
+#head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#ttl {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+#state {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(220, 232, 245, 0.75);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+#note {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+  font-size: 14px;
+  line-height: 1.9;
+  text-align: start;
+  color: #eef4fb;
+  caret-color: #7cc8ff;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#note::placeholder { color: rgba(200, 216, 232, 0.45); }
+#note:focus { background: rgba(255, 255, 255, 0.09); }
+#foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+#clear {
+  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffd9d4;
+  background: rgba(229, 72, 77, 0.16);
+  border: 1px solid rgba(229, 72, 77, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+#clear:hover { background: rgba(229, 72, 77, 0.26); }
+#clear:active { transform: scale(0.97); }
+#clear:focus-visible { outline: 2px solid rgba(124, 200, 255, 0.8); outline-offset: 2px; }
+#count {
+  font-size: 11px;
+  color: rgba(208, 224, 240, 0.88);
+  font-variant-numeric: tabular-nums;
+}
