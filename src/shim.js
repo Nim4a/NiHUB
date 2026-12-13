@@ -57,20 +57,34 @@
 
     function rpcRaw(fn, args) {
       if (!useRpc) return null;
-      try {
-        /* token rides in the query string and the body is text/plain on purpose:
-           that keeps the request "simple" so Chromium never preflights it,
-           which synchronous XHR cannot do reliably. */
-        var x = new XMLHttpRequest();
-        x.open("POST", "http://127.0.0.1:" + CFG.port + "/rpc?t=" + encodeURIComponent(CFG.token), false);
-        x.send(JSON.stringify({ fn: fn, id: CFG.id, args: args || [] }));
-        var r = JSON.parse(x.responseText);
-        return r && Object.prototype.hasOwnProperty.call(r, "v") ? r.v : null;
-      } catch (e) {
-        useRpc = false;
-        window.__gh_log("rpc:" + fn, e);
-        return null;
+      var lastErr = null;
+      /* یک خطای شبکهٔ گذرا (در بوت، وقتی ۱۲ وبویو همزمان صدا می‌زنند،
+         اتصال‌ها گاهی رد می‌شوند — ERR_NETWORK_IO_SUSPENDED) نباید پل را برای
+         همیشه ببندد. قبلاً اولین خطا `useRpc=false` می‌کرد و صفحه برای کل عمرش
+         null می‌گرفت (صدا «در دسترس نیست»، تاپ‌فایو خالی) در حالی که میزبان
+         سالم بود. حالا سه بار با مکثِ کوتاه تلاش می‌کنیم و فقط بعد از آن
+         پل را می‌بندیم. */
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          /* token rides in the query string and the body is text/plain on purpose:
+             that keeps the request "simple" so Chromium never preflights it,
+             which synchronous XHR cannot do reliably. */
+          var x = new XMLHttpRequest();
+          x.open("POST", "http://127.0.0.1:" + CFG.port + "/rpc?t=" + encodeURIComponent(CFG.token), false);
+          x.send(JSON.stringify({ fn: fn, id: CFG.id, args: args || [] }));
+          var r = JSON.parse(x.responseText);
+          return r && Object.prototype.hasOwnProperty.call(r, "v") ? r.v : null;
+        } catch (e) {
+          lastErr = e;
+          if (attempt < 2) {
+            var t0 = Date.now();
+            while (Date.now() - t0 < 90 * (attempt + 1)) { /* مکثِ همگامِ کوتاه */ }
+          }
+        }
       }
+      useRpc = false;
+      window.__gh_log("rpc:" + fn, lastErr);
+      return null;
     }
 
     function rpc(fn, args) {
