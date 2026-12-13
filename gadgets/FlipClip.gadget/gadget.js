@@ -148,23 +148,38 @@
       if (list) { list.style.maxHeight = (rows * 24) + "px";   /* گامِ واقعیِ ردیف‌ها ۲۴px است، نه ۲۲ */ list.style.overflowY = "auto"; }
     } catch (e) { }
   }
+  /* ضریبِ واقعیِ نگاشتِ «درخواستِ CSS → innerWidth واقعی». یک‌بار اندازه
+     گرفته می‌شود و کش می‌شود: قبلاً هر فیت دو مرحله‌ای بود (اول اشتباه،
+     ۴۲۰ms بعد اصلاح) و پنجره لحظه‌ای جابه‌جا می‌شد — روی بعضی درایورها
+     به‌شکل چشمک. حالا فقط یک درخواستِ درست می‌رود. */
+  var fitK = { x: 0, y: 0 };
   function ghFitWindow(tw, th) {
     try {
       tw = Math.max(120, Math.round(tw));
       th = Math.max(90, Math.round(th));
-      var sig = tw + "x" + th;
-      if (sig === lastFit) return;
-      lastFit = sig;
       var send = function (w, h) {
         if (typeof window.__ghRpc === "function") window.__ghRpc("win.fit", [Math.round(w), Math.round(h)]);
       };
+      if (fitK.x > 0.3 && fitK.y > 0.3) {
+        /* ضریب معلوم است: مستقیم درست درخواست بده */
+        var rw = Math.round(tw / fitK.x), rh = Math.round(th / fitK.y);
+        var sig2 = tw + "x" + th + "@" + rw + "x" + rh;
+        if (sig2 === lastFit) return;
+        lastFit = sig2;
+        send(rw, rh);
+        return;
+      }
+      var sig = tw + "x" + th;
+      if (sig === lastFit) return;
+      lastFit = sig;
       send(tw, th);
-      /* تصحیحِ دقیق (نگاشت خطی): css = request × k ⇒ request = target / k */
+      /* یادگیریِ ضریب با یک اصلاحِ یک‌باره (بعدش فقط درخواستِ درست می‌رود) */
       setTimeout(function () {
         try {
           var kx = (window.innerWidth || tw) / tw, ky = (window.innerHeight || th) / th;
-          if (kx > 0.3 && ky > 0.3 && (Math.abs(kx - 1) > 0.02 || Math.abs(ky - 1) > 0.02)) {
-            send(tw / kx, th / ky);
+          if (kx > 0.3 && ky > 0.3) {
+            fitK.x = kx; fitK.y = ky;
+            if (Math.abs(kx - 1) > 0.02 || Math.abs(ky - 1) > 0.02) send(tw / kx, th / ky);
           }
         } catch (e) { }
       }, 420);

@@ -1958,7 +1958,16 @@
           if (sb && sb.w > 40 && sb.h > 30) {
             var bwx = Math.ceil(sb.w), bhy = Math.ceil(sb.h);
             window.__ghMaxW = bwx; window.__ghMaxH = bhy;
-            send("size", [bwx, bhy, (window.devicePixelRatio || 1), CFG.role || "main"]);
+            /* گیتِ ضدِ چشمک: همان اندازه‌ای که قبلاً فرستاده‌ایم را دوباره
+               نفرست. قبلاً هر MutationObserver/ریسایز یک win.fit تازه می‌فرستاد
+               و میزبان پنجره را لحظه‌ای به اندازهٔ اشتباه می‌برد و برمی‌گشت —
+               روی بعضی درایورها به‌شکل چشمکِ سیاهِ کل صفحه دیده می‌شد.
+               مقایسه با آخرین اندازهٔ *فرستاده‌شده* است، نه مقدار محاسبه‌شده. */
+            var __ls2 = window.__ghLastSentBox;
+            if (!(__ls2 && __ls2[0] === bwx && __ls2[1] === bhy)) {
+              window.__ghLastSentBox = [bwx, bhy];
+              send("size", [bwx, bhy, (window.devicePixelRatio || 1), CFG.role || "main"]);
+            }
             return;
           }
         } catch (eSb) { }

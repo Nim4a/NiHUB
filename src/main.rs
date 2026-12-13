@@ -1005,6 +1005,17 @@ impl App {
         let z = self.wins.get(&key).map(|w| w.zoom).unwrap_or(1.0).max(0.3);
         let pw = ((w.max(60) as f64) * sf * z).round() as i32;
         let ph = ((h.max(60) as f64) * sf * z).round() as i32;
+        /* گیتِ ضدِ چشمک: اگر پنجره عملاً در همین اندازه است، ریسایز نزن.
+           درخواست‌های تکراری/اصلاحیِ برگشتی (دو مرحلهٔ FlipClip) پنجره را
+           set_inner_size → کوچک → بزرگ می‌کردند و روی بعضی درایورها کل صفحه
+           سیاه چشمک می‌زد. آستانهٔ ۲px از تغییراتِ گردکردن جلوگیری می‌کند. */
+        if let Some(win) = self.wins.get(&key) {
+            let cur = win.window.inner_size();
+            if (cur.width as i32 - pw).abs() <= 2 && (cur.height as i32 - ph).abs() <= 2 {
+                crate::rpc::rlog(&format!("win.fit:skip id={} css={}x{} (already {}x{})", id, w, h, cur.width, cur.height));
+                return;
+            }
+        }
         crate::rpc::rlog(&format!("win.fit id={} css={}x{} sf={:.3} zoom={:.3} -> {}x{}", id, w, h, sf, z, pw, ph));
         self.set_window_px(id, pw, ph);
     }
