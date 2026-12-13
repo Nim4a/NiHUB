@@ -453,6 +453,7 @@ fn main() {
     let store = Arc::new(store::Store::load());
     store.spawn_saver();
     store.ensure_defaults();
+    crate::defaults::seed_new_widgets(&store);   /* گجت‌های تازه (مثل یادداشت) در نصب‌های موجود هم ثبت شوند */
 
     // آیکون تری از منابع داخل خود برنامه روی دیسک نوشته می‌شود
     let icon_path = {
