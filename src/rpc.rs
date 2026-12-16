@@ -251,7 +251,21 @@ fn serve(ctx: Ctx, mut s: TcpStream) -> std::io::Result<()> {
                 // نام پیش‌فرض ممکن است در این گجت وجود نداشته باشد (مثلاً مانیفست
                 // `kalender.html` را اعلام کرده) → فایل اصلی مانیفست را سرو کن.
                 let (_, main) = crate::scan::resolve_html(&dir);
-                if main != relp {
+                /* فالبکِ HTML فقط برای درخواست‌های HTML است؛ وگرنه تصویرِ ناموجود
+                   (مثل images/clockR.png در AutoShutdown) به‌جای ۴۰۴ کد ۲۰۰ با
+                   بدنهٔ HTML می‌گرفت و مرورگر به‌جای «تصویرِ گم‌شده» HTML را
+                   می‌کشید داخل <img>. */
+                let html_req = match std::path::Path::new(&relp)
+                    .extension()
+                    .and_then(|e| e.to_str())
+                {
+                    None => true,
+                    Some(e) => {
+                        let e = e.to_ascii_lowercase();
+                        e == "html" || e == "htm"
+                    }
+                };
+                if html_req && main != relp {
                     let alt = std::path::Path::new(&dir).join(main.replace('/', "\\"));
                     if let Ok(bytes) = std::fs::read(&alt) {
                         rlog(&format!("serve:html_fallback {} -> {}", relp, main));
