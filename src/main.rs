@@ -1291,8 +1291,13 @@ impl App {
             Ok(w) => w,
             Err(e) => {
                 eprintln!("[hub] window build failed for {}: {}", s.id, e);
-                if let Ok(mut m) = self.open.lock() {
-                    m.remove(&s.id);
+                /* فقط پنجرهٔ اصلی مرجعِ پوشهٔ گجت است. اگر ساختِ فلای‌اوت یا
+                   ستینگ شکست بخورد نباید ورودیِ گجتِ زندهٔ اصلی پاک شود —
+                   وگرنه تصویرها/سی‌اس‌اسِ همان ویجت ۴۰۴ می‌شوند. */
+                if s.role == "main" {
+                    if let Ok(mut m) = self.open.lock() {
+                        m.remove(&s.id);
+                    }
                 }
                 return None;
             }
@@ -1441,8 +1446,10 @@ impl App {
                 let n = self.launch_tries.entry(s.id.clone()).or_insert(0);
                 *n += 1;
                 let n = *n;
-                if let Ok(mut m) = self.open.lock() {
-                    m.remove(&s.id);
+                if s.role == "main" {
+                    if let Ok(mut m) = self.open.lock() {
+                        m.remove(&s.id);
+                    }
                 }
                 /* شکستهای 0x8007139F موقتیاند و با تلاش دوباره (بعد از
                    یک تیک) درست میشوند؛ قبلاً گجت بیصدا از دست میرفت. */

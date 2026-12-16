@@ -222,7 +222,24 @@ fn serve(ctx: Ctx, mut s: TcpStream) -> std::io::Result<()> {
                 return respond(&mut s, 403, "text/plain", b"forbidden", true);
             }
         }
-        let dir = ctx.open.lock().ok().and_then(|m| m.get(&gid).cloned());
+        let mut dir = ctx.open.lock().ok().and_then(|m| m.get(&gid).cloned());
+        /* اگر پنجرهٔ فرعی (فلای‌اوت/تنظیمات) ساختش شکست بخورد، میزبان ممکن
+           است ورودیِ این نقشه را پاک کرده باشد و آن‌وقت همهٔ تصویرها/سی‌اس‌اس
+           گجتِ اصلی ۴۰۴ می‌شوند (دقیقاً همان تجربهٔ «Auto Shutdown خراب شد»).
+           پس اگر ورودی نبود، پوشه را از خودِ استور پیدا کن. */
+        if dir.is_none() {
+            let p = ctx
+                .store
+                .snapshot()
+                .installed
+                .iter()
+                .find(|e| e.id == gid)
+                .map(|e| e.path.clone());
+            if let Some(p) = p {
+                let (d, _) = crate::scan::resolve_html(&p);
+                dir = Some(d.to_string_lossy().to_string());
+            }
+        }
         if let Some(dir) = dir {
             let relp = percent_decode(if rel.is_empty() { "gadget.html" } else { &rel });
             if !relp.contains("..") {
