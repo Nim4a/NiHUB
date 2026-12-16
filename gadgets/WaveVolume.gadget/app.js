@@ -155,8 +155,13 @@
 
   }
 
-  var raf = 0;
-  function loop(ts) { draw(ts); raf = requestAnimationFrame(loop); }
+  var raf = 0, lastFrame = 0;
+  /* قاب‌بندی روی ~۳۰fps: موج آرام است و ۶۰fps فقط یک هسته را گرم می‌کرد
+     (اندازه‌گیری: کشیدنِ هر قاب ~0.8ms × ۶۰ در ثانیه). */
+  function loop(ts) {
+    if (!lastFrame || ts - lastFrame >= 32) { lastFrame = ts; draw(ts); }
+    raf = requestAnimationFrame(loop);
+  }
   function start() { if (!raf) raf = requestAnimationFrame(loop); }
   function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
 

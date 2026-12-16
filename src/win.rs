@@ -2722,6 +2722,109 @@ pub fn gpu_util() -> f64 {
 static GPU_CACHE: std::sync::OnceLock<std::sync::Mutex<(std::time::Instant, Vec<(String, String)>)>> =
     std::sync::OnceLock::new();
 
+/* ── NVML (بدونِ پروسهٔ nvidia-smi) ────────────────────────────────────────
+   هر اجرای nvidia-smi یک پروسهٔ ~۱۲۰ms می‌سازد و چون RPC سنکرون است نخِ اصلیِ
+   همهٔ صفحه‌ها را قفل می‌کند (اندازه‌گیری: 4 فراخوانی در ۱۰ ثانیه = ۳۲۵ms).
+   همان nvml.dll که nvidia-smi خودش استفاده می‌کند جواب را در ~۰٫۱ms می‌دهد.
+   اگر نبود یا کارت پشتیبانی نکرد، مسیرِ قبلی (nvidia-smi) دست‌نخورده می‌ماند. */
+#[repr(C)]
+struct NvmlUtil { gpu: u32, memory: u32 }
+#[repr(C)]
+struct NvmlMem { total: u64, free: u64, used: u64 }
+
+struct Nvml {
+    count: unsafe extern "system" fn(*mut u32) -> i32,
+    handle: unsafe extern "system" fn(u32, *mut *mut std::ffi::c_void) -> i32,
+    name: unsafe extern "system" fn(*mut std::ffi::c_void, *mut u8, u32) -> i32,
+    util: unsafe extern "system" fn(*mut std::ffi::c_void, *mut NvmlUtil) -> i32,
+    mem: unsafe extern "system" fn(*mut std::ffi::c_void, *mut NvmlMem) -> i32,
+    temp: unsafe extern "system" fn(*mut std::ffi::c_void, u32, *mut u32) -> i32,
+}
+unsafe impl Send for Nvml {}
+unsafe impl Sync for Nvml {}
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn LoadLibraryW(name: *const u16) -> *mut std::ffi::c_void;
+    fn GetProcAddress(m: *mut std::ffi::c_void, name: *const u8) -> *mut std::ffi::c_void;
+}
+
+fn nvml() -> Option<&'static Nvml> {
+    static API: std::sync::OnceLock<Option<Nvml>> = std::sync::OnceLock::new();
+    API.get_or_init(|| unsafe {
+        let dll: Vec<u16> = "nvml.dll\0".encode_utf16().collect();
+        let h = LoadLibraryW(dll.as_ptr());
+        if h.is_null() {
+            return None;
+        }
+        macro_rules! sym {
+            ($n:literal, $t:ty) => {{
+                let p = GetProcAddress(h, concat!($n, "\0").as_ptr());
+                if p.is_null() {
+                    return None;
+                }
+                std::mem::transmute::<*mut std::ffi::c_void, $t>(p)
+            }};
+        }
+        let init: unsafe extern "system" fn() -> i32 = sym!("nvmlInit_v2", unsafe extern "system" fn() -> i32);
+        let api = Nvml {
+            count: sym!("nvmlDeviceGetCount_v2", unsafe extern "system" fn(*mut u32) -> i32),
+            handle: sym!("nvmlDeviceGetHandleByIndex_v2", unsafe extern "system" fn(u32, *mut *mut std::ffi::c_void) -> i32),
+            name: sym!("nvmlDeviceGetName", unsafe extern "system" fn(*mut std::ffi::c_void, *mut u8, u32) -> i32),
+            util: sym!("nvmlDeviceGetUtilizationRates", unsafe extern "system" fn(*mut std::ffi::c_void, *mut NvmlUtil) -> i32),
+            mem: sym!("nvmlDeviceGetMemoryInfo", unsafe extern "system" fn(*mut std::ffi::c_void, *mut NvmlMem) -> i32),
+            temp: sym!("nvmlDeviceGetTemperature", unsafe extern "system" fn(*mut std::ffi::c_void, u32, *mut u32) -> i32),
+        };
+        if init() != 0 {
+            return None;
+        }
+        Some(api)
+    })
+    .as_ref()
+}
+
+/// آمار GPU از NVML؛ خالی = در دسترس نیست (باید به nvidia-smi برگشت).
+fn gpu_nvml_stats() -> Vec<(String, String)> {
+    let a = match nvml() {
+        Some(a) => a,
+        None => return Vec::new(),
+    };
+    unsafe {
+        let mut n: u32 = 0;
+        if (a.count)(&mut n) != 0 || n == 0 {
+            return Vec::new();
+        }
+        let mut dev: *mut std::ffi::c_void = std::ptr::null_mut();
+        if (a.handle)(0, &mut dev) != 0 || dev.is_null() {
+            return Vec::new();
+        }
+        let mut buf = [0u8; 96];
+        if (a.name)(dev, buf.as_mut_ptr(), 96) != 0 {
+            return Vec::new();
+        }
+        let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        let name = String::from_utf8_lossy(&buf[..end]).trim().to_string();
+        if name.is_empty() {
+            return Vec::new();
+        }
+        let mut out: Vec<(String, String)> = vec![("name".to_string(), name)];
+        let mut m = NvmlMem { total: 0, free: 0, used: 0 };
+        if (a.mem)(dev, &mut m) == 0 && m.total > 0 {
+            out.push(("memUsedMB".to_string(), (m.used / 1_048_576).to_string()));
+            out.push(("memTotalMB".to_string(), (m.total / 1_048_576).to_string()));
+        }
+        let mut u = NvmlUtil { gpu: 0, memory: 0 };
+        if (a.util)(dev, &mut u) == 0 {
+            out.push(("util".to_string(), u.gpu.to_string()));
+        }
+        let mut t: u32 = 0;
+        if (a.temp)(dev, 0, &mut t) == 0 {
+            out.push(("tempC".to_string(), t.to_string()));
+        }
+        out
+    }
+}
+
 /// آمار GPU از nvidia-smi (کش ۱٫۵ ثانیه‌ای — هر فراخوانی یک پروسه است).
 /// خروجی: وکتور جفت‌های (کلید، مقدار) برای GPU صفر. اگر nvidia-smi نبود، خالی.
 pub fn gpu_stats() -> Vec<(String, String)> {
@@ -2732,7 +2835,14 @@ pub fn gpu_stats() -> Vec<(String, String)> {
             return g.1.clone();
         }
     }
-    let mut out: Vec<(String, String)> = Vec::new();
+    /* NVML اول؛ فقط اگر نبود/پاسخ نداد پروسهٔ nvidia-smi ساخته می‌شود */
+    let mut out: Vec<(String, String)> = gpu_nvml_stats();
+    if !out.is_empty() {
+        if let Ok(mut g) = slot.lock() {
+            *g = (std::time::Instant::now(), out.clone());
+        }
+        return out;
+    }
     if let Ok(o) = std::process::Command::new("nvidia-smi")
         .args([
             "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu",

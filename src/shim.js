@@ -37,7 +37,7 @@
        می‌ساخت. فقط توابع بی‌عارضه و کوتاه-TTL کش می‌شوند؛ هر نوشتن، کش تنظیمات
        را باطل می‌کند تا مقدار تازه فوراً دیده شود. */
     var RPC_TTL = {
-      "settings.get": 1200,
+      "settings.get": 2500,
       "file.exists": 700,
       "file.read": 600,
       "shell.drive": 900,
@@ -2469,6 +2469,7 @@
      تازه را بازبخواند (onSettingsClosed در خودِ گجت). */
   try {
     window.__ghSettingsClosed = function () {
+      try { cacheDrop("settings.get|"); } catch (eSC) { }
       try {
         var f = (typeof Gadget !== "undefined" && (Gadget.onSettingsClosed || Gadget.onsettingsclosed)) || window.onSettingsClosed;
         if (typeof f === "function") f();
