@@ -430,8 +430,12 @@
 
   /* ---------------- FileSystemObject ---------------- */
   function TextStream(path) { this._p = path; this._buf = ""; this._data = null; this._pos = 0; this._closed = false; }
-  TextStream.prototype.Write = function (s) { this._buf += String(s == null ? "" : s); this.Close(); };
-  TextStream.prototype.WriteLine = function (s) { this._buf += String(s == null ? "" : s) + "\r\n"; this.Close(); };
+  /* Write/WriteLine نباید Close کنند: Close() بعد از اولین
+     خط _closed را true می‌کرد و بقیهٔ خطوط هرگز روی دیسک نمی‌رفتند. نتیجه:
+     settings.asr فقط سربرگ داشت و «Load» و INIِ All_CPU_Meter/Drives_Meter
+     ناقص ذخیره می‌شدند. FSO واقعی هم تا Close بافر می‌کند. */
+  TextStream.prototype.Write = function (s) { this._buf += String(s == null ? "" : s); };
+  TextStream.prototype.WriteLine = function (s) { this._buf += String(s == null ? "" : s) + "\r\n"; };
   TextStream.prototype.WriteBlankLines = function (n) { for (var i = 0; i < (n | 0); i++) this._buf += "\r\n"; };
   TextStream.prototype.Close = function () {
     if (this._closed) return;
