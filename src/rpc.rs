@@ -1007,7 +1007,9 @@ pub fn dispatch(ctx: &Ctx, req: &serde_json::Value) -> serde_json::Value {
            پنجره را با نسبتِ غلط می‌سازد. */
         "mgr.base" => {
             let (w, h) = (a_int(&args, 0) as i32, a_int(&args, 1) as i32);
-            if w > 40 && h > 30 {
+            /* Same floor guard as apply_pct: a collapsed-viewport report
+               (<=60x<=40) must never overwrite a gadget's real base. */
+            if w > 40 && h > 30 && !(w <= 60 && h <= 40) {
                 ctx.store.update(|d| {
                     if let Some(e) = d.installed.iter_mut().find(|e| e.id == id) {
                         e.w = w; e.h = h; e.bw = w; e.bh = h;

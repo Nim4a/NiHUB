@@ -1072,8 +1072,16 @@ impl App {
             .filter(|v| *v > 0.5 && *v < 2.0)
             .unwrap_or(0.0);
         let Some(base) = decl
-            .filter(|d| d.0 > 40 && d.1 > 30)
-            .or_else(|| self.win_base.get(id).copied())
+            .filter(|d| {
+                /* A 60x40 base is the build()/resize floor learned from a
+                   collapsed viewport, never a gadget's real box. Accepting
+                   it here re-poisons the store on every pct change
+                   (displayoff sat at 60x40 for exactly this reason). */
+                d.0 > 40 && d.1 > 30 && !(d.0 <= 60 && d.1 <= 40)
+            })
+            .or_else(|| {
+                self.win_base.get(id).copied().filter(|b| !(b.0 <= 60 && b.1 <= 40))
+            })
         else {
             crate::rpc::rlog(&format!("pct:nobase id={} decl={:?}", id, decl));
             return;
@@ -2385,7 +2393,19 @@ impl App {
                         .map(|e| {
                             let bw = if e.bw > 40 { e.bw } else { e.w.max(60) };
                             let bh = if e.bh > 30 { e.bh } else { e.h.max(40) };
-                            (bw, bh, e.pct)
+                            /* Guard: a base that was learned from a collapsed
+                               viewport (the 60x40 floor in build()/apply_pct)
+                               must never be re-applied as the gadget's true
+                               size — it would shrink every launch to a stub
+                               (displayoff/niclip/analogclock were poisoned
+                               exactly this way). Skip the settle for this
+                               boot; the gadget's own first size report (or a
+                               mgr.base call) repairs the store. */
+                            let poisoned =
+                                (e.bw > 0 && e.bw <= 60 && e.bh > 0 && e.bh <= 40)
+                                    || (e.bw == 0 && e.bh == 0 && e.w == 60 && e.h == 40);
+                            let base = if poisoned { (0, 0) } else { (bw, bh) };
+                            (base.0, base.1, e.pct)
                         })
                         .unwrap_or((0, 0, 100));
                     (w.id.clone(), ent.0, ent.1, ent.2)

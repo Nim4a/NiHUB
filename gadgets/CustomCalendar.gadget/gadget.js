@@ -120,6 +120,12 @@
     $("wrap").style.height = h + "px";
     document.body.style.width = sz + "px";
     document.body.style.height = h + "px";
+    /* گارد ضد مسمومیت: جعبهٔ واقعی یک‌بار در استور بنشیند تا کفِ
+       60x40ِ میزبان هرگز مبنا نشود (bw/bh = 0 مشکل را حل نمی‌کرد). */
+    if (!window.__ghBaseSent) {
+      window.__ghBaseSent = 1;
+      try { if (window.__ghRpc) window.__ghRpc("mgr.base", [sz, h]); } catch (e) { }
+    }
     /* شیمِ میزبان فقط با رویداد resize دوباره اندازه می‌گیرد؛ بدون این،
        باز/بستنِ پنل پنجره را بزرگ/کوچک نمی‌کرد و پنل بریده می‌ماند. */
     try { window.dispatchEvent(new Event("resize")); } catch (e) { }

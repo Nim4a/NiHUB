@@ -96,6 +96,12 @@
     document.body.style.width = D.BASE + "px";
     document.body.style.height = h + "px";
     card.style.width = D.BASE + "px";
+    /* گارد ضد مسمومیت: جعبهٔ واقعی را یک‌بار به استور بچسبان تا مبنای
+       60x40ِ کفِ میزبان هیچ‌وقت به‌عنوان اندازهٔ واقعی ثبت نشود. */
+    if (!window.__ghBaseSent) {
+      window.__ghBaseSent = 1;
+      rpc("mgr.base", [D.BASE, h]);
+    }
     if (h !== lastH) {
       lastH = h;
       try { window.dispatchEvent(new Event("resize")); } catch (e) { }
