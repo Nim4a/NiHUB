@@ -3,20 +3,34 @@
 <head>
 <meta charset="utf-8">
 <title>یادداشت</title>
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
   <div id="card">
     <div id="head">
-      <span id="ttl">یادداشت</span>
-      <span id="state">—</span>
+      <span id="ttl"><i id="tick" aria-hidden="true"></i>یادداشت</span>
+      <span id="state" class="ok" role="status" aria-live="polite"><i></i><b id="stxt">خالی</b></span>
     </div>
-    <textarea id="note" dir="rtl" spellcheck="false" placeholder="یادت نره…"></textarea>
+    <div id="wrap">
+      <!-- جای‌نگهدار یک لایهٔ جدا است، نه placeholder خودِ textarea: در WebView2/Chromium
+           placeholder داخل textarea با فونتِ fallback کشیده می‌شد و فارسی را مربعِ خالی نشان می‌داد. -->
+      <textarea id="note" dir="rtl" spellcheck="false" aria-label="متن یادداشت"></textarea>
+      <span id="ph" aria-hidden="true">یادت نره…</span>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
     <div id="foot">
-      <button type="button" id="clear" title="پاک‌کردن کل یادداشت">پاک کن</button>
       <span id="count">۰ حرف</span>
+      <span class="sp"></span>
+      <button type="button" id="clear" title="پاک‌کردن کل یادداشت">پاک کن</button>
+      <button type="button" id="save" title="ذخیرهٔ یادداشت در فایل متنی (Ctrl+S)">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+          <path d="M12 3.5v10.2M12 13.7l-4-4M12 13.7l4-4M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>ذخیره در فایل</span>
+      </button>
     </div>
   </div>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

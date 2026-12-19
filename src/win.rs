@@ -1142,6 +1142,10 @@ pub fn save_file_dialog(title: &str, filter: &str, default_name: &str) -> Option
         buf[..dn.len()].copy_from_slice(&dn);
         let mut ofn: OpenFileNameW = std::mem::zeroed();
         ofn.lStructSize = std::mem::size_of::<OpenFileNameW>() as u32;
+        /* صاحبِ دیالوگ = پنجرهٔ پیش‌زمینه (گجتِ always-on-top که دکمه‌اش
+           کلیک شده). با hwndOwner=0 دیالوگ زیرِ گجتِ topmost می‌افتاد و
+           کاربر فکر می‌کرد دکمه کار نکرد. */
+        ofn.hwndOwner = foreground_hwnd();
         ofn.lpstrFilter = f.as_ptr();
         ofn.nFilterIndex = 1;
         ofn.lpstrFile = buf.as_mut_ptr();

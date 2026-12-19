@@ -1973,9 +1973,16 @@ impl App {
             "dock-xy id={} gadget={}x{}@{},{} work={}x{}@{},{} req={}x{}",
             id, gw, gh, gx, gy, ww, wh, wl, wt, pw, ph
         ));
-        /* مستطیل بقیهٔ گجت‌های باز: مانیتور دوم تنگ است و چسبیدن به گجت ممکن
-           است روی همسایه بیفتد، پس کاندیدها را با «کمترین هم‌پوشانی + داخل
-           ناحیهٔ کاری» امتیاز می‌دهیم (راست، چپ، پایین، بالا — به همین ترتیب). */
+        /* قانون: پنل (تنظیمات/فلای‌اوت) **همیشه** به یکی از چهار ضلعِ گجتِ
+           خودش چسبیده است.
+           قبلاً جست‌وجوی شبکه‌ای روی کلِ ناحیهٔ کاری بود با جریمهٔ «فاصله×۷۰۰»؛
+           روی دسکتاپِ شلوغ یا کم‌ارتفاع (لپ‌تاپ) جای خالیِ دور می‌توانست از
+           «چسبیده با کمی هم‌پوشانی با همسایه» ارزان‌تر تمام شود و پنل وسطِ
+           صفحه شناور می‌ماند — همان «بعضی‌هاشون نچسبیده».
+           حالا فقط چهار نامزدِ لنگرشده داریم: راست، چپ، پایین، بالا. محورِ
+           آزاد داخلِ ناحیهٔ کاری clamp می‌شود (پنلِ بلند از صفحه بیرون نمی‌زند)
+           ولی محورِ چسبیده هرگز جابه‌جا نمی‌شود. بین چهار نامزد:
+           خروج از ناحیهٔ کاری >> هم‌پوشانی با خودِ گجت > هم‌پوشانی با بقیه. */
         let mine = key_of(id, "main");
         let mut others: Vec<(i32, i32, i32, i32)> = Vec::new();
         for (k, w) in self.wins.iter() {
@@ -1987,66 +1994,81 @@ impl App {
                 others.push((q.x, q.y, q.x + sz.width as i32, q.y + sz.height as i32));
             }
         }
-        /* جست‌وجوی شبکه‌ای: روی مانیتورِ تنگِ دوم هیچ جای کاملاً خالی‌ای وجود
-           ندارد، پس بهترین نقطه را پیدا می‌کنیم با معیار «کمترین هم‌پوشانی با
-           گجت‌های دیگر» منهای یک جایزهٔ نزدیکی به گجتِ صاحبِ پنل (تا حسِ
-           چسبیدن حفظ شود). */
-        let (gx2, gy2) = (gx + gw, gy + gh);
-        let step = 8;
-        let (mut x, mut y) = (-1, -1);
-        let mut best = i64::MAX;
-        let mut cx = wl + pad;
-        while cx + pw <= wr - pad {
-            let mut cy = wt + pad;
-            while cy + ph <= wb - pad {
-                let mut area: i64 = 0;
-                for (ax, ay, bx, by) in others.iter() {
-                    let ox = (*bx).min(cx + pw) - (*ax).max(cx);
-                    let oy = (*by).min(cy + ph) - (*ay).max(cy);
-                    if ox > 0 && oy > 0 {
-                        area += (ox as i64) * (oy as i64);
-                    }
-                }
-                /* هم‌پوشانی با خودِ گجت: جریمهٔ سنگین ولی **نه ممنوع**. پنلِ
-                   بلند (دیالوگ ستینگ ~۱۰۲۰px) در ارتفاعِ زیرِ گجت جا نمی‌شود؛
-                   وقتی ممنوع بود، همهٔ کاندیدها رد می‌شدند و پنل بیرونِ
-                   مانیتور می‌افتاد («ستینگ بیرون مانیتور باز می‌شود»). */
-                let gox = gx2.min(cx + pw) - gx.max(cx);
-                let goy = gy2.min(cy + ph) - gy.max(cy);
-                let gover = if gox > 0 && goy > 0 {
-                    (gox as i64) * (goy as i64)
-                } else {
-                    0
-                };
-                /* فاصله از جعبهٔ گجت (صفر = چسبیده یا هم‌پوشان) */
-                let ddx = (gx - (cx + pw)).max(cx - gx2).max(0) as i64;
-                let ddy = (gy - (cy + ph)).max(cy - gy2).max(0) as i64;
-                let cost = area + gover * 5 + (ddx + ddy) * 700;
-                if cost < best {
-                    best = cost;
-                    x = cx;
-                    y = cy;
-                }
-                cy += step;
+        let gx2 = gx + gw;
+        let gy2 = gy + gh;
+        let area = |ax: i32, ay: i32, bx: i32, by: i32, cx: i32, cy: i32, dx: i32, dy: i32| -> i64 {
+            let ox = bx.min(dx) - ax.max(cx);
+            let oy = by.min(dy) - ay.max(cy);
+            if ox > 0 && oy > 0 {
+                (ox as i64) * (oy as i64)
+            } else {
+                0
             }
-            cx += step;
-        }
-        if x < 0 {
-            x = gx + gw + pad;
-            y = gy;
+        };
+        /* بازهٔ مجاز برای محورِ آزاد؛ اگر پنل از خودِ ناحیهٔ کاری بزرگ‌تر بود،
+           فقط به لبه چسبانده می‌شود (بیرون‌زدگی در هزینه حساب می‌شود). */
+        let lo_x = wl + pad;
+        let hi_x = (wr - pad - pw).max(lo_x);
+        let lo_y = wt + pad;
+        let hi_y = (wb - pad - ph).max(lo_y);
+        /* روی محورِ آزاد، اگر پنل با امتدادِ گجت هم‌پوشانی نداشت، تا لبِ گجت
+           کشیده می‌شود — بدون این، clamp می‌توانست پنل را «چسبیده به لبهٔ صفحه
+           ولی جدا از گجت» بگذارد. */
+        let pull = |v: i32, lo: i32, hi: i32, a: i32, b: i32, size: i32| -> i32 {
+            let mut v = v.clamp(lo, hi);
+            if v + size <= a {
+                v = (a - size).clamp(lo, hi);
+            } else if v >= b {
+                v = b.clamp(lo, hi);
+            }
+            v
+        };
+        let mut cands: Vec<(&str, i32, i32, i32)> = Vec::new(); // (نام, x, y, rank)
+        // راست
+        let rx = gx2 + pad;
+        let ry = pull(gy, lo_y, hi_y, gy, gy2, ph);
+        cands.push(("right", rx, ry, 0));
+        // چپ
+        let lx = gx - pad - pw;
+        cands.push(("left", lx, ry, 1));
+        // پایین
+        let bx = pull(gx, lo_x, hi_x, gx, gx2, pw);
+        let by = gy2 + pad;
+        cands.push(("below", bx, by, 2));
+        // بالا
+        let ty = gy - pad - ph;
+        cands.push(("above", bx, ty, 3));
+        let mut best = (i64::MAX, "none", 0, 0);
+        for (name, x, y, rank) in cands.iter() {
+            let (x, y) = (*x, *y);
+            let mut over: i64 = 0;
+            if x < wl + pad {
+                over += (wl + pad - x) as i64;
+            }
+            if x + pw > wr - pad {
+                over += (x + pw - (wr - pad)) as i64;
+            }
+            if y < wt + pad {
+                over += (wt + pad - y) as i64;
+            }
+            if y + ph > wb - pad {
+                over += (y + ph - (wb - pad)) as i64;
+            }
+            let own = area(gx, gy, gx2, gy2, x, y, x + pw, y + ph);
+            let mut oth: i64 = 0;
+            for (ax, ay, bx2, by2) in others.iter() {
+                oth += area(*ax, *ay, *bx2, *by2, x, y, x + pw, y + ph);
+            }
+            let cost = over * 40 + own * 2 + oth + *rank as i64;
+            if cost < best.0 {
+                best = (cost, name, x, y);
+            }
         }
         crate::rpc::rlog(&format!(
-            "dock-pick id={} x-range={}..{} y-range={}..{} best={} -> {},{}",
-            id,
-            wl + pad,
-            wr - pad - pw,
-            wt + pad,
-            wb - pad - ph,
-            best,
-            x,
-            y
+            "dock-pick id={} edge={} work={}x{}@{},{} cost={} -> {},{}",
+            id, best.1, ww, wh, wl, wt, best.0, best.2, best.3
         ));
-        (x, y)
+        (best.2, best.3)
     }
 
     /// جای‌گذاری مجددِ فلای‌اوت/دیالوگِ باز (بعد از هر گزارش اندازهٔ تازه).

@@ -1,4 +1,5 @@
-/* یادداشت — استایلِ کارتِ شیشه‌ای؛ بدونِ backdrop-filter (در پنجرهٔ شفافِ WebView2 وصله می‌سازد). */
+/* یادداشت — کارتِ شیشه‌ایِ تیره از خانوادهٔ NiHUB؛ بدونِ backdrop-filter
+   (در پنجرهٔ شفافِ WebView2 وصله می‌سازد). فونتِ Vazirmatn را app.js تزریق می‌کند. */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { height: 100%; }
 body {
@@ -6,83 +7,222 @@ body {
   overflow: hidden;
   -webkit-user-select: none;
   user-select: none;
+  font-feature-settings: "ss01" 1;
+  -webkit-font-smoothing: antialiased;
 }
 #card {
+  --ac: #7cc8ff;
+  --line: rgba(255, 255, 255, 0.10);
   position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 12px 14px 10px;
+  padding: 11px 12px 10px;
   border-radius: 16px;
-  background: rgba(18, 22, 30, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 22px rgba(0, 0, 0, 0.28);
-  color: #f2f6fb;
+  background: rgba(16, 20, 27, 0.74);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 8px 24px rgba(0, 0, 0, 0.30);
+  color: #eef4fb;
 }
+
+/* ── سربرگ ─────────────────────────────────────────────────────────── */
 #head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  padding: 0 2px 8px;
+  /* خطِ موییِ جداکننده با محوشدگی در دو سر */
+  background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent)
+              no-repeat 0 100% / 100% 1px;
 }
 #ttl {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.2px;
   color: #fff;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+#tick {
+  width: 3px;
+  height: 13px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--ac), rgba(124, 200, 255, 0.15));
 }
 #state {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  font-size: 10.5px;
   font-weight: 500;
-  color: rgba(220, 232, 245, 0.75);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  line-height: 1.55;
+  color: rgba(212, 226, 240, 0.72);
+  white-space: nowrap;
+  transition: color 180ms ease, background-color 180ms ease;
 }
+#state > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+  transition: background-color 180ms ease;
+}
+#state > b { font-weight: 500; }
+#state.ok { color: rgba(190, 238, 214, 0.92); }
+#state.ok > i { background: #6fe0a8; box-shadow: 0 0 6px rgba(111, 224, 168, 0.55); }
+#state.busy { color: rgba(255, 226, 176, 0.92); }
+#state.busy > i { background: #ffcf7c; }
+#state.err { color: #ffd9d4; background: rgba(229, 72, 77, 0.16); }
+#state.err > i { background: #ff8b86; }
+
+/* ── متنِ یادداشت ──────────────────────────────────────────────────── */
+#wrap { position: relative; flex: 1 1 auto; min-height: 0; margin-top: 8px; }
 #note {
-  flex: 1 1 auto;
-  min-height: 0;
+  /* مطلق داخل #wrap: نه flex-basis و نه rowsِ خودِ textarea در ارتفاع دخالت نمی‌کند،
+     پس کادر همیشه کلِ فضای بین سربرگ و نوارِ پایین را پر می‌کند. */
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
   width: 100%;
+  height: 100%;
   resize: none;
   border: 0;
   outline: none;
-  background: rgba(255, 255, 255, 0.06);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 9px 11px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+  /* نه `inherit`: در WebView2/Chromium یک قاعدهٔ UA برای textarea همچنان
+     monospace را تحمیل می‌کرد و جای‌نگهدار فارسی به شکل مربع خالی می‌افتاد. */
   font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
   font-size: 14px;
-  line-height: 1.9;
+  font-weight: 400;
+  line-height: 1.95;
   text-align: start;
   color: #eef4fb;
-  caret-color: #7cc8ff;
+  caret-color: var(--ac);
   -webkit-user-select: text;
   user-select: text;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
 }
-#note::placeholder { color: rgba(200, 216, 232, 0.45); }
-#note:focus { background: rgba(255, 255, 255, 0.09); }
+#note::placeholder { color: rgba(198, 214, 230, 0.38); }
+/* لایهٔ جای‌نگهدار؛ دقیقاً روی خطِ اولِ textarea می‌نشیند (padding 9px/11px، line-height 1.95) */
+#ph {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  font-size: 14px;
+  line-height: 1.95;
+  color: rgba(198, 214, 230, 0.38);
+  pointer-events: none;
+  white-space: nowrap;
+}
+#note:hover { background: rgba(255, 255, 255, 0.055); }
+#note:focus {
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 0 0 1px rgba(124, 200, 255, 0.42), inset 0 0 18px rgba(124, 200, 255, 0.07);
+}
+#note::selection { background: rgba(124, 200, 255, 0.32); }
+#note::-webkit-scrollbar { width: 6px; }
+#note::-webkit-scrollbar-track { background: transparent; }
+#note::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+#note::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* ── نوارِ پایین ───────────────────────────────────────────────────── */
 #foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
   margin-top: 8px;
+  padding: 0 1px;
 }
-#clear {
-  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  color: #ffd9d4;
-  background: rgba(229, 72, 77, 0.16);
-  border: 1px solid rgba(229, 72, 77, 0.35);
-  border-radius: 999px;
-  padding: 4px 12px;
-  cursor: pointer;
-  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-#clear:hover { background: rgba(229, 72, 77, 0.26); }
-#clear:active { transform: scale(0.97); }
-#clear:focus-visible { outline: 2px solid rgba(124, 200, 255, 0.8); outline-offset: 2px; }
+#foot .sp { flex: 1 1 auto; min-width: 0; }
 #count {
-  font-size: 11px;
-  color: rgba(208, 224, 240, 0.88);
+  font-size: 10.5px;
+  color: rgba(196, 212, 228, 0.62);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+              border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+              color 160ms ease,
+              transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+button > svg { flex: 0 0 auto; }
+button:active { transform: scale(0.97); }
+button:focus-visible { outline: 2px solid rgba(124, 200, 255, 0.85); outline-offset: 2px; }
+
+/* اصلی: ذخیره در فایل */
+#save {
+  color: #eaf6ff;
+  background: rgba(124, 200, 255, 0.16);
+  border: 1px solid rgba(124, 200, 255, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#save > svg { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  #save:hover { background: rgba(124, 200, 255, 0.26); border-color: rgba(124, 200, 255, 0.58); }
+  #save:hover > svg { transform: translateY(1.5px); }
+  #clear:hover { background: rgba(229, 72, 77, 0.26); }
+}
+
+/* کم‌رنگ: پاک‌کردن */
+#clear {
+  color: #ffd9d4;
+  background: rgba(229, 72, 77, 0.10);
+  border: 1px solid rgba(229, 72, 77, 0.28);
+}
+
+/* ── پیامِ گذرا (نتیجهٔ ذخیره در فایل) ─────────────────────────────── */
+#toast {
+  position: absolute;
+  top: 40px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(20, 27, 36, 0.94);
+  border: 1px solid rgba(124, 200, 255, 0.30);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #dff1ff;
+  direction: rtl;
+  text-align: right;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  overflow-wrap: anywhere;
+}
+#toast.on { opacity: 1; transform: none; }
+#toast.err { border-color: rgba(229, 72, 77, 0.45); color: #ffd9d4; background: rgba(36, 18, 20, 0.95); pointer-events: auto; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
 }
