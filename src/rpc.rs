@@ -416,6 +416,37 @@ fn mime(p: &str) -> &'static str {
     }
 }
 
+/// از پروسهٔ دیگری (نصب‌کننده) از هابِ در حال اجرا می‌خواهد تمیز بسته شود.
+/// آدرس و توکن از `%APPDATA%\GadgetHub\rpc.txt` خوانده می‌شود (خط اول پورت، خط دوم توکن).
+pub fn request_quit() -> bool {
+    use std::io::Write;
+    let txt = match std::fs::read_to_string(crate::store::appdata_dir().join("rpc.txt")) {
+        Ok(t) => t,
+        Err(_) => return false,
+    };
+    let mut it = txt.split_whitespace();
+    let (port, token) = match (it.next(), it.next()) {
+        (Some(p), Some(t)) => (p.to_string(), t.to_string()),
+        _ => return false,
+    };
+    let addr: std::net::SocketAddr = match format!("127.0.0.1:{}", port).parse() {
+        Ok(a) => a,
+        Err(_) => return false,
+    };
+    let mut s = match std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(1500)) {
+        Ok(s) => s,
+        Err(_) => return false,
+    };
+    let body = r#"{"fn":"mgr.quit","id":"","args":[]}"#;
+    let req = format!(
+        "POST /rpc?t={} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        token,
+        body.len(),
+        body
+    );
+    s.write_all(req.as_bytes()).is_ok()
+}
+
 /// دیباگ: درخواستها را در `Z:\hermes\logs\gadget-hub-req.log` ثبت میکند.
 ///
 /// دو محدودیت مهم: (۱) رشتههای پرتکرارِ نظرسنجی (machine.perf هر ثانیه

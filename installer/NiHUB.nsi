@@ -93,10 +93,13 @@ FunctionEnd
 ; ---------- نصب ----------
 Section "NiHUB (اجباری)" SEC_MAIN
   SectionIn RO
-  ; بستن نسخهٔ در حال اجرا
-  nsExec::ExecToLog 'taskkill /IM "${APP_EXE}" /F'
+  ; بستن نسخهٔ در حال اجرا — stophub.ps1 اول تمیز (--quit → mgr.quit) می‌بندد،
+  ; تازه اگر لازم شد Force، و تا بازشدن قفلِ فایلِ exe صبر می‌کند تا کپیِ زیر
+  ; بی‌صدا شکست نخورد و نسخهٔ قدیمی سرِ جا نماند.
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\stophub.ps1" "stophub.ps1"
+  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\stophub.ps1" "$INSTDIR\${APP_EXE}"'
   Pop $0
-  Sleep 700
 
   SetOutPath "$INSTDIR"
   SetOverwrite on
@@ -145,9 +148,11 @@ SectionEnd
 
 ; ---------- حذف نصب ----------
 Section "Uninstall"
-  nsExec::ExecToLog 'taskkill /IM "${APP_EXE}" /F'
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\stophub.ps1" "stophub.ps1"
+  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\stophub.ps1" "$INSTDIR\${APP_EXE}"'
   Pop $0
-  Sleep 500
+  Sleep 400
 
   Delete "$INSTDIR\${APP_EXE}"
   Delete "$INSTDIR\uninst.exe"

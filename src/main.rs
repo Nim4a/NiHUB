@@ -98,39 +98,67 @@ fn start_watchdog() {
         .and_then(|v| v.trim().parse::<u64>().ok())
         .unwrap_or(90_000);
     beat();
-    std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_secs(4));
-        if BUSY.load(Ordering::Relaxed) > 0 {
-            continue;
+    std::thread::spawn(move || {
+        let mut last = Instant::now();
+        loop {
+            std::thread::sleep(Duration::from_secs(4));
+            let now = Instant::now();
+            let gap = now.duration_since(last);
+            last = now;
+            /* اگر خودِ همین نخ هم بیدار نشده (سیستم خواب/هایبرنت بوده) این «هنگ» نیست؛
+               `Instant` روی ویندوز در خواب هم جلو می‌رود، پس بی این گارد بعد از هر
+               بیدارشدن هاب را بی‌دلیل ری‌استارت می‌کرد. */
+            if gap.as_secs() > 30 {
+                beat();
+                let d = store::appdata_dir();
+                let _ = std::fs::create_dir_all(&d);
+                if let Ok(mut f) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(d.join("hub-watchdog.log"))
+                {
+                    use std::io::Write;
+                    let _ = writeln!(
+                        f,
+                        "t+{}s  suspended {}s -> heartbeat reset, no restart",
+                        now_ms() / 1000,
+                        gap.as_secs()
+                    );
+                }
+                continue;
+            }
+            if BUSY.load(Ordering::Relaxed) > 0 {
+                continue;
+            }
+            let since = now_ms().saturating_sub(HB_MS.load(Ordering::Relaxed));
+            if since <= lim {
+                continue;
+            }
+            let d = store::appdata_dir();
+            let _ = std::fs::create_dir_all(&d);
+            if let Ok(mut f) = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(d.join("hub-watchdog.log"))
+            {
+                use std::io::Write;
+                let _ = writeln!(f, "t+{}s  watchdog: UI stalled {}s -> restart", now_ms() / 1000, since / 1000);
+            }
+            crate::rpc::rlog(&format!("watchdog:restart stalled={}s", since / 1000));
+            if let Ok(exe) = std::env::current_exe() {
+                let p = exe.to_string_lossy().replace('\'', "''");
+                let _ = std::process::Command::new("powershell")
+                    .args([
+                        "-NoProfile",
+                        "-WindowStyle",
+                        "Hidden",
+                        "-Command",
+                        &format!("Start-Sleep -Seconds 2; Start-Process -FilePath '{}'", p),
+                    ])
+                    .spawn();
+            }
+            std::process::exit(0);
         }
-        let since = now_ms().saturating_sub(HB_MS.load(Ordering::Relaxed));
-        if since <= lim {
-            continue;
-        }
-        let d = store::appdata_dir();
-        let _ = std::fs::create_dir_all(&d);
-        if let Ok(mut f) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(d.join("hub-watchdog.log"))
-        {
-            use std::io::Write;
-            let _ = writeln!(f, "t+{}s  watchdog: UI stalled {}s -> restart", now_ms() / 1000, since / 1000);
-        }
-        crate::rpc::rlog(&format!("watchdog:restart stalled={}s", since / 1000));
-        if let Ok(exe) = std::env::current_exe() {
-            let p = exe.to_string_lossy().replace('\'', "''");
-            let _ = std::process::Command::new("powershell")
-                .args([
-                    "-NoProfile",
-                    "-WindowStyle",
-                    "Hidden",
-                    "-Command",
-                    &format!("Start-Sleep -Seconds 2; Start-Process -FilePath '{}'", p),
-                ])
-                .spawn();
-        }
-        std::process::exit(0);
     });
 }
 
@@ -405,6 +433,13 @@ fn activate_listener(proxy: EventLoopProxy<UserEvent>) {
 }
 
 fn main() {
+    /* `gadget_hub.exe --quit` → از نمونهٔ در حال اجرا بخواه تمیز بسته شود و خودت خارج شو.
+       نصب‌کنندهٔ NSIS پیش از جای‌گزینیِ فایل‌ها همین را صدا می‌زند؛ `taskkill /F`
+       پروفایلِ WebView2 را نیمه‌کاره می‌گذاشت و بوتِ بعدی روی ۲ گجت قفل می‌کرد. */
+    if std::env::args().any(|a| a == "--quit") {
+        let _ = crate::rpc::request_quit();
+        return;
+    }
     // نمونهٔ تکراری هیچ سرور/آیکون/پنجرهٔ جدا نمی‌سازد
     if !single_instance() {
         return;

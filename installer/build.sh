@@ -28,11 +28,12 @@ cp -r "$ROOT/gadgets" "$STAGE/gadgets"
 rm -f "$STAGE/gadgets/defaults.json.bak" 2>/dev/null || true
 
 echo "== ۳/۴ نوشتن اسکریپت با BOM (فارسی درست خوانده شود)"
-python - "$INST/NiHUB.nsi" "$INST/NiHUB.utf8.nsi" <<'PY'
+python - "$INST/NiHUB.nsi" "$INST/NiHUB.utf8.nsi" "$VER" <<'PY'
 import sys
-src, dst = sys.argv[1], sys.argv[2]
+src, dst, ver = sys.argv[1], sys.argv[2], sys.argv[3]
 s = open(src, encoding="utf-8").read()
-open(dst, "w", encoding="utf-8-sig", newline="\r\n").write(s)
+s = s.replace('VIProductVersion "1.1.0.0"', f'VIProductVersion "{ver}.0"')
+open(dst, "w", encoding="utf-8-sig", newline="\n").write(s)
 print("wrote", dst, len(s), "chars")
 PY
 
