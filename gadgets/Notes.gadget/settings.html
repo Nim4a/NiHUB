@@ -3,17 +3,56 @@
 <head>
 <meta charset="utf-8">
 <title>تنظیمات یادداشت</title>
-<link rel="stylesheet" href="settings.css?v=1">
+<link rel="stylesheet" href="settings.css?v=4">
 </head>
 <body>
-<div id="wrap">
-  <div class="ttl">تنظیمات یادداشت</div>
-  <p class="hint">متنِ یادداشت را مستقیم در خودِ ویجت بنویس؛ همان لحظه ذخیره می‌شود و بعد از ری‌استارت هم می‌ماند. اینجا چیزی برای تنظیم نیست — فقط پاک‌کردنِ کاملِ متن اینجاست.</p>
-  <div class="row">
-    <button type="button" id="wipe">پاک‌کردنِ کلِ یادداشت</button>
-    <span id="done">—</span>
+  <div id="hd"><i aria-hidden="true"></i><span>تنظیمات یادداشت</span></div>
+
+  <div class="grp">
+    <div class="lbl">اندازهٔ متن</div>
+    <div class="seg" id="seg-fs" role="group" aria-label="اندازهٔ متن">
+      <button type="button" data-v="s">کوچک</button>
+      <button type="button" data-v="m">متوسط</button>
+      <button type="button" data-v="l">بزرگ</button>
+      <button type="button" data-v="xl">بزرگ‌تر</button>
+    </div>
   </div>
-</div>
-<script src="settings.js?v=1"></script>
+
+  <div class="grp">
+    <div class="lbl">رنگ کارت</div>
+    <div class="seg" id="seg-th" role="group" aria-label="رنگ کارت">
+      <button type="button" data-v="dock">شیشه‌ای</button>
+      <button type="button" data-v="ink">شب</button>
+      <button type="button" data-v="paper">کاغذی</button>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="lbl">شفافیت کارت</div>
+    <div class="seg" id="seg-op" role="group" aria-label="شفافیت کارت">
+      <button type="button" data-v="hi">پررنگ</button>
+      <button type="button" data-v="md">متوسط</button>
+      <button type="button" data-v="lo">شفاف</button>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="lbl">شمارندهٔ حروف</div>
+    <div class="seg" id="seg-ct" role="group" aria-label="شمارندهٔ حروف">
+      <button type="button" data-v="1">روشن</button>
+      <button type="button" data-v="0">خاموش</button>
+    </div>
+  </div>
+
+  <div id="prev" aria-hidden="true">
+    <div id="pv-note">یادت نره…</div>
+    <div id="pv-foot"><span id="pv-count">۱۲ حرف</span></div>
+  </div>
+
+  <div id="foot">
+    <button type="button" id="wipe">پاک‌کردنِ همهٔ صفحه‌ها</button>
+  </div>
+
+<script src="settings.js?v=3"></script>
 </body>
 </html>

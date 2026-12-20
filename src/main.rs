@@ -1309,9 +1309,13 @@ impl App {
                    درصدی از ستینگ می‌خواهد (۷۵ تا ۱۵۰٪). درگ لبه با زوم
                    WebView ناسازگار بود و چیدمان را به‌هم می‌ریخت. */
                 let can_resize = false;
+                /* دیالوگِ تنظیمات لایه‌ای (transparent) ساخته نمی‌شود:
+                   پنجرهٔ لایه‌ای، گردکردنِ گوشهٔ DWM را بی‌اثر می‌کند و
+                   گوشه‌ها مربعِ پُر می‌مانند («گوشه‌های ستینگ‌ها ترنسپرنت
+                   نیست»). سطحش را همیشه خودِ صفحه/شیم دارد. */
                 wb = wb
                     .with_decorations(false)
-                    .with_transparent(true)
+                    .with_transparent(s.role != "settings")
                     .with_undecorated_shadow(false)
                     .with_resizable(can_resize)
                     .with_skip_taskbar(true)

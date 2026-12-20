@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>یادداشت</title>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=10">
 </head>
 <body>
   <div id="card">
@@ -16,6 +16,21 @@
            placeholder داخل textarea با فونتِ fallback کشیده می‌شد و فارسی را مربعِ خالی نشان می‌داد. -->
       <textarea id="note" dir="rtl" spellcheck="false" aria-label="متن یادداشت"></textarea>
       <span id="ph" aria-hidden="true">یادت نره…</span>
+    </div>
+    <div id="pager">
+      <button type="button" id="pPrev" class="nav" title="صفحهٔ قبلی (Alt+→)" aria-label="صفحهٔ قبلی">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
+          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span id="pind" role="status" aria-live="polite" title="صفحهٔ جاری · Alt+Delete: حذفِ صفحه">صفحهٔ ۱ از ۱</span>
+      <button type="button" id="pNext" class="nav" title="صفحهٔ بعدی (Alt+←)" aria-label="صفحهٔ بعدی">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="sp"></span>
+      <button type="button" id="addpg" title="صفحهٔ تازه" aria-label="صفحهٔ تازه">+</button>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="foot">
@@ -31,6 +46,6 @@
       </button>
     </div>
   </div>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

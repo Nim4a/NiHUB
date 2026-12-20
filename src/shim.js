@@ -1671,7 +1671,7 @@
         /* اسکین قدیمی: جعبهٔ اعلام‌شدهٔ خودش مرجع است؛ فرزندانی که چند پیکسل
                    بیرون می‌زنند نباید پنجره را پهن‌تر کنند (وگرنه یک نوار خالی سمت
                    راست می‌ماند و خطوط جداکننده «بیرون از کادر» دیده می‌شوند). */
-                var OURS2 = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, niclip: 1 };
+                var OURS2 = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, niclip: 1, notes: 1 };
                 if (!OURS2[String(CFG.id || "").toLowerCase()] && !document.getElementById("gh-form")) {
                   if (dw > 40) w = Math.ceil(dw) + 26;   /* + گاترِ ۱۰px‌ی بخش‌ها و حاشیهٔ بدنه */
                                     /* ارتفاع: بزرگ‌تر از جعبهٔ بدنه + ۱۲px حاشیهٔ امن؛ چند اسکین
@@ -2269,7 +2269,7 @@
       /* گیتِ قطعی: ستینگِ گجت‌های خودمان (که CSS تیرهٔ خودشان را دارند) و
          اسکین‌های قدیمی (که روشن‌اند) با «شناسه» از هم جدا می‌شوند، نه با
          حدسِ رنگ. قبلاً هم حدسِ «CSS پیوندی» و هم حدسِ «رنگ متن» خطا می‌داد. */
-      var OURS = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, audioswitch2: 1, niclip: 1 };
+      var OURS = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, audioswitch2: 1, niclip: 1, notes: 1 };
       if (OURS[String(CFG.id || "").toLowerCase()]) return;
       var st = document.createElement("style");
       st.id = "gh-surface";
@@ -2568,7 +2568,7 @@
   function ghFillGutter() {
     try {
       if (CFG.role !== "settings") return;
-      var OURS5 = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, niclip: 1 };
+      var OURS5 = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, niclip: 1, notes: 1 };
       if (OURS5[String(CFG.id || "").toLowerCase()]) return;
       var html = document.documentElement, b = document.body;
       if (!b) return;
@@ -2826,7 +2826,10 @@
           var labs = document.querySelectorAll("label,span,div,b,td");
           for (var li = 0; li < labs.length && li < 500; li++) {
             var t = (labs[li].textContent || "").trim().toLowerCase();
-            if (t === "opacity" || t === "\u0634\u0641\u0627\u0641\u06cc\u062a" || t === "transparency") { hasOpUI = true; break; }
+            /* «شفافیت کارت» و «شفافیت» و «Card opacity» همه یعنی خودِ گجت ردیف
+               شفافیت دارد؛ تطبیقِ دقیق («== شفافیت») در Notes جا می‌افتاد و شیم
+               یک انتخابگرِ ۱۰۰٪ تکراری کنارِ ردیفِ خودش می‌گذاشت. */
+            if (t === "opacity" || t.indexOf("\u0634\u0641\u0627\u0641\u06cc\u062a") === 0 || t === "transparency") { hasOpUI = true; break; }
           }
         }
       } catch (eH) { }
@@ -2877,7 +2880,7 @@
          اندازه‌گیری هم همان را کم می‌کنیم تا پنجره دو بار بلند نشود. */
       try {
         var rowRes = 30;
-        var OURS4 = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, niclip: 1 };
+        var OURS4 = { sounddeck: 1, audioswitch: 1, ipinfo: 1, shamsi: 1, agenda: 1, niclip: 1, notes: 1 };
         if (String(CFG.role) === "settings" && OURS4[String(CFG.id || "").toLowerCase()]) rowRes = 60;
         /* در دیالوگ ستینگ پنجره دقیقاً به اندازهٔ محتوا + نوارها ساخته می‌شود،
            پس پَدینگ اضافه فقط اسکرول‌بار ۱۰pxی می‌سازد و نوارها را از لبهٔ
